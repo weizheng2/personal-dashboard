@@ -1,0 +1,80 @@
+<form class="form" (submit)="submit($event)">
+  <label class="field wide">
+    Event
+    <input
+      #titleInput
+      name="title"
+      required
+      pattern=".*\S.*"
+      title="Give the event a name"
+      maxlength="100"
+      autocomplete="off"
+      [value]="title()"
+      (input)="title.set(titleInput.value)"
+    />
+  </label>
+  <label class="field">
+    {{ repeat() === 'never' ? 'Day' : 'First day' }}
+    <input
+      #dateInput
+      name="date"
+      type="date"
+      required
+      [value]="date()"
+      (change)="date.set(dateInput.value)"
+    />
+  </label>
+  <label class="field">
+    Repeats
+    <select
+      #repeatInput
+      name="repeat"
+      (change)="repeat.set(repeats[repeatInput.selectedIndex]!.value)"
+    >
+      @for (option of repeats; track option.value) {
+        <option [value]="option.value" [selected]="option.value === repeat()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </label>
+  <label class="check">
+    <input
+      #allDayInput
+      type="checkbox"
+      [checked]="allDay()"
+      (change)="allDay.set(allDayInput.checked)"
+    />
+    All day
+  </label>
+  @if (!allDay()) {
+    <label class="field">
+      Starts
+      <input
+        #timeInput
+        name="time"
+        type="time"
+        required
+        [value]="time()"
+        (change)="time.set(timeInput.value)"
+      />
+    </label>
+    <label class="field">
+      Minutes
+      <input
+        #minutesInput
+        name="minutes"
+        type="number"
+        min="5"
+        max="1440"
+        required
+        [value]="minutes()"
+        (change)="minutes.set(minutesInput.valueAsNumber)"
+      />
+    </label>
+  }
+  <div class="actions wide">
+    <button type="submit" class="button primary">Save event</button>
+    <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

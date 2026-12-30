@@ -1,0 +1,126 @@
+<div class="page">
+  <header class="page-header">
+    <h1>{{ left() === 0 ? 'All clear' : left() + ' to go' }}</h1>
+  </header>
+
+  <section class="card">
+    <app-quick-add label="Add a task" target="task" [examples]="examples" />
+  </section>
+
+  @if (filters().length > 1) {
+    <div class="projects" role="group" aria-label="Projects">
+      @for (filter of filters(); track filter.name) {
+        <button
+          type="button"
+          class="card"
+          [attr.aria-pressed]="filter.name === project()"
+          (click)="choose(filter.name)"
+        >
+          <span class="name">{{ filter.label }}</span>
+          <span class="muted small">{{ filter.done }} of {{ filter.total }} done</span>
+          <span class="track">
+            <span [style.width.%]="(filter.done / (filter.total || 1)) * 100"></span>
+          </span>
+        </button>
+      }
+    </div>
+  }
+
+  <div class="columns">
+    @for (column of columns(); track column.status) {
+      <section
+        class="card"
+        [attr.aria-labelledby]="'column-' + column.status"
+        [class.target]="target() === column.status"
+        (dragover)="dragOver($event, column.status)"
+        (drop)="drop($event, column.status)"
+      >
+        <div class="card-title">
+          <h2 [id]="'column-' + column.status">{{ column.label }}</h2>
+          <p class="muted">{{ column.tasks.length }}</p>
+        </div>
+        <ul>
+          @for (item of column.tasks; track item.task.id) {
+            <li>
+              @if (editing() === item.task.id) {
+                <app-task-form
+                  [task]="item.task"
+                  [projects]="projectNames()"
+                  (saved)="save(item.task.id, $event)"
+                  (cancelled)="close()"
+                />
+                <app-confirm-button
+                  label="Delete task"
+                  question="Delete this task?"
+                  confirmLabel="Delete"
+                  (confirmed)="remove(item.task.id)"
+                />
+              } @else {
+                <article
+                  draggable="true"
+                  [attr.data-task]="item.task.id"
+                  (dragstart)="drag($event, item.task.id)"
+                  (dragend)="endDrag()"
+                >
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="column.status === 'done'"
+                      (change)="move(item.task.id, column.status === 'done' ? 'todo' : 'done')"
+                    />
+                    <span class="title">{{ item.task.title }}</span>
+                  </label>
+                  @if (item.task.important || item.due || item.task.project) {
+                    <p class="tags">
+                      @if (item.task.important) {
+                        <span class="tag important">Important</span>
+                      }
+                      @if (item.due) {
+                        <span class="tag" [class.late]="item.late">
+                          {{ item.late ? 'Late, ' + item.due : item.due }}
+                        </span>
+                      }
+                      @if (item.task.project) {
+                        <span class="tag">{{ item.task.project }}</span>
+                      }
+                    </p>
+                  }
+                  <div class="tools small">
+                    @if (column.status !== 'done') {
+                      <button
+                        type="button"
+                        class="link"
+                        (click)="move(item.task.id, column.status === 'todo' ? 'doing' : 'todo')"
+                      >
+                        {{ column.status === 'todo' ? 'Start' : 'Pause' }}
+                        <span class="visually-hidden">{{ item.task.title }}</span>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="link"
+                      [attr.data-edit]="item.task.id"
+                      (click)="editing.set(item.task.id)"
+                    >
+                      Edit <span class="visually-hidden">{{ item.task.title }}</span>
+                    </button>
+                  </div>
+                </article>
+              }
+            </li>
+          } @empty {
+            <li class="muted small">{{ column.empty }}</li>
+          }
+        </ul>
+        @if (column.status === 'done' && column.tasks.length > 0) {
+          <app-confirm-button
+            label="Clear these"
+            question="Delete the finished tasks shown here?"
+            confirmLabel="Clear"
+            (confirmed)="clearDone()"
+          />
+        }
+      </section>
+    }
+  </div>
+</div>

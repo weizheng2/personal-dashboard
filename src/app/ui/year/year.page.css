@@ -1,0 +1,66 @@
+app-skyline {
+  max-width: 64rem;
+  margin: 0 auto var(--space-3);
+}
+
+.months {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.months li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(31, minmax(0, 1fr));
+}
+
+.days span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-height: 1.75rem;
+  justify-self: center;
+  width: 100%;
+  max-width: 1.75rem;
+  border-radius: 50%;
+}
+
+/* Bigger and stronger with every share of the day that got done. */
+.days span::before {
+  content: '';
+  width: calc(28% + var(--ratio) * 52%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) calc(var(--ratio) * 100%), var(--control));
+  opacity: calc(0.4 + var(--ratio) * 0.6);
+}
+
+.days .today {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.count {
+  font-weight: 600;
+  text-align: right;
+}
+
+.note {
+  margin-top: var(--space-3);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.totals .figure {
+  display: inline-block;
+  margin: var(--space-2) var(--space-1) 0 0;
+}
