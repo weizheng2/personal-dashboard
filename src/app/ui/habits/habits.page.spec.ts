@@ -73,4 +73,28 @@ describe('HabitsPage', () => {
     await fixture.whenStable();
     expect(store.dashboard().habits).toHaveLength(0);
   });
+
+  it('should never lose the keyboard focus while editing', async () => {
+    const { page, button, fixture } = await open();
+    const focused = () => document.activeElement?.textContent.trim();
+    const press = async (text: string) => {
+      button(text)?.click();
+      await fixture.whenStable();
+    };
+    await press('Edit');
+    expect(document.activeElement).toBe(page.querySelector('input[name=name]'));
+    await press('Delete habit');
+    expect(focused()).toBe('Keep');
+    await press('Keep');
+    expect(focused()).toBe('Delete habit');
+    await press('Cancel');
+    expect(focused()).toBe('Edit');
+    await press('Add habit');
+    await press('Cancel');
+    expect(focused()).toBe('Add habit');
+    await press('Edit');
+    await press('Delete habit');
+    await press('Delete');
+    expect(focused()).toBe('Add habit');
+  });
 });

@@ -5,6 +5,7 @@ import { HABIT_COLORS, weeklyTarget } from '@domain/habit';
 import { LocalDate } from '@domain/local-date';
 import { streakOf } from '@domain/streak';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { injectFocus } from '@ui/shared/inject-focus';
 import { countOf } from '@ui/shared/format';
 import { HabitForm } from './habit-form.component';
 import { HabitGrid } from './habit-grid.component';
@@ -17,6 +18,7 @@ import { HabitGrid } from './habit-grid.component';
 })
 export class HabitsPage {
   private readonly service = inject(HabitsService);
+  private readonly focus = injectFocus();
   protected readonly today = inject(TodayService).today;
 
   /** The id of the habit being edited, or `new`. */
@@ -48,16 +50,24 @@ export class HabitsPage {
 
   protected add(draft: HabitDraft): void {
     void this.service.add(draft);
-    this.editing.set(null);
+    this.close();
   }
 
   protected edit(id: string, draft: HabitDraft): void {
     void this.service.edit(id, draft);
-    this.editing.set(null);
+    this.close();
   }
 
   protected remove(id: string): void {
     void this.service.remove(id);
     this.editing.set(null);
+    this.focus('.add');
+  }
+
+  /** Gives focus back to the button that opened the form. */
+  protected close(): void {
+    const id = this.editing();
+    this.editing.set(null);
+    this.focus(id === 'new' ? '.add' : `[data-edit=${JSON.stringify(id)}]`);
   }
 }

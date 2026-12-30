@@ -11,6 +11,7 @@ import {
 import { GoalDraft } from '@application/goals.service';
 import { Goal, GOAL_PICTURES, GoalPicture } from '@domain/goal';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
+import { injectFocus } from '@ui/shared/inject-focus';
 
 @Component({
   selector: 'app-goal-form',
@@ -34,6 +35,10 @@ export class GoalForm {
   protected readonly steps = linkedSignal<GoalDraft['steps']>(
     () => this.goal()?.steps ?? [{ title: '', done: false }],
   );
+
+  constructor() {
+    injectFocus()('input');
+  }
 
   protected renameStep(index: number, title: string): void {
     this.steps.update((steps) =>

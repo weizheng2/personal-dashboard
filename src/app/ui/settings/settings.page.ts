@@ -6,6 +6,7 @@ import { Dashboard, Theme } from '@domain/dashboard';
 import { InvalidDashboardError } from '@domain/dashboard.parser';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
 import { countOf } from '@ui/shared/format';
+import { injectFocus } from '@ui/shared/inject-focus';
 
 @Component({
   selector: 'app-settings-page',
@@ -16,6 +17,7 @@ import { countOf } from '@ui/shared/format';
 export class SettingsPage {
   private readonly backup = inject(BackupService);
   private readonly store = inject(DashboardStore);
+  private readonly focus = injectFocus();
   private readonly themeService = inject(ThemeService);
 
   protected readonly themes: readonly { value: Theme; label: string }[] = [
@@ -69,8 +71,13 @@ export class SettingsPage {
 
   protected async restore(dashboard: Dashboard): Promise<void> {
     await this.backup.restore(dashboard);
-    this.pending.set(null);
+    this.closeImport();
     this.say('Backup imported');
+  }
+
+  protected closeImport(): void {
+    this.pending.set(null);
+    this.focus('input[type=file]');
   }
 
   protected async reset(): Promise<void> {

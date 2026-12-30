@@ -2,16 +2,14 @@
   <header class="page-header">
     <h1>Habits</h1>
     @if (editing() !== 'new') {
-      <button type="button" class="button primary" (click)="editing.set('new')">Add habit</button>
+      <button type="button" class="button primary add" (click)="editing.set('new')">
+        Add habit
+      </button>
     }
   </header>
 
   @if (editing() === 'new') {
-    <app-habit-form
-      [suggestedColor]="unusedColor()"
-      (saved)="add($event)"
-      (cancelled)="editing.set(null)"
-    />
+    <app-habit-form [suggestedColor]="unusedColor()" (saved)="add($event)" (cancelled)="close()" />
   }
 
   <ul>
@@ -21,7 +19,7 @@
           <app-habit-form
             [habit]="item.habit"
             (saved)="edit(item.habit.id, $event)"
-            (cancelled)="editing.set(null)"
+            (cancelled)="close()"
           />
           <app-confirm-button
             label="Delete habit"
@@ -40,6 +38,7 @@
                 type="button"
                 class="button"
                 [attr.aria-label]="'Edit ' + item.habit.name"
+                [attr.data-edit]="item.habit.id"
                 (click)="editing.set(item.habit.id)"
               >
                 Edit

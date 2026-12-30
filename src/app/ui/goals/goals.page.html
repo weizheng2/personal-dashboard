@@ -2,12 +2,14 @@
   <header class="page-header">
     <h1>Goals</h1>
     @if (editing() !== 'new') {
-      <button type="button" class="button primary" (click)="editing.set('new')">Add goal</button>
+      <button type="button" class="button primary add" (click)="editing.set('new')">
+        Add goal
+      </button>
     }
   </header>
 
   @if (editing() === 'new') {
-    <app-goal-form (saved)="add($event)" (cancelled)="editing.set(null)" />
+    <app-goal-form (saved)="add($event)" (cancelled)="close()" />
   }
 
   <ul class="goals">
@@ -17,7 +19,7 @@
           <app-goal-form
             [goal]="item.goal"
             (saved)="edit(item.goal.id, $event)"
-            (cancelled)="editing.set(null)"
+            (cancelled)="close()"
           />
           <app-confirm-button
             label="Delete goal"
@@ -39,6 +41,7 @@
                 type="button"
                 class="button"
                 [attr.aria-label]="'Edit ' + item.goal.title"
+                [attr.data-edit]="item.goal.id"
                 (click)="editing.set(item.goal.id)"
               >
                 Edit

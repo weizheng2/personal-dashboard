@@ -30,6 +30,7 @@ Import across layers with the aliases `@domain/*`, `@application/*`, `@infrastru
 - Domain data is `readonly`: functions return a new object.
 - Days are `LocalDate` strings, never `Date` ([ADR-004](docs/adr/004-local-dates-and-streaks.md)). Ask the `Clock` port for today.
 - Colours, spacing and type sizes come from the CSS variables in `src/styles.css`. No UI kit.
+- Move focus when a control is replaced or removed (`injectFocus`), and use cards only for habits and goals.
 - Comment only a non-obvious why.
 - The app makes no network calls: no external fonts, scripts or analytics.
 

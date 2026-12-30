@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { injectFocus } from './inject-focus';
 
 /** Asks once more, in place, before doing something that can't be undone. */
 @Component({
@@ -8,9 +9,9 @@ import { Component, input, output, signal } from '@angular/core';
     @if (asking()) {
       <span role="alert">{{ question() }}</span>
       <button type="button" class="button danger" (click)="confirm()">{{ confirmLabel() }}</button>
-      <button type="button" class="button" (click)="asking.set(false)">Keep</button>
+      <button type="button" class="button keep" (click)="close()">Keep</button>
     } @else {
-      <button type="button" class="button" (click)="asking.set(true)">{{ label() }}</button>
+      <button type="button" class="button" (click)="ask()">{{ label() }}</button>
     }
   `,
 })
@@ -21,9 +22,20 @@ export class ConfirmButton {
   readonly confirmed = output();
 
   protected readonly asking = signal(false);
+  private readonly focus = injectFocus();
+
+  protected ask(): void {
+    this.asking.set(true);
+    this.focus('.keep');
+  }
+
+  protected close(): void {
+    this.asking.set(false);
+    this.focus('button');
+  }
 
   protected confirm(): void {
-    this.asking.set(false);
+    this.close();
     this.confirmed.emit();
   }
 }

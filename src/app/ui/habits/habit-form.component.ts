@@ -1,6 +1,7 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { HabitDraft } from '@application/habits.service';
 import { Habit, HABIT_COLORS, HabitColor, weeklyTarget } from '@domain/habit';
+import { injectFocus } from '@ui/shared/inject-focus';
 
 @Component({
   selector: 'app-habit-form',
@@ -22,6 +23,10 @@ export class HabitForm {
     const habit = this.habit();
     return habit ? weeklyTarget(habit.schedule) : 7;
   });
+
+  constructor() {
+    injectFocus()('input');
+  }
 
   protected submit(event: Event): void {
     event.preventDefault();
