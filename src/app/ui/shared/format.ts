@@ -12,7 +12,7 @@ export const formatShortDay = format({ weekday: 'short', day: 'numeric', month: 
 export const formatMonth = format({ month: 'short' });
 
 export function streakText(streak: Streak): string {
-  return streak.current === 0 ? 'No streak yet' : `${streak.current}-${streak.unit} streak`;
+  return streak.current === 0 ? 'no streak yet' : `${streak.current}-${streak.unit} streak`;
 }
 
 export function countOf(amount: number, singular: string): string {
