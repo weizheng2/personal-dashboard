@@ -12,7 +12,9 @@ describe('YearPage', () => {
     await fixture.whenStable();
     expect(page.querySelector('h1')?.textContent).toBe('2 good days');
     expect(page.querySelector('.months li')?.textContent).toContain('January: 2 good days');
-    expect(page.querySelectorAll('app-skyline path.left')).toHaveLength(2);
+    expect(page.querySelectorAll('.grid .day')).toHaveLength(365);
+    expect(page.querySelectorAll('.grid [data-level="4"]')).toHaveLength(2);
+    expect(page.querySelectorAll('.grid .month')).toHaveLength(12);
 
     page.querySelector('button')?.click();
     await fixture.whenStable();

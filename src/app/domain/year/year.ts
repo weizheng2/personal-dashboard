@@ -10,8 +10,6 @@ export interface DayScore {
 
 export interface YearDay {
   readonly date: LocalDate;
-  /** How many habits, priorities and events got done. */
-  readonly done: number;
   /** From 0 to 1: how much of the day's plan got done. */
   readonly ratio: number;
   readonly isGood: boolean;
@@ -69,7 +67,6 @@ export function yearOf(dashboard: Dashboard, year: number, today: LocalDate): Ye
     if (isGood) goodDays++;
     months[Number(date.slice(5, 7)) - 1]?.push({
       date,
-      done: score.done,
       ratio: score.total === 0 ? 0 : score.done / score.total,
       isGood,
       isToday: date === today,

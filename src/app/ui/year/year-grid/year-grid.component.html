@@ -1,0 +1,31 @@
+<div class="grid" [style.--weeks]="weeks()">
+  @for (day of days(); track day.date) {
+    @if (day.month) {
+      <span
+        class="month"
+        [style.--column]="day.column"
+        [style.--narrow-column]="day.narrowColumn"
+        [style.--narrow-row]="day.narrowMonthRow"
+        >{{ day.month }}</span
+      >
+    }
+    <span
+      class="day"
+      [title]="day.title"
+      [attr.data-level]="day.level"
+      [class.today]="day.isToday"
+      [class.future]="day.isFuture"
+      [style.--column]="day.column"
+      [style.--row]="day.row"
+      [style.--narrow-column]="day.narrowColumn"
+      [style.--narrow-row]="day.narrowRow"
+    ></span>
+  }
+</div>
+<p class="legend muted small">
+  Less
+  @for (level of levels; track level) {
+    <span class="day" [attr.data-level]="level"></span>
+  }
+  More
+</p>

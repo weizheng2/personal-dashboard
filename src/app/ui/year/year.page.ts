@@ -4,13 +4,12 @@ import { TodayService } from '@application/today/today.service';
 import { YearService } from '@application/year/year.service';
 import { localDate } from '@domain/dates/local-date';
 import { streakOf } from '@domain/habits/streak';
-import { YearDay } from '@domain/year/year';
-import { countOf, formatLongMonth, formatMonth, formatShortDay } from '@ui/shared/format';
-import { Skyline } from './skyline/skyline.component';
+import { countOf, formatLongMonth } from '@ui/shared/format';
+import { YearGrid } from './year-grid/year-grid.component';
 
 @Component({
   selector: 'app-year-page',
-  imports: [Skyline],
+  imports: [YearGrid],
   templateUrl: './year.page.html',
   styleUrl: './year.page.css',
 })
@@ -24,16 +23,11 @@ export class YearPage {
   protected readonly year = computed(() => this.service.year(this.shown()));
   protected readonly title = computed(() => countOf(this.year().goodDays, 'good day'));
 
+  /** The boxes in words, for screen readers. */
   protected readonly months = computed(() =>
     this.year().months.map((days, index) => {
       const first = localDate(`${this.shown()}-${String(index + 1).padStart(2, '0')}-01`);
-      const good = days.filter((day) => day.isGood).length;
-      return {
-        name: formatMonth(first),
-        days,
-        good,
-        label: `${formatLongMonth(first)}: ${countOf(good, 'good day')}`,
-      };
+      return `${formatLongMonth(first)}: ${countOf(days.filter((day) => day.isGood).length, 'good day')}`;
     }),
   );
 
@@ -44,8 +38,4 @@ export class YearPage {
       return { id: habit.id, name: habit.name, days, best: countOf(best, unit) };
     }),
   );
-
-  protected describe(day: YearDay): string {
-    return `${formatShortDay(day.date)}: ${Math.round(day.ratio * 100)}% done`;
-  }
 }

@@ -16,37 +16,17 @@
     </div>
   </header>
 
-  <section class="card">
-    <app-skyline [year]="year()" />
-    <p class="muted small">
-      One tower for each day. The more habits, priorities and events you did, the taller it is.
-    </p>
-  </section>
-
   <section class="card" aria-labelledby="days-title">
     <div class="card-title">
       <h2 id="days-title">Every day</h2>
-      <p class="muted small">Good days</p>
+      <p class="muted small">A day is good when at least half of its plan is done.</p>
     </div>
-    <ul class="months">
-      @for (month of months(); track month.name) {
-        <li>
-          <span class="visually-hidden">{{ month.label }}</span>
-          <span class="small" aria-hidden="true">{{ month.name }}</span>
-          <span class="days" aria-hidden="true">
-            @for (day of month.days; track day.date) {
-              <span
-                [class.today]="day.isToday"
-                [title]="day.isFuture ? '' : describe(day)"
-                [style.--ratio]="day.ratio"
-              ></span>
-            }
-          </span>
-          <span class="count" aria-hidden="true">{{ month.good }}</span>
-        </li>
+    <app-year-grid [year]="year()" />
+    <ul class="visually-hidden months">
+      @for (month of months(); track month) {
+        <li>{{ month }}</li>
       }
     </ul>
-    <p class="muted small note">A day is good when at least half of its plan is done.</p>
   </section>
 
   <ul class="totals">

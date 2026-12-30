@@ -1,0 +1,90 @@
+.grid {
+  display: grid;
+  grid-template-rows: 1.25rem repeat(7, auto) 1.75rem;
+  grid-template-columns: repeat(27, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.month {
+  grid-row: var(--narrow-row);
+  grid-column: var(--narrow-column) / span 3;
+  align-self: end;
+  padding-bottom: 0.125rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.day {
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: var(--box);
+}
+
+.grid .day {
+  grid-row: var(--narrow-row);
+  grid-column: var(--narrow-column);
+}
+
+[data-level='1'] {
+  background: color-mix(in oklab, var(--accent) 35%, var(--card));
+}
+
+[data-level='2'] {
+  background: color-mix(in oklab, var(--accent) 58%, var(--card));
+}
+
+[data-level='3'] {
+  background: color-mix(in oklab, var(--accent) 79%, var(--card));
+}
+
+[data-level='4'] {
+  background: var(--accent);
+}
+
+.today {
+  outline: 1.5px solid var(--ink);
+}
+
+.future {
+  border: 1px solid var(--line);
+  background: none;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.1875rem;
+  margin-top: var(--space-3);
+}
+
+.legend .day {
+  width: 0.8125rem;
+}
+
+.legend .day:first-of-type {
+  margin-left: var(--space-1);
+}
+
+.legend .day:last-of-type {
+  margin-right: var(--space-1);
+}
+
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-rows: 1.25rem;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .month {
+    grid-row: 1;
+    grid-column: var(--column) / span 3;
+  }
+
+  .grid .day {
+    grid-row: var(--row);
+    grid-column: var(--column);
+  }
+}

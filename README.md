@@ -5,11 +5,11 @@ A personal, local-first dashboard for your days, habits, tasks and goals, built 
 ## Pages
 
 - **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
-- **Habits:** daily or weekly targets, streaks and a 12-week grid you can correct.
+- **Habits:** daily or weekly targets, streaks and 12 weeks of boxes you can correct.
 - **Week:** a review of eight parts of life, and a timetable where you choose an empty time to add an event.
 - **Tasks:** a board with projects and dates.
 - **Goals:** a picture that fills with colour as you finish steps.
-- **Year:** a tower and a dot for every day.
+- **Year:** a box for every day, stronger the more you did.
 - **Notes:** plain text, saved as you type.
 
 Type plain words to add things: `Dentist Friday 5pm`, `Swim every Tue and Fri 6:30am` or `Send the draft Monday #Site !`.

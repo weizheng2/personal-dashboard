@@ -65,7 +65,6 @@ describe('yearOf', () => {
     expect(year.months[11]?.at(-1)).toMatchObject({
       date: '2026-12-31',
       isFuture: true,
-      done: 0,
       ratio: 0,
     });
     expect(yearOf(aDashboard(), 2028, TODAY).months[1]).toHaveLength(29);
