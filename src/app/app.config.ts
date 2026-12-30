@@ -5,11 +5,11 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { DashboardStore } from '@application/dashboard.store';
+import { DashboardStore } from '@application/dashboard/dashboard.store';
 import { CLOCK } from '@application/ports/clock';
 import { STORAGE_SERVICE } from '@application/ports/storage.service';
-import { LocalStorageService } from '@infrastructure/local-storage.service';
-import { SystemClock } from '@infrastructure/system-clock';
+import { LocalStorageService } from '@infrastructure/storage/local-storage.service';
+import { SystemClock } from '@infrastructure/clock/system-clock';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

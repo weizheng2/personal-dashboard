@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { aDashboard, aGoal } from '@testing/builders';
-import { localDate } from '@domain/local-date';
+import { localDate } from '@domain/dates/local-date';
 import { setupApplication } from '@testing/setup-application';
 import { GoalsPage } from './goals.page';
 

@@ -1,9 +1,9 @@
-import { CalendarEvent } from '@domain/calendar-event';
-import { Dashboard, EMPTY_DASHBOARD } from '@domain/dashboard';
-import { Goal } from '@domain/goal';
-import { Habit } from '@domain/habit';
-import { addDays, localDate, LocalDate } from '@domain/local-date';
-import { Task } from '@domain/task';
+import { CalendarEvent } from '@domain/calendar/calendar-event';
+import { Dashboard, EMPTY_DASHBOARD } from '@domain/dashboard/dashboard';
+import { Goal } from '@domain/goals/goal';
+import { Habit } from '@domain/habits/habit';
+import { addDays, localDate, LocalDate } from '@domain/dates/local-date';
+import { Task } from '@domain/tasks/task';
 
 export function aHabit(overrides: Partial<Habit> = {}): Habit {
   return {

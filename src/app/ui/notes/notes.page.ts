@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { NotesService } from '@application/notes.service';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { NotesService } from '@application/notes/notes.service';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { injectFocus } from '@ui/shared/inject-focus';
 
 @Component({

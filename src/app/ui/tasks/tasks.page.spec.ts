@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Dashboard } from '@domain/dashboard';
+import { Dashboard } from '@domain/dashboard/dashboard';
 import { aDashboard, aTask } from '@testing/builders';
 import { setupApplication } from '@testing/setup-application';
 import { TasksPage } from './tasks.page';

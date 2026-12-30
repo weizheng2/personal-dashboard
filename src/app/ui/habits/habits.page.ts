@@ -1,14 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { HabitDraft, HabitsService } from '@application/habits.service';
-import { TodayService } from '@application/today.service';
-import { isDoneOn, weeklyTarget } from '@domain/habit';
-import { LocalDate } from '@domain/local-date';
-import { streakOf } from '@domain/streak';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { HabitDraft, HabitsService } from '@application/habits/habits.service';
+import { TodayService } from '@application/today/today.service';
+import { isDoneOn, weeklyTarget } from '@domain/habits/habit';
+import { LocalDate } from '@domain/dates/local-date';
+import { streakOf } from '@domain/habits/streak';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { injectFocus } from '@ui/shared/inject-focus';
 import { countOf } from '@ui/shared/format';
-import { HabitForm } from './habit-form.component';
-import { HabitGrid } from './habit-grid.component';
+import { HabitForm } from './habit-form/habit-form.component';
+import { HabitGrid } from './habit-grid/habit-grid.component';
 
 @Component({
   selector: 'app-habits-page',

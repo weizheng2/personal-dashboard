@@ -1,5 +1,5 @@
 import { Clock } from '@application/ports/clock';
-import { localDate, LocalDate } from '@domain/local-date';
+import { localDate, LocalDate } from '@domain/dates/local-date';
 
 export class FixedClock implements Clock {
   constructor(private day: LocalDate = localDate('2026-12-30')) {}

@@ -1,25 +1,25 @@
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GoalsService } from '@application/goals.service';
-import { HabitsService } from '@application/habits.service';
-import { TodayService } from '@application/today.service';
-import { WeekService } from '@application/week.service';
-import { goalProgress, nextStep } from '@domain/goal';
-import { isDoneOn, weekProgress } from '@domain/habit';
-import { habitGrid } from '@domain/habit-grid';
-import { streakOf } from '@domain/streak';
-import { summariseBalance } from '@domain/week-plan';
-import { BalanceRadar } from '@ui/shared/balance-radar.component';
-import { DayDot } from '@ui/shared/day-dot.component';
+import { GoalsService } from '@application/goals/goals.service';
+import { HabitsService } from '@application/habits/habits.service';
+import { TodayService } from '@application/today/today.service';
+import { WeekService } from '@application/week/week.service';
+import { goalProgress, nextStep } from '@domain/goals/goal';
+import { isDoneOn, weekProgress } from '@domain/habits/habit';
+import { habitGrid } from '@domain/habits/habit-grid';
+import { streakOf } from '@domain/habits/streak';
+import { summariseBalance } from '@domain/week/week-plan';
+import { BalanceRadar } from '@ui/shared/balance-radar/balance-radar.component';
+import { DayDot } from '@ui/shared/day-dot/day-dot.component';
 import { streakText } from '@ui/shared/format';
-import { GoalPictureView } from '@ui/shared/goal-picture.component';
+import { GoalPictureView } from '@ui/shared/goal-picture/goal-picture.component';
 import { injectFocus } from '@ui/shared/inject-focus';
-import { QuickAdd } from '@ui/shared/quick-add.component';
-import { UndoStep } from '@ui/shared/undo-step.component';
-import { HeroCard } from './hero-card.component';
-import { PrioritiesCard } from './priorities-card.component';
-import { RunSheetCard } from './run-sheet-card.component';
-import { TrackerCards } from './tracker-cards.component';
+import { QuickAdd } from '@ui/shared/quick-add/quick-add.component';
+import { UndoStep } from '@ui/shared/undo-step/undo-step.component';
+import { HeroCard } from './hero-card/hero-card.component';
+import { PrioritiesCard } from './priorities-card/priorities-card.component';
+import { RunSheetCard } from './run-sheet-card/run-sheet-card.component';
+import { TrackerCards } from './tracker-cards/tracker-cards.component';
 
 @Component({
   selector: 'app-today-page',

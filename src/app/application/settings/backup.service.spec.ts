@@ -1,0 +1,29 @@
+import { TestBed } from '@angular/core/testing';
+import { InvalidDashboardError } from '@domain/dashboard/dashboard.parser';
+import { aDashboard } from '@testing/builders';
+import { setupApplication } from '@testing/setup-application';
+import { BackupService } from './backup.service';
+
+describe('BackupService', () => {
+  it('should name the export so that git ignores it', async () => {
+    await setupApplication(aDashboard());
+    expect(TestBed.inject(BackupService).createFile().name).toBe(
+      'dashboard-2026-12-30-backup.json',
+    );
+  });
+
+  it('should restore an exported dashboard', async () => {
+    const { store } = await setupApplication(aDashboard());
+    const service = TestBed.inject(BackupService);
+    const { content } = service.createFile();
+    await store.reset();
+    await service.restore(service.read(content));
+    expect(store.dashboard()).toEqual(aDashboard());
+  });
+
+  it.each(['not json', '{"version":1}'])('should reject %s and change nothing', async (content) => {
+    const { store } = await setupApplication(aDashboard());
+    expect(() => TestBed.inject(BackupService).read(content)).toThrow(InvalidDashboardError);
+    expect(store.dashboard()).toEqual(aDashboard());
+  });
+});

@@ -1,18 +1,24 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { CalendarService } from '@application/calendar.service';
-import { TasksService } from '@application/tasks.service';
-import { TodayService } from '@application/today.service';
-import { WeekService } from '@application/week.service';
-import { CalendarEvent, endOf, eventsOn, placeEvents, weekDays } from '@domain/calendar-event';
-import { addDays, LocalDate, startOfWeek } from '@domain/local-date';
-import { EventDraft } from '@domain/quick-add';
-import { BALANCE_AREAS, BalanceArea, summariseBalance } from '@domain/week-plan';
-import { BalanceRadar } from '@ui/shared/balance-radar.component';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { CalendarService } from '@application/calendar/calendar.service';
+import { TasksService } from '@application/tasks/tasks.service';
+import { TodayService } from '@application/today/today.service';
+import { WeekService } from '@application/week/week.service';
+import {
+  CalendarEvent,
+  endOf,
+  eventsOn,
+  placeEvents,
+  weekDays,
+} from '@domain/calendar/calendar-event';
+import { addDays, LocalDate, startOfWeek } from '@domain/dates/local-date';
+import { EventDraft } from '@domain/quick-add/quick-add';
+import { BALANCE_AREAS, BalanceArea, summariseBalance } from '@domain/week/week-plan';
+import { BalanceRadar } from '@ui/shared/balance-radar/balance-radar.component';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { formatShortDate, formatShortDay, formatTime, formatWeekday } from '@ui/shared/format';
 import { injectFocus } from '@ui/shared/inject-focus';
-import { QuickAdd } from '@ui/shared/quick-add.component';
-import { EventForm } from './event-form.component';
+import { QuickAdd } from '@ui/shared/quick-add/quick-add.component';
+import { EventForm } from './event-form/event-form.component';
 
 @Component({
   selector: 'app-week-page',

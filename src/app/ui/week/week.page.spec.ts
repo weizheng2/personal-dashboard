@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Dashboard } from '@domain/dashboard';
-import { localDate } from '@domain/local-date';
+import { Dashboard } from '@domain/dashboard/dashboard';
+import { localDate } from '@domain/dates/local-date';
 import { aDashboard, anEvent, aTask } from '@testing/builders';
 import { setupApplication } from '@testing/setup-application';
 import { WeekPage } from './week.page';

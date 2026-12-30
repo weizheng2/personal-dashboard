@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { LocalDate } from '@domain/local-date';
+import { LocalDate } from '@domain/dates/local-date';
 
 export interface Clock {
   today(): LocalDate;

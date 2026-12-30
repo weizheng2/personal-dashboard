@@ -1,14 +1,14 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { GoalDraft, GoalsService } from '@application/goals.service';
-import { TodayService } from '@application/today.service';
-import { goalProgress, nextStep } from '@domain/goal';
-import { daysBetween, LocalDate } from '@domain/local-date';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { GoalDraft, GoalsService } from '@application/goals/goals.service';
+import { TodayService } from '@application/today/today.service';
+import { goalProgress, nextStep } from '@domain/goals/goal';
+import { daysBetween, LocalDate } from '@domain/dates/local-date';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { countOf, formatNearDay } from '@ui/shared/format';
 import { injectFocus } from '@ui/shared/inject-focus';
-import { UndoStep } from '@ui/shared/undo-step.component';
-import { GoalPictureView } from '@ui/shared/goal-picture.component';
-import { GoalForm } from './goal-form.component';
+import { UndoStep } from '@ui/shared/undo-step/undo-step.component';
+import { GoalPictureView } from '@ui/shared/goal-picture/goal-picture.component';
+import { GoalForm } from './goal-form/goal-form.component';
 
 @Component({
   selector: 'app-goals-page',

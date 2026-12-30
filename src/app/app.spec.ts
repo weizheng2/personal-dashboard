@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AppearanceService } from '@application/appearance.service';
-import { InMemoryStorageService } from '@infrastructure/in-memory-storage.service';
+import { AppearanceService } from '@application/settings/appearance.service';
+import { InMemoryStorageService } from '@infrastructure/storage/in-memory-storage.service';
 import { aDashboard } from '@testing/builders';
 import { setupApplication } from '@testing/setup-application';
 import { App } from './app';

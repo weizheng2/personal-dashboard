@@ -1,12 +1,12 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { HabitsService } from '@application/habits.service';
-import { TodayService } from '@application/today.service';
-import { YearService } from '@application/year.service';
-import { localDate } from '@domain/local-date';
-import { streakOf } from '@domain/streak';
-import { YearDay } from '@domain/year';
+import { HabitsService } from '@application/habits/habits.service';
+import { TodayService } from '@application/today/today.service';
+import { YearService } from '@application/year/year.service';
+import { localDate } from '@domain/dates/local-date';
+import { streakOf } from '@domain/habits/streak';
+import { YearDay } from '@domain/year/year';
 import { countOf, formatLongMonth, formatMonth, formatShortDay } from '@ui/shared/format';
-import { Skyline } from './skyline.component';
+import { Skyline } from './skyline/skyline.component';
 
 @Component({
   selector: 'app-year-page',

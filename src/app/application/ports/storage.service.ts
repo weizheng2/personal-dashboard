@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { Dashboard } from '@domain/dashboard';
+import { Dashboard } from '@domain/dashboard/dashboard';
 
 /** Where the dashboard is kept. Every adapter must pass `describeStorageContract`. */
 export interface StorageService {

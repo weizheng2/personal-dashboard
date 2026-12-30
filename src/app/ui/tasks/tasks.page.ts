@@ -1,13 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { TasksService } from '@application/tasks.service';
-import { TodayService } from '@application/today.service';
-import { TaskDraft } from '@domain/quick-add';
-import { isLate, sortTasks, TaskStatus } from '@domain/task';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { TasksService } from '@application/tasks/tasks.service';
+import { TodayService } from '@application/today/today.service';
+import { TaskDraft } from '@domain/quick-add/quick-add';
+import { isLate, sortTasks, TaskStatus } from '@domain/tasks/task';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { formatNearDay } from '@ui/shared/format';
 import { injectFocus } from '@ui/shared/inject-focus';
-import { QuickAdd } from '@ui/shared/quick-add.component';
-import { TaskForm } from './task-form.component';
+import { QuickAdd } from '@ui/shared/quick-add/quick-add.component';
+import { TaskForm } from './task-form/task-form.component';
 
 const COLUMNS: readonly { status: TaskStatus; label: string; empty: string }[] = [
   { status: 'todo', label: 'To do', empty: 'Nothing waiting.' },

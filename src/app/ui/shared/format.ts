@@ -1,5 +1,5 @@
-import { daysBetween, LocalDate, toUtcDate } from '@domain/local-date';
-import { Streak } from '@domain/streak';
+import { daysBetween, LocalDate, toUtcDate } from '@domain/dates/local-date';
+import { Streak } from '@domain/habits/streak';
 
 const format = (options: Intl.DateTimeFormatOptions) => {
   const formatter = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' });

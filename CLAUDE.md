@@ -20,11 +20,13 @@ Dependencies point inward only, and ESLint enforces it ([ADR-002](docs/adr/002-l
 - `src/app/app.config.ts`: the only place that binds a port to an adapter.
 - `src/testing/`: builders, fakes and shared test suites. Never imported by app code.
 
+Inside a layer there is one folder for each feature, with the same name in every layer: `habits/`, `goals/`, `tasks/`, `calendar/`, `week/`, `year/`, `notes/`, `today/`, `quick-add/`. `dashboard/` holds everything stored, and `dates/` and `shared/` what several features use. Don't leave files loose in a layer. In `ui/`, a page sits at the top of its feature folder and each component has its own folder.
+
 Import across layers with the aliases `@domain/*`, `@application/*`, `@infrastructure/*`, `@ui/*`, `@testing/*`.
 
 ## Conventions
 
-- Files: `kebab-case.scope.ts`, such as `habits.service.ts`. Tests sit beside the source as `*.spec.ts`.
+- Files: `kebab-case.scope.ts`, such as `habits/habits.service.ts`. Tests sit beside the source as `*.spec.ts`.
 - `inject()`, `input()`, `output()`, `signal()`, `computed()`; no decorators for inputs or outputs, no constructor injection. OnPush is Angular's default here, so don't declare it.
 - `@if`, `@for` and `@switch` in templates. No `any`.
 - Domain data is `readonly`: functions return a new object. A change of shape raises the version and adds an upgrade step ([ADR-006](docs/adr/006-upgrading-stored-data.md)).

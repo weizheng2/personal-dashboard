@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AppearanceService } from '@application/appearance.service';
-import { BackupService } from '@application/backup.service';
-import { DashboardStore } from '@application/dashboard.store';
-import { Accent, ACCENTS, Dashboard, Theme } from '@domain/dashboard';
-import { InvalidDashboardError } from '@domain/dashboard.parser';
-import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { AppearanceService } from '@application/settings/appearance.service';
+import { BackupService } from '@application/settings/backup.service';
+import { DashboardStore } from '@application/dashboard/dashboard.store';
+import { Accent, ACCENTS, Dashboard, Theme } from '@domain/dashboard/dashboard';
+import { InvalidDashboardError } from '@domain/dashboard/dashboard.parser';
+import { ConfirmButton } from '@ui/shared/confirm-button/confirm-button.component';
 import { countOf } from '@ui/shared/format';
 import { injectFocus } from '@ui/shared/inject-focus';
 

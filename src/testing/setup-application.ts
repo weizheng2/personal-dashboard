@@ -2,9 +2,9 @@ import { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CLOCK } from '@application/ports/clock';
 import { STORAGE_SERVICE, StorageService } from '@application/ports/storage.service';
-import { DashboardStore } from '@application/dashboard.store';
-import { Dashboard } from '@domain/dashboard';
-import { InMemoryStorageService } from '@infrastructure/in-memory-storage.service';
+import { DashboardStore } from '@application/dashboard/dashboard.store';
+import { Dashboard } from '@domain/dashboard/dashboard';
+import { InMemoryStorageService } from '@infrastructure/storage/in-memory-storage.service';
 import { FixedClock } from './fixed-clock';
 
 /** Real services on in-memory storage and a fixed clock, already loaded. */
