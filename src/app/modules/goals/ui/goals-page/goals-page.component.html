@@ -53,7 +53,7 @@
                 <p class="muted small">{{ item.due }}</p>
               }
             </div>
-            <span class="track"><span [style.width.%]="item.percent"></span></span>
+            <span class="track"><span [style.--done.%]="item.percent"></span></span>
             <p class="progress">
               @if (item.progress.total === 0) {
                 No steps yet

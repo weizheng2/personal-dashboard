@@ -42,7 +42,7 @@ ul {
 
 article {
   padding: var(--space-2) var(--space-4);
-  border-radius: 1rem;
+  border-radius: var(--radius-control);
   background: var(--soft);
 }
 
@@ -79,7 +79,7 @@ label:has(:checked) .title {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
-  padding-left: 2.375rem;
+  padding-left: 2.25rem;
 }
 
 .tools {

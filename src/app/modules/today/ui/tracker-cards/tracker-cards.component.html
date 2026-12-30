@@ -12,7 +12,7 @@
   <div class="actions">
     <button
       type="button"
-      class="button round"
+      class="button square"
       aria-label="One glass less"
       (click)="service.track('water', -1)"
     >
@@ -20,7 +20,7 @@
     </button>
     <button
       type="button"
-      class="button primary round"
+      class="button square"
       aria-label="One glass more"
       (click)="service.track('water', 1)"
     >
@@ -48,7 +48,7 @@
   <div class="actions">
     <button
       type="button"
-      class="button round"
+      class="button square"
       aria-label="Half an hour less"
       (click)="service.track('sleepHours', -0.5)"
     >
@@ -56,7 +56,7 @@
     </button>
     <button
       type="button"
-      class="button primary round"
+      class="button square"
       aria-label="Half an hour more"
       (click)="service.track('sleepHours', log().sleepHours === 0 ? 7 : 0.5)"
     >
@@ -105,7 +105,7 @@
     </button>
     <button
       type="button"
-      class="button primary"
+      class="button"
       aria-label="10 minutes more"
       (click)="service.track('moveMinutes', 10)"
     >

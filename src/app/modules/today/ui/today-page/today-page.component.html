@@ -26,11 +26,11 @@
   <app-run-sheet-card />
   <app-tracker-cards />
 
-  <section class="card filled habits-card" aria-labelledby="habits-title">
+  <section class="card habits-card" aria-labelledby="habits-title">
     <div class="card-title">
       <h2 id="habits-title">Habits</h2>
       @if (habits().length > 0) {
-        <p class="small">{{ doneToday() }} of {{ habits().length }} done today</p>
+        <p class="muted small">{{ doneToday() }} of {{ habits().length }} done today</p>
       }
     </div>
     <ul>
@@ -47,7 +47,7 @@
             </span>
             <span class="text">
               <span class="name">{{ habit.name }}</span>
-              <span class="small">
+              <span class="muted small">
                 {{ habit.progress.done }} of {{ habit.progress.target }} this week
               </span>
             </span>
@@ -58,7 +58,7 @@
             </span>
             <span class="run">
               <span class="figure" aria-hidden="true">{{ habit.streak.current }}</span>
-              <span class="small" aria-hidden="true">
+              <span class="muted small" aria-hidden="true">
                 {{ habit.streak.unit }}{{ habit.streak.current === 1 ? '' : 's' }}
               </span>
               <span class="visually-hidden">{{ habit.streakText }}</span>

@@ -19,7 +19,7 @@
           <span class="name">{{ filter.label }}</span>
           <span class="muted small">{{ filter.done }} of {{ filter.total }} done</span>
           <span class="track">
-            <span [style.width.%]="(filter.done / (filter.total || 1)) * 100"></span>
+            <span [style.--done.%]="(filter.done / (filter.total || 1)) * 100"></span>
           </span>
         </button>
       }

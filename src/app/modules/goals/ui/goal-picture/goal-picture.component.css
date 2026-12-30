@@ -26,7 +26,7 @@ svg {
 
 /* Every tone comes from the accent, so the picture follows the chosen colour. */
 .sky {
-  fill: color-mix(in oklab, var(--accent-base) 26%, light-dark(#fff, #0d1626));
+  fill: color-mix(in oklab, var(--accent-base) 26%, light-dark(#fff, var(--shade)));
 }
 .sun {
   fill: color-mix(in oklab, var(--accent-base) 30%, #fff);
@@ -35,16 +35,16 @@ svg {
   fill: var(--accent-base);
 }
 .blue {
-  fill: color-mix(in oklab, var(--accent-base) 72%, #0d1626);
+  fill: color-mix(in oklab, var(--accent-base) 72%, var(--shade));
 }
 .violet {
-  fill: color-mix(in oklab, var(--accent-base) 52%, light-dark(#fff, #0d1626));
+  fill: color-mix(in oklab, var(--accent-base) 52%, light-dark(#fff, var(--shade)));
 }
 .green {
-  fill: color-mix(in oklab, var(--accent-base) 46%, #0d1626);
+  fill: color-mix(in oklab, var(--accent-base) 46%, var(--shade));
 }
 .dark {
-  fill: color-mix(in oklab, var(--accent-base) 16%, #0d1626);
+  fill: color-mix(in oklab, var(--accent-base) 16%, var(--shade));
 }
 .white {
   fill: #fff;
@@ -57,5 +57,5 @@ svg {
   stroke-linecap: round;
 }
 .stem {
-  stroke: color-mix(in oklab, var(--accent-base) 46%, #0d1626);
+  stroke: color-mix(in oklab, var(--accent-base) 46%, var(--shade));
 }

@@ -40,7 +40,8 @@ tests/
 - Domain data is `readonly`: functions return a new object. A change of shape raises the version and adds an upgrade step ([ADR-006](docs/adr/006-upgrading-stored-data.md)).
 - Days are `LocalDate` strings, never `Date` ([ADR-004](docs/adr/004-local-dates-and-streaks.md)). Ask the `Clock` port for today.
 - Colours, spacing and type sizes come from the CSS variables in `src/styles.css`. No UI kit.
-- Look: deep or white cards on a quiet ground, tall Bebas Neue headlines and figures, Hanken Grotesk for the rest. One accent in tones, chosen in Settings: use `--accent` with `--on-accent`, never a fixed hue. At most two `card filled` on a page.
+- Look: white or near-grey cards on a quiet ground, with no gradients, glows or tinted surfaces, tall Bebas Neue headlines and figures, Hanken Grotesk for the rest. One accent in tones, chosen in Settings: use `--accent` with `--on-accent`, never a fixed hue. At most one `card filled` on a page. Only the main action of a page is `button primary`.
+- Shapes: 1rem corners for cards, 0.625rem for controls, full pills for small tags only. Sizes sit on a 4px grid. Animate colour, opacity and transform, never width or height. Captions of one sentence end without a full stop.
 - Text never takes the accent colour, because it isn't dark enough to read on every surface.
 - Move focus when a control is replaced or removed (`injectFocus`).
 - Comment only a non-obvious why.

@@ -12,7 +12,7 @@
   grid-column: 2;
   display: grid;
   grid-template-columns: repeat(12, var(--cell));
-  height: 1.125rem;
+  height: 1.25rem;
   line-height: 1;
   white-space: nowrap;
 }

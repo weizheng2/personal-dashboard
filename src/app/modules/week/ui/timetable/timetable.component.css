@@ -36,7 +36,7 @@ h2 {
 
 .today .number {
   padding: 0.1875rem 0.5rem 0.0625rem;
-  border-radius: 1rem;
+  border-radius: 0.5rem;
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -276,7 +276,7 @@ ul {
     width: 22rem;
     margin: 0;
     border-color: var(--control);
-    border-radius: 1rem;
+    box-shadow: var(--shadow-floating);
   }
 
   .editor.before {

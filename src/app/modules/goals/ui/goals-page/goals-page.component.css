@@ -25,6 +25,12 @@ app-goal-picture {
   margin: -0.75rem -0.75rem 0;
 }
 
+@media (min-width: 48rem) {
+  app-goal-picture {
+    margin: -1rem -1rem 0;
+  }
+}
+
 .progress {
   margin: var(--space-3) 0 var(--space-1);
   font-weight: 600;

@@ -2,23 +2,25 @@
 @import '@fontsource/bebas-neue/latin-400.css';
 @import '@fontsource/bebas-neue/latin-ext-400.css';
 
-/* Deep surfaces, tall headlines and one accent in tones. */
+/* Near-grey surfaces, tall headlines and one accent in tones. */
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#eceef1, #0d1626);
-  --card: light-dark(#ffffff, #172338);
-  --soft: light-dark(#eef0f4, #22304a);
-  --ink: light-dark(#10141c, #ffffff);
-  --muted: light-dark(#586274, #a9b6cc);
-  --line: light-dark(#dfe3e9, #2a3954);
-  --control: light-dark(#7c8798, #7888a3);
+  --paper: light-dark(#f4f5f7, #0e0f12);
+  --card: light-dark(#ffffff, #17181c);
+  --soft: light-dark(#eff0f3, #24262b);
+  --ink: light-dark(#121317, #f1f2f4);
+  --muted: light-dark(#5b606a, #a3a6ae);
+  --line: light-dark(#e3e4e8, #2a2c31);
+  --control: light-dark(#80858f, #7b7f89);
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
   /* The default accent, before the chosen one is known. */
   --accent-base: light-dark(#e65c26, #f4743f);
-  --on-accent-base: #10141c;
+  --on-accent-base: #121317;
+  /* The dark end of the goal pictures. */
+  --shade: #14151a;
   --accent: var(--accent-base);
   --on-accent: var(--on-accent-base);
   --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
@@ -37,9 +39,10 @@
 
   --font-display: 'Bebas Neue', 'Hanken Grotesk Variable', sans-serif;
 
-  --radius: 1.5rem;
-  --radius-control: 0.875rem;
-  --shadow: light-dark(0 12px 32px -20px rgb(16 20 28 / 0.35), 0 18px 40px -20px rgb(0 0 0 / 0.6));
+  --radius: 1rem;
+  --radius-control: 0.625rem;
+  --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), transparent);
+  --shadow-floating: 0 8px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
   --control-height: 2.75rem;
   --bar-height: 4.5rem;
 
@@ -73,8 +76,8 @@
 }
 
 [data-accent='ink'] {
-  --accent-base: light-dark(#10141c, #ffffff);
-  --on-accent-base: light-dark(#ffffff, #0d1626);
+  --accent-base: light-dark(#121317, #f1f2f4);
+  --on-accent-base: light-dark(#ffffff, #121317);
 }
 
 :root[data-theme='light'] {
@@ -97,25 +100,6 @@ body {
   font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-}
-
-/* A soft light behind the cards. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(
-      60rem 40rem at 100% -10%,
-      color-mix(in oklab, var(--accent-base) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50rem 40rem at -10% 60%,
-      light-dark(rgb(255 255 255 / 0.9), rgb(80 112 168 / 0.22)),
-      transparent 70%
-    );
 }
 
 h1,
@@ -195,7 +179,7 @@ button {
   box-shadow: var(--shadow);
 }
 
-/* One or two cards a page are filled with the accent, and their controls turn over. */
+/* At most one card a page is filled with the accent, and its controls turn over. */
 .card.filled {
   --accent: var(--on-accent-base);
   --on-accent: var(--accent-base);
@@ -236,7 +220,7 @@ button {
 
 .tag {
   display: inline-block;
-  padding: 0.0625rem 0.5625rem;
+  padding: 0.125rem 0.5rem;
   border-radius: 1rem;
   background: var(--soft);
   font-size: 0.8125rem;
@@ -262,7 +246,8 @@ button {
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
-  transition: width 400ms ease-out;
+  transform: translateX(calc(var(--done) - 100%));
+  transition: transform 400ms ease-out;
 }
 
 .actions {
@@ -274,9 +259,9 @@ button {
 
 .button {
   min-height: var(--control-height);
-  padding: 0 1.125rem;
+  padding: 0 var(--space-4);
   border: 1px solid var(--control);
-  border-radius: 2rem;
+  border-radius: var(--radius-control);
   background: none;
   font-weight: 500;
   white-space: nowrap;
@@ -303,12 +288,11 @@ button {
   color: var(--danger);
 }
 
-.button.round {
+.button.square {
   display: grid;
   place-items: center;
   width: var(--control-height);
   padding: 0;
-  border-radius: 50%;
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -332,7 +316,7 @@ button {
 
 .field {
   display: grid;
-  gap: 0.375rem;
+  gap: var(--space-2);
   min-width: 0;
   border: 0;
   font-weight: 500;
@@ -344,7 +328,7 @@ button {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 0.875rem;
+  padding: 0 var(--space-3);
   border: 1px solid var(--control);
   border-radius: var(--radius-control);
   background: var(--card);
@@ -362,8 +346,8 @@ input[type='radio'] {
   display: inline-grid;
   flex: none;
   place-content: center;
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.5rem;
+  height: 1.5rem;
   margin: 0;
   appearance: none;
   border: 1.5px solid var(--control);
@@ -374,8 +358,8 @@ input[type='radio'] {
 input[type='checkbox']::before,
 input[type='radio']::before {
   content: '';
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.75rem;
+  height: 0.75rem;
   background: var(--on-accent);
   clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 38% 68%);
   opacity: 0;

@@ -15,7 +15,7 @@ form {
 textarea.box {
   flex-basis: 100%;
   display: block;
-  padding: var(--space-3) 0.875rem;
+  padding: var(--space-3);
   resize: vertical;
 }
 
@@ -37,9 +37,9 @@ p .link {
 
 .examples button {
   min-height: 2.25rem;
-  padding: 0 0.875rem;
+  padding: 0 var(--space-3);
   border: 1px dashed var(--control);
-  border-radius: 2rem;
+  border-radius: var(--radius-control);
   background: none;
   text-align: left;
 }
