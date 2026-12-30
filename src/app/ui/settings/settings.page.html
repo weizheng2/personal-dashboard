@@ -1,0 +1,78 @@
+<div class="page">
+  <h1>Settings</h1>
+
+  <section class="card">
+    <fieldset class="field" [disabled]="!hasData()">
+      <legend><h2>Appearance</h2></legend>
+      <div class="actions">
+        @for (option of themes; track option.value) {
+          <label>
+            <input
+              type="radio"
+              name="theme"
+              [value]="option.value"
+              [checked]="option.value === theme()"
+              (change)="chooseTheme(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="card form">
+    <div>
+      <h2>Backup</h2>
+      <p class="muted">
+        Your data lives only in this browser. Clearing the browser's site data deletes it, so export
+        a backup now and then.
+      </p>
+    </div>
+    <div class="actions">
+      @if (hasData()) {
+        <button type="button" class="button primary" (click)="export()">Export backup</button>
+      }
+      <label class="button file">
+        Import backup
+        <input
+          #file
+          type="file"
+          accept=".json,application/json"
+          class="visually-hidden"
+          (change)="readFile(file)"
+        />
+      </label>
+    </div>
+    @if (pending(); as dashboard) {
+      <div class="form" role="alert">
+        <p>
+          This backup has {{ pendingText() }}. Importing it replaces everything in this browser.
+        </p>
+        <div class="actions">
+          <button type="button" class="button danger" (click)="restore(dashboard)">
+            Replace my data
+          </button>
+          <button type="button" class="button" (click)="pending.set(null)">Cancel</button>
+        </div>
+      </div>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <p class="message" role="status">{{ message() }}</p>
+  </section>
+
+  <section class="card form">
+    <div>
+      <h2>Start again</h2>
+      <p class="muted">Replaces everything in this browser with the sample data.</p>
+    </div>
+    <app-confirm-button
+      label="Reset to sample data"
+      question="This deletes your habits and goals."
+      confirmLabel="Reset"
+      (confirmed)="reset()"
+    />
+  </section>
+</div>

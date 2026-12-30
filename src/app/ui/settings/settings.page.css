@@ -1,0 +1,38 @@
+.page {
+  max-width: 44rem;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  margin-right: var(--space-4);
+  font-weight: 400;
+}
+
+fieldset input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.file:focus-within {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.message:empty {
+  display: none;
+}

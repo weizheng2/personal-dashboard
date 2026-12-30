@@ -1,4 +1,86 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { BackupService } from '@application/backup.service';
+import { DashboardStore } from '@application/dashboard.store';
+import { ThemeService } from '@application/theme.service';
+import { Dashboard, Theme } from '@domain/dashboard';
+import { InvalidDashboardError } from '@domain/dashboard.parser';
+import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { countOf } from '@ui/shared/format';
 
-@Component({ selector: 'app-settings-page', template: '<h1>Settings</h1>' })
-export class SettingsPage {}
+@Component({
+  selector: 'app-settings-page',
+  imports: [ConfirmButton],
+  templateUrl: './settings.page.html',
+  styleUrl: './settings.page.css',
+})
+export class SettingsPage {
+  private readonly backup = inject(BackupService);
+  private readonly store = inject(DashboardStore);
+  private readonly themeService = inject(ThemeService);
+
+  protected readonly themes: readonly { value: Theme; label: string }[] = [
+    { value: 'system', label: 'Same as device' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  protected readonly theme = this.themeService.theme;
+  protected readonly hasData = computed(() => this.store.status() === 'ready');
+
+  protected readonly pending = signal<Dashboard | null>(null);
+  protected readonly pendingText = computed(() => {
+    const pending = this.pending();
+    return pending
+      ? `${countOf(pending.habits.length, 'habit')} and ${countOf(pending.goals.length, 'goal')}`
+      : '';
+  });
+  protected readonly message = signal('');
+  protected readonly error = signal('');
+
+  protected chooseTheme(theme: Theme): void {
+    void this.themeService.choose(theme);
+  }
+
+  protected export(): void {
+    const file = this.backup.createFile();
+    const url = URL.createObjectURL(new Blob([file.content], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    // Some browsers cancel the download when the URL goes away in the same task.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.say(`Exported ${file.name}`);
+  }
+
+  protected async readFile(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    if (!file) return;
+    this.pending.set(null);
+    this.say('');
+    try {
+      this.pending.set(this.backup.read(await file.text()));
+    } catch (error) {
+      const reason = error instanceof InvalidDashboardError ? error.message : 'Try another file.';
+      this.error.set(`This backup can't be used, and nothing was changed. ${reason}`);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  protected async restore(dashboard: Dashboard): Promise<void> {
+    await this.backup.restore(dashboard);
+    this.pending.set(null);
+    this.say('Backup imported');
+  }
+
+  protected async reset(): Promise<void> {
+    await this.store.reset();
+    this.pending.set(null);
+    this.say('Sample data restored');
+  }
+
+  private say(message: string): void {
+    this.message.set(message);
+    this.error.set('');
+  }
+}
