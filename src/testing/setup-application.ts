@@ -1,4 +1,4 @@
-import { Provider } from '@angular/core';
+import { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CLOCK } from '@application/ports/clock';
 import { STORAGE_SERVICE, StorageService } from '@application/ports/storage.service';
@@ -11,7 +11,7 @@ import { FixedClock } from './fixed-clock';
 export async function setupApplication(
   stored: Dashboard | null,
   storage: StorageService = new InMemoryStorageService(),
-  providers: Provider[] = [],
+  providers: (Provider | EnvironmentProviders)[] = [],
 ) {
   const clock = new FixedClock();
   if (stored) await storage.save(stored);

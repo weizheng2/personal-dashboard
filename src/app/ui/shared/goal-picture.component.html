@@ -1,0 +1,82 @@
+<div class="grey"><ng-container [ngTemplateOutlet]="scene" /></div>
+<div class="colour" [style.clip-path]="'inset(' + (1 - ratio()) * 100 + '% 0 0 0)'">
+  <ng-container [ngTemplateOutlet]="scene" />
+</div>
+
+<ng-template #scene>
+  <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">
+    <rect class="sky" width="320" height="160" />
+    @switch (picture()) {
+      @case ('peak') {
+        <circle class="sun" cx="246" cy="44" r="24" />
+        <path class="violet" d="M130 140 222 52l98 88z" />
+        <path class="blue" d="M0 140 116 22l112 118z" />
+        <path class="white" d="M116 22 88 51l14 9 13-10 14 12 16-10z" />
+        <path class="green" d="M0 128q80-22 160 0t160-4v36H0z" />
+        <path class="line" stroke-dasharray="1 11" d="M34 150q50-26 78-44 22-16 6-34" />
+      }
+      @case ('track') {
+        <circle class="sun" cx="52" cy="30" r="16" />
+        <rect class="coral" x="20" y="52" width="280" height="96" rx="48" />
+        <rect class="line" x="33" y="65" width="254" height="70" rx="35" />
+        <rect class="line" x="46" y="78" width="228" height="44" rx="22" />
+        <rect class="green" x="58" y="89" width="204" height="22" rx="11" />
+        <path class="dark" d="M228 14h5v62h-5z" />
+        <path class="blue" d="M233 16h44l-11 13 11 13h-44z" />
+      }
+      @case ('home') {
+        <circle class="sun" cx="58" cy="42" r="20" />
+        <path class="green" d="M0 126q90-16 170-2t150-4v40H0z" />
+        <path class="white" d="M116 74h104v64H116z" />
+        <path class="coral" d="M100 80 168 26l68 54z" />
+        <path class="blue" d="M132 92h26v46h-26z" />
+        <path class="sun" d="M176 92h28v24h-28z" />
+        <path class="dark" d="M268 92h7v44h-7z" />
+        <circle class="green" cx="271" cy="78" r="25" />
+      }
+      @case ('workshop') {
+        <circle class="sun" cx="226" cy="70" r="34" />
+        <path class="dark" d="M223 0h5v34h-5z" />
+        <path class="coral" d="M196 60q4-32 30-32t30 32z" />
+        <path class="violet" d="M24 104h272v14H24z" />
+        <path class="blue" d="M44 118h16v42H44zM260 118h16v42h-16z" />
+        <path class="green" d="M72 54h78v42H72z" />
+        <path class="dark" d="M60 96h102v8H60z" />
+        <path class="line" d="M86 68h34M86 81h50" />
+      }
+      @case ('garden') {
+        <circle class="sun" cx="270" cy="38" r="22" />
+        <path
+          class="stem"
+          d="M76 106V48M76 78 54 60M76 70l24-18M166 106V28M166 82l-24-20M166 60l24-20M250 106V74"
+        />
+        <circle class="green" cx="52" cy="58" r="12" />
+        <circle class="green" cx="102" cy="50" r="12" />
+        <circle class="coral" cx="76" cy="40" r="13" />
+        <circle class="green" cx="140" cy="60" r="12" />
+        <circle class="green" cx="192" cy="38" r="12" />
+        <circle class="violet" cx="166" cy="24" r="15" />
+        <circle class="green" cx="242" cy="72" r="11" />
+        <circle class="green" cx="259" cy="68" r="11" />
+        <path class="coral" d="M46 104h60l-8 44H54zM220 104h60l-8 44h-44z" />
+        <path class="blue" d="M134 104h64l-9 44h-46z" />
+        <path class="dark" d="M0 146h320v14H0z" />
+      }
+      @case ('gym') {
+        <path class="violet" d="M0 132h320v28H0z" />
+        <path class="dark" d="M40 86h240v8H40z" />
+        <rect class="coral" x="58" y="50" width="20" height="82" rx="6" />
+        <rect class="blue" x="82" y="62" width="15" height="58" rx="5" />
+        <rect class="coral" x="242" y="50" width="20" height="82" rx="6" />
+        <rect class="blue" x="223" y="62" width="15" height="58" rx="5" />
+        <path
+          class="dark"
+          fill-rule="evenodd"
+          d="M136 76q-8-44 24-44t24 44zM149 74h22q4-29-11-29t-11 29z"
+        />
+        <circle class="green" cx="160" cy="100" r="33" />
+        <circle class="white" cx="160" cy="100" r="11" />
+      }
+    }
+  </svg>
+</ng-template>

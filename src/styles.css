@@ -1,1 +1,210 @@
-/* You can add global styles to this file, and also import other style files */
+/* Spot inks on paper: every mark is a flat colour, and progress is shown with printed dots. */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#e9edf5, #101729);
+  --card: light-dark(#ffffff, #182038);
+  --ink: light-dark(#17213b, #eaf0ff);
+  --muted: light-dark(#55607a, #a3aecb);
+  --line: light-dark(#cfd6e4, #35415f);
+
+  --blue: light-dark(#2f5be0, #6d92ff);
+  --coral: light-dark(#e2553d, #e8694f);
+  --green: light-dark(#12876b, #2a9d7e);
+  --violet: light-dark(#9a4fd0, #b06fe0);
+  --sun: light-dark(#f6c445, #f0bd45);
+  --danger: light-dark(#b3261e, #ffa79f);
+
+  --action: light-dark(#2f5be0, #a9c0ff);
+  --on-action: light-dark(#ffffff, #101729);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-display: clamp(2.5rem, 9vw, 4.25rem);
+
+  --radius: 0.875rem;
+
+  font-family:
+    'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1 {
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: var(--text-large);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.card {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 600;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button.primary {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  border: 0;
+  font-weight: 600;
+}
+
+.field input:not([type='radio'], [type='checkbox']),
+.field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-weight: 400;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--action);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

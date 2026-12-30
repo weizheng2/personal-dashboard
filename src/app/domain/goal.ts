@@ -1,4 +1,4 @@
-export const GOAL_PICTURES = ['peak', 'track', 'home', 'workshop', 'garden'] as const;
+export const GOAL_PICTURES = ['peak', 'track', 'home', 'workshop', 'garden', 'gym'] as const;
 export type GoalPicture = (typeof GOAL_PICTURES)[number];
 
 export interface GoalStep {

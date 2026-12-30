@@ -1,0 +1,84 @@
+<div class="page">
+  <header>
+    <h1>{{ weekday() }}</h1>
+    <p class="date">{{ date() }}</p>
+  </header>
+
+  <div class="columns">
+    <section aria-labelledby="habits-title">
+      <div class="section-title">
+        <h2 id="habits-title">Habits</h2>
+        @if (habits().length > 0) {
+          <p class="muted">{{ doneToday() }} of {{ habits().length }} done today</p>
+        }
+      </div>
+      <ul class="habits">
+        @for (habit of habits(); track habit.id) {
+          <li [style.--color]="'var(--' + habit.color + ')'">
+            <button
+              type="button"
+              class="card habit"
+              [attr.aria-pressed]="habit.done"
+              (click)="toggleHabit(habit.id)"
+            >
+              <span class="stamp" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+              </span>
+              <span class="text">
+                <span class="name">{{ habit.name }}</span>
+                <span class="muted small">
+                  {{ habit.progress.done }} of {{ habit.progress.target }} this week,
+                  {{ habit.streak }}
+                </span>
+              </span>
+              <span class="week" aria-hidden="true">
+                @for (day of habit.week; track day.date) {
+                  <span [class.done]="day.done" [class.today]="day.isToday"></span>
+                }
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="card">No habits yet. <a routerLink="/habits">Add your first habit</a></li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="steps-title">
+      <div class="section-title">
+        <h2 id="steps-title">Next steps</h2>
+      </div>
+      <ul class="steps">
+        @for (item of nextSteps(); track item.goal.id) {
+          <li class="card step">
+            <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
+            <!-- Keyed by step so the box starts empty again when the next step takes its place. -->
+            @for (step of [item.step]; track step.id) {
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="step.done"
+                  (change)="completeStep(item.goal.id, step.id)"
+                />
+                <span class="text">
+                  <span class="name">{{ step.title }}</span>
+                  <span class="muted small">
+                    {{ item.goal.title }}, {{ item.progress.done }} of {{ item.progress.total }}
+                  </span>
+                </span>
+              </label>
+            }
+          </li>
+        } @empty {
+          <li class="card">
+            @if (hasGoals()) {
+              Nothing left to do on your goals. <a routerLink="/goals">See your goals</a>
+            } @else {
+              No goals yet. <a routerLink="/goals">Add your first goal</a>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>
