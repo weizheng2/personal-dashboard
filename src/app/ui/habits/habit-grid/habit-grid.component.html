@@ -1,7 +1,11 @@
 <div class="grid">
   <div class="months" aria-hidden="true">
-    @for (month of months(); track month.monday) {
-      <span>{{ month.label }}</span>
+    @if (hint(); as hint) {
+      <span class="hint">{{ hint }}</span>
+    } @else {
+      @for (month of months(); track month.monday) {
+        <span>{{ month.label }}</span>
+      }
     }
   </div>
   <div class="weekdays" aria-hidden="true">
@@ -25,10 +29,9 @@
           (pointerleave)="pointed.set(null)"
           (keydown)="move($event, day.date)"
         >
-          <app-day-dot [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
+          <app-day-box [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
         </button>
       }
     }
   </div>
 </div>
-<p class="muted small" aria-hidden="true">{{ hint() }}</p>

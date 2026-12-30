@@ -13,6 +13,7 @@
   --muted: light-dark(#586274, #a9b6cc);
   --line: light-dark(#dfe3e9, #2a3954);
   --control: light-dark(#7c8798, #7888a3);
+  --box: color-mix(in srgb, var(--control) 24%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
   /* The default accent, before the chosen one is known. */
@@ -204,6 +205,7 @@ button {
   --control: var(--on-accent-base);
   --line: color-mix(in srgb, var(--on-accent-base) 28%, transparent);
   --soft: color-mix(in srgb, var(--on-accent-base) 12%, transparent);
+  --box: color-mix(in srgb, var(--on-accent-base) 18%, transparent);
   border-color: transparent;
   background: var(--accent-base);
   color: var(--ink);

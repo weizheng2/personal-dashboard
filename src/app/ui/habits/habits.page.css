@@ -1,20 +1,15 @@
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-  align-items: start;
-  gap: var(--space-4);
-}
-
-article header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
   gap: var(--space-3);
 }
 
-.today {
-  width: 100%;
-  margin-top: var(--space-4);
+article {
+  display: grid;
+  gap: var(--space-4);
+}
+
+h2 {
+  line-height: 1.2;
 }
 
 app-confirm-button {
@@ -23,9 +18,7 @@ app-confirm-button {
 
 dl {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
+  gap: var(--space-5);
 }
 
 dt {
@@ -36,7 +29,32 @@ dt {
 dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-size: 1.5rem;
   line-height: 1.1;
   white-space: nowrap;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.today {
+  flex: 1;
+}
+
+/* Everything about a habit in one row. */
+@media (min-width: 60rem) {
+  article {
+    grid-template-columns: minmax(0, 1fr) 17rem auto 12.5rem;
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-4);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
 }

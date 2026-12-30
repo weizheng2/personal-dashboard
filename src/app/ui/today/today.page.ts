@@ -10,7 +10,7 @@ import { habitGrid } from '@domain/habits/habit-grid';
 import { streakOf } from '@domain/habits/streak';
 import { summariseBalance } from '@domain/week/week-plan';
 import { BalanceRadar } from '@ui/shared/balance-radar/balance-radar.component';
-import { DayDot } from '@ui/shared/day-dot/day-dot.component';
+import { DayBox } from '@ui/shared/day-box/day-box.component';
 import { streakText } from '@ui/shared/format';
 import { GoalPictureView } from '@ui/shared/goal-picture/goal-picture.component';
 import { injectFocus } from '@ui/shared/inject-focus';
@@ -25,7 +25,7 @@ import { TrackerCards } from './tracker-cards/tracker-cards.component';
   selector: 'app-today-page',
   imports: [
     BalanceRadar,
-    DayDot,
+    DayBox,
     GoalPictureView,
     HeroCard,
     PrioritiesCard,

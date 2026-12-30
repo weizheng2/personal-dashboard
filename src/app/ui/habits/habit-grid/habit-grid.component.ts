@@ -2,7 +2,7 @@ import { Component, computed, ElementRef, inject, input, output, signal } from '
 import { Habit } from '@domain/habits/habit';
 import { GridDay, habitGrid } from '@domain/habits/habit-grid';
 import { addDays, LocalDate } from '@domain/dates/local-date';
-import { DayDot } from '@ui/shared/day-dot/day-dot.component';
+import { DayBox } from '@ui/shared/day-box/day-box.component';
 import { formatMonth, formatShortDay } from '@ui/shared/format';
 
 const DAYS_BY_KEY: Readonly<Record<string, number>> = {
@@ -14,7 +14,7 @@ const DAYS_BY_KEY: Readonly<Record<string, number>> = {
 
 @Component({
   selector: 'app-habit-grid',
-  imports: [DayDot],
+  imports: [DayBox],
   templateUrl: './habit-grid.component.html',
   styleUrl: './habit-grid.component.css',
 })
@@ -25,7 +25,7 @@ export class HabitGrid {
   readonly today = input.required<LocalDate>();
   readonly dayToggled = output<LocalDate>();
 
-  protected readonly weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  protected readonly weekdays = ['Mon', '', 'Wed', '', 'Fri', '', ''];
   protected readonly weeks = computed(() => habitGrid(this.habit(), this.today()));
   protected readonly months = computed(() =>
     this.weeks().map((week, index, weeks) => {
@@ -53,7 +53,7 @@ export class HabitGrid {
     const day = this.weeks()
       .flatMap((week) => week.days)
       .find((candidate) => candidate.date === date);
-    return day ? this.describe(day) : 'Choose a day to correct it';
+    return day ? this.describe(day) : null;
   });
 
   protected describe(day: GridDay): string {

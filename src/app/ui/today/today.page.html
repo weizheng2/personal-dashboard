@@ -53,7 +53,7 @@
             </span>
             <span class="week" aria-hidden="true">
               @for (day of habit.week; track day.date) {
-                <app-day-dot [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
+                <app-day-box [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
               }
             </span>
             <span class="run">
