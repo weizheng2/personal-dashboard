@@ -1,0 +1,79 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Goals</h1>
+    @if (editing() !== 'new') {
+      <button type="button" class="button primary" (click)="editing.set('new')">Add goal</button>
+    }
+  </header>
+
+  @if (editing() === 'new') {
+    <app-goal-form (saved)="add($event)" (cancelled)="editing.set(null)" />
+  }
+
+  <ul class="goals">
+    @for (item of goals(); track item.goal.id) {
+      <li>
+        @if (editing() === item.goal.id) {
+          <app-goal-form
+            [goal]="item.goal"
+            (saved)="edit(item.goal.id, $event)"
+            (cancelled)="editing.set(null)"
+          />
+          <app-confirm-button
+            label="Delete goal"
+            question="Delete it and its steps?"
+            confirmLabel="Delete"
+            (confirmed)="remove(item.goal.id)"
+          />
+        } @else {
+          <article class="card">
+            <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
+            <header>
+              <div>
+                <h2>{{ item.goal.title }}</h2>
+                @if (item.goal.note) {
+                  <p class="muted small">{{ item.goal.note }}</p>
+                }
+              </div>
+              <button
+                type="button"
+                class="button"
+                [attr.aria-label]="'Edit ' + item.goal.title"
+                (click)="editing.set(item.goal.id)"
+              >
+                Edit
+              </button>
+            </header>
+            <p class="progress">
+              @if (item.progress.total === 0) {
+                No steps yet
+              } @else if (item.progress.ratio === 1) {
+                Finished, all {{ item.progress.total }} steps done
+              } @else {
+                {{ item.progress.done }} of {{ item.progress.total }} steps done
+              }
+            </p>
+            <ul>
+              @for (step of item.goal.steps; track step.id) {
+                <li>
+                  <label [class.done]="step.done">
+                    <input
+                      type="checkbox"
+                      [checked]="step.done"
+                      (change)="toggleStep(item.goal.id, step.id)"
+                    />
+                    <span>{{ step.title }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </li>
+    } @empty {
+      @if (editing() !== 'new') {
+        <li class="card">No goals yet. Add one and split it into small steps.</li>
+      }
+    }
+  </ul>
+</div>

@@ -1,0 +1,44 @@
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+article header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.progress {
+  margin: var(--space-3) 0 var(--space-1);
+  font-weight: 700;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+label input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+label.done span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+app-confirm-button {
+  margin-top: var(--space-3);
+}

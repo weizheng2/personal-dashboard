@@ -1,0 +1,74 @@
+<form class="card form" (submit)="submit($event)">
+  <label class="field">
+    Goal
+    <input
+      #titleInput
+      name="title"
+      required
+      pattern=".*\S.*"
+      title="Give the goal a name"
+      maxlength="80"
+      autocomplete="off"
+      [value]="title()"
+      (input)="title.set(titleInput.value)"
+    />
+  </label>
+  <label class="field">
+    Note (optional)
+    <input
+      #noteInput
+      name="note"
+      maxlength="200"
+      autocomplete="off"
+      [value]="note()"
+      (input)="note.set(noteInput.value)"
+    />
+  </label>
+  <fieldset class="field">
+    <legend>Picture</legend>
+    <div class="pictures">
+      @for (option of pictures; track option) {
+        <label>
+          <input
+            type="radio"
+            name="picture"
+            class="visually-hidden"
+            [value]="option"
+            [checked]="option === picture()"
+            (change)="picture.set(option)"
+          />
+          <app-goal-picture [picture]="option" [ratio]="1" />
+          <span class="small">{{ option }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+  <fieldset class="field steps">
+    <legend>Steps</legend>
+    @for (step of steps(); track $index; let index = $index) {
+      <div class="step">
+        <input
+          #stepInput
+          maxlength="120"
+          autocomplete="off"
+          [attr.aria-label]="'Step ' + (index + 1)"
+          [value]="step.title"
+          (input)="renameStep(index, stepInput.value)"
+        />
+        <button
+          type="button"
+          class="button"
+          [attr.aria-label]="'Remove step ' + (index + 1)"
+          (click)="removeStep(index)"
+        >
+          Remove
+        </button>
+      </div>
+    }
+    <div><button type="button" class="button" (click)="addStep()">Add step</button></div>
+  </fieldset>
+  <div class="actions">
+    <button type="submit" class="button primary">Save goal</button>
+    <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>
