@@ -1,5 +1,6 @@
 .page {
-  max-width: 44rem;
+  gap: var(--space-6);
+  max-width: 40rem;
 }
 
 fieldset label {
