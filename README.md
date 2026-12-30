@@ -1,7 +1,5 @@
 # Personal dashboard
 
-[![Checks](https://github.com/weizheng2/personal-dashboard/actions/workflows/checks.yml/badge.svg)](https://github.com/weizheng2/personal-dashboard/actions/workflows/checks.yml)
-
 A dashboard and tracker for your days, habits, tasks and goals, built with Angular. It is local-first: there is no backend, account or analytics, and everything stays in your browser.
 
 ![The Today page in dark mode, with priorities, events, water, sleep, movement, habits and goals](docs/images/today.webp)

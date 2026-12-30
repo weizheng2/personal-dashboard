@@ -5,7 +5,7 @@ Personal, local-first dashboard: Angular (standalone, signals, zoneless), strict
 ## Commands
 
 - `npm start`: dev server on http://localhost:4200
-- `npm run check`: lint, tests and production build. Run it before every commit; GitHub runs it on every push.
+- `npm run check`: lint, tests and production build. Run it before every commit; on GitHub it only runs when started by hand.
 - `npm test -- --include='../tests/unit/modules/habits/**/*.spec.ts'`: part of the suite
 - `npm run fix`: fixes what lint can, then formats with Prettier (`npm run format` only formats)
 
