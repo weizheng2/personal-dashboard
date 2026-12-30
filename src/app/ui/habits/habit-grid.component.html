@@ -14,8 +14,6 @@
       @for (day of week.days; track day.date) {
         <button
           type="button"
-          [class.done]="day.done"
-          [class.today]="day.isToday"
           [disabled]="day.isFuture"
           [attr.data-day]="day.date"
           [attr.aria-label]="describe(day)"
@@ -26,7 +24,9 @@
           (pointerenter)="pointed.set(day.date)"
           (pointerleave)="pointed.set(null)"
           (keydown)="move($event, day.date)"
-        ></button>
+        >
+          <app-day-dot [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
+        </button>
       }
     }
   </div>

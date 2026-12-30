@@ -28,8 +28,6 @@
 }
 
 button {
-  display: grid;
-  place-items: center;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -37,39 +35,12 @@ button {
   background: none;
 }
 
-button::before {
-  content: '';
-  width: 78%;
-  height: 78%;
-  border-radius: 50%;
-  background: var(--muted);
-  transform: scale(0.28);
-  transition: transform 150ms ease-out;
-}
-
-button.done::before {
-  transform: none;
-  background: var(--color);
-}
-
-button.today {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-button.today.done::before {
-  transform: scale(0.85);
-}
-
-button:hover:enabled:not(.done)::before {
-  transform: scale(0.58);
+button:hover:enabled {
+  --open-dot: 0.58;
 }
 
 button:disabled {
   cursor: default;
-}
-
-button:disabled::before {
-  background: var(--line);
 }
 
 p {

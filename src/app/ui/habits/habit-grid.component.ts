@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, input, output, signal } from '
 import { Habit } from '@domain/habit';
 import { GridDay, habitGrid } from '@domain/habit-grid';
 import { addDays, LocalDate } from '@domain/local-date';
+import { DayDot } from '@ui/shared/day-dot.component';
 import { formatMonth, formatShortDay } from '@ui/shared/format';
 
 const DAYS_BY_KEY: Readonly<Record<string, number>> = {
@@ -13,6 +14,7 @@ const DAYS_BY_KEY: Readonly<Record<string, number>> = {
 
 @Component({
   selector: 'app-habit-grid',
+  imports: [DayDot],
   templateUrl: './habit-grid.component.html',
   styleUrl: './habit-grid.component.css',
 })

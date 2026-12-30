@@ -7,6 +7,7 @@ import { goalProgress, nextStep } from '@domain/goal';
 import { isDoneOn, weekProgress } from '@domain/habit';
 import { habitGrid } from '@domain/habit-grid';
 import { streakOf } from '@domain/streak';
+import { DayDot } from '@ui/shared/day-dot.component';
 import { formatDayAndMonth, formatWeekday, streakText } from '@ui/shared/format';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
 import { injectFocus } from '@ui/shared/inject-focus';
@@ -14,7 +15,7 @@ import { UndoStep } from '@ui/shared/undo-step.component';
 
 @Component({
   selector: 'app-today-page',
-  imports: [GoalPictureView, RouterLink, UndoStep],
+  imports: [DayDot, GoalPictureView, RouterLink, UndoStep],
   templateUrl: './today.page.html',
   styleUrl: './today.page.css',
 })
