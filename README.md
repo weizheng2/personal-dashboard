@@ -31,6 +31,7 @@ git clone https://github.com/weizheng2/personal-dashboard.git
 cd personal-dashboard
 npm install
 npm start        # http://localhost:4200
+npm run fix      # fix lint problems and format
 npm run check    # lint, tests and production build
 ```
 
