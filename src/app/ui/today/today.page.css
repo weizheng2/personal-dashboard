@@ -1,5 +1,6 @@
 h1 {
   font-size: var(--text-display);
+  font-weight: 800;
 }
 
 .date {
@@ -43,7 +44,7 @@ h1 {
 
 .name {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 

@@ -15,7 +15,7 @@ article header {
 
 .progress {
   margin: var(--space-3) 0 var(--space-1);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 label {

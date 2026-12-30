@@ -20,7 +20,7 @@
 }
 
 .pictures :checked ~ span {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pictures :focus-visible ~ span {

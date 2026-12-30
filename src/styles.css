@@ -2,11 +2,11 @@
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#e9edf5, #101729);
-  --card: light-dark(#ffffff, #182038);
-  --ink: light-dark(#17213b, #eaf0ff);
-  --muted: light-dark(#55607a, #a3aecb);
-  --line: light-dark(#cfd6e4, #35415f);
+  --paper: light-dark(#eef0f3, #131416);
+  --card: light-dark(#ffffff, #1c1e21);
+  --ink: light-dark(#1a1f2b, #eceef2);
+  --muted: light-dark(#586070, #a5aab4);
+  --line: light-dark(#d3d7de, #3a3e46);
 
   --blue: light-dark(#2f5be0, #6d92ff);
   --coral: light-dark(#e2553d, #e8694f);
@@ -16,7 +16,7 @@
   --danger: light-dark(#b3261e, #ffa79f);
 
   --action: light-dark(#2f5be0, #a9c0ff);
-  --on-action: light-dark(#ffffff, #101729);
+  --on-action: light-dark(#ffffff, #131416);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -32,11 +32,13 @@
   --text-display: clamp(2.5rem, 9vw, 4.25rem);
 
   --radius: 0.875rem;
+  --radius-control: 0.625rem;
 
   font-family:
     'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', Roboto, Ubuntu, sans-serif;
   font-size: var(--text-body);
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 
   /* Keeps focused controls clear of the bottom navigation on phones. */
   scroll-padding-bottom: 5rem;
@@ -80,14 +82,14 @@ ul {
 
 h1 {
   font-size: var(--text-title);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.035em;
 }
 
 h2 {
   font-size: var(--text-large);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -148,7 +150,7 @@ button {
   min-height: 2.75rem;
   padding: 0 var(--space-4);
   border: 1.5px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: transparent;
   font-weight: 600;
 }
@@ -187,7 +189,7 @@ button {
   min-height: 2.75rem;
   padding: 0 var(--space-3);
   border: 1.5px solid var(--muted);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   background: var(--card);
   font-weight: 400;
 }
