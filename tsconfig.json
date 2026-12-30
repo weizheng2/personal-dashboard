@@ -6,11 +6,9 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "paths": {
-      "@domain/*": ["./src/app/domain/*"],
-      "@application/*": ["./src/app/application/*"],
-      "@infrastructure/*": ["./src/app/infrastructure/*"],
-      "@ui/*": ["./src/app/ui/*"],
-      "@testing/*": ["./src/testing/*"]
+      "@modules/*": ["./src/app/modules/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@tests/*": ["./tests/*"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

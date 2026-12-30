@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { readableDataGuard } from '@ui/shared/readable-data.guard';
+import { readableDataGuard } from '@modules/dashboard/ui/readable-data.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'today' },
@@ -7,48 +7,58 @@ export const routes: Routes = [
     path: 'today',
     canActivate: [readableDataGuard],
     title: 'Today · My dashboard',
-    loadComponent: () => import('@ui/today/today.page').then((m) => m.TodayPage),
+    loadComponent: () =>
+      import('@modules/today/ui/today-page/today-page.component').then((m) => m.TodayPage),
   },
   {
     path: 'habits',
     canActivate: [readableDataGuard],
     title: 'Habits · My dashboard',
-    loadComponent: () => import('@ui/habits/habits.page').then((m) => m.HabitsPage),
+    loadComponent: () =>
+      import('@modules/habits/ui/habits-page/habits-page.component').then((m) => m.HabitsPage),
   },
   {
     path: 'goals',
     canActivate: [readableDataGuard],
     title: 'Goals · My dashboard',
-    loadComponent: () => import('@ui/goals/goals.page').then((m) => m.GoalsPage),
+    loadComponent: () =>
+      import('@modules/goals/ui/goals-page/goals-page.component').then((m) => m.GoalsPage),
   },
   {
     path: 'week',
     canActivate: [readableDataGuard],
     title: 'Week · My dashboard',
-    loadComponent: () => import('@ui/week/week.page').then((m) => m.WeekPage),
+    loadComponent: () =>
+      import('@modules/week/ui/week-page/week-page.component').then((m) => m.WeekPage),
   },
   {
     path: 'tasks',
     canActivate: [readableDataGuard],
     title: 'Tasks · My dashboard',
-    loadComponent: () => import('@ui/tasks/tasks.page').then((m) => m.TasksPage),
+    loadComponent: () =>
+      import('@modules/tasks/ui/tasks-page/tasks-page.component').then((m) => m.TasksPage),
   },
   {
     path: 'year',
     canActivate: [readableDataGuard],
     title: 'Year · My dashboard',
-    loadComponent: () => import('@ui/year/year.page').then((m) => m.YearPage),
+    loadComponent: () =>
+      import('@modules/year/ui/year-page/year-page.component').then((m) => m.YearPage),
   },
   {
     path: 'notes',
     canActivate: [readableDataGuard],
     title: 'Notes · My dashboard',
-    loadComponent: () => import('@ui/notes/notes.page').then((m) => m.NotesPage),
+    loadComponent: () =>
+      import('@modules/notes/ui/notes-page/notes-page.component').then((m) => m.NotesPage),
   },
   {
     path: 'settings',
     title: 'Settings · My dashboard',
-    loadComponent: () => import('@ui/settings/settings.page').then((m) => m.SettingsPage),
+    loadComponent: () =>
+      import('@modules/settings/ui/settings-page/settings-page.component').then(
+        (m) => m.SettingsPage,
+      ),
   },
   { path: '**', redirectTo: 'today' },
 ];

@@ -4,16 +4,54 @@ const { defineConfig, globalIgnores } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
-const layer = (name) => [`@${name}/*`, `**/${name}/**`];
-const forbid = (patterns, message) => ({
-  'no-restricted-imports': ['error', { patterns: [{ group: patterns, message }] }],
-});
-const specs = ['src/app/**/*.spec.ts'];
+/** The layers inside each module and inside `shared/` (ADR-007). Dependencies point inward. */
+const LAYERS = {
+  domain: {
+    avoid: [
+      '@angular/*',
+      'rxjs',
+      'rxjs/*',
+      '**/application/**',
+      '**/infrastructure/**',
+      '**/ui/**',
+    ],
+    message: 'The domain is plain TypeScript and depends on no other layer (ADR-007).',
+  },
+  application: {
+    avoid: ['**/infrastructure/**', '**/ui/**'],
+    message: 'The application layer depends only on the domain and on ports (ADR-007).',
+  },
+  infrastructure: {
+    avoid: ['**/ui/**'],
+    message: 'Adapters do not depend on the UI (ADR-007).',
+  },
+  ui: {
+    avoid: ['**/infrastructure/**'],
+    message: 'The UI talks to services, not to adapters (ADR-007).',
+  },
+};
+const TESTS = { group: ['@tests/**'], message: 'App code never imports test code.' };
+const MODULES = { group: ['@modules/**'], message: 'Shared code depends on no module (ADR-007).' };
+
+const layerRules = Object.entries(LAYERS).flatMap(([layer, { avoid, message }]) =>
+  [
+    { folder: 'modules/*', extra: [] },
+    { folder: 'shared', extra: [MODULES] },
+  ].map(({ folder, extra }) => ({
+    files: [`src/app/${folder}/${layer}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: avoid, message }, TESTS, ...extra] },
+      ],
+    },
+  })),
+);
 
 module.exports = defineConfig([
   globalIgnores(['dist/', '.angular/', 'coverage/']),
   {
-    files: ['src/**/*.ts'],
+    files: ['{src,tests}/**/*.ts'],
     extends: [
       eslint.configs.recommended,
       tseslint.configs.strict,
@@ -26,6 +64,7 @@ module.exports = defineConfig([
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
+      '@angular-eslint/component-max-inline-declarations': ['error', { template: 1, styles: 0 }],
       '@typescript-eslint/no-extraneous-class': 'off',
     },
   },
@@ -33,44 +72,11 @@ module.exports = defineConfig([
     files: ['src/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
+  ...layerRules,
   {
-    files: ['src/app/domain/**/*.ts'],
-    ignores: specs,
+    files: ['src/app/**/domain/**/*.ts'],
     rules: {
-      ...forbid(
-        [
-          '@angular/*',
-          'rxjs',
-          'rxjs/*',
-          '@testing/*',
-          ...layer('application'),
-          ...layer('infrastructure'),
-          ...layer('ui'),
-        ],
-        'The domain is plain TypeScript and depends on no other layer (ADR-002).',
-      ),
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'navigator'],
     },
-  },
-  {
-    files: ['src/app/application/**/*.ts'],
-    ignores: specs,
-    rules: forbid(
-      ['@testing/*', ...layer('infrastructure'), ...layer('ui')],
-      'The application layer depends only on the domain and its own ports (ADR-002).',
-    ),
-  },
-  {
-    files: ['src/app/infrastructure/**/*.ts'],
-    ignores: specs,
-    rules: forbid(['@testing/*', ...layer('ui')], 'Adapters do not depend on the UI (ADR-002).'),
-  },
-  {
-    files: ['src/app/ui/**/*.ts'],
-    ignores: specs,
-    rules: forbid(
-      ['@testing/*', ...layer('infrastructure')],
-      'The UI talks to services, not to adapters (ADR-002).',
-    ),
   },
 ]);

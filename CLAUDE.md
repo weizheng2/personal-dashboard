@@ -6,27 +6,35 @@ Personal, local-first dashboard: Angular (standalone, signals, zoneless), strict
 
 - `npm start`: dev server on http://localhost:4200
 - `npm run check`: lint, tests and production build. Run it before every commit.
-- `npm test -- --include='src/app/domain/**/*.spec.ts'`: part of the suite
+- `npm test -- --include='../tests/unit/modules/habits/**/*.spec.ts'`: part of the suite
 - `npm run format`: Prettier
 
-## Layers
+## Structure
 
-Dependencies point inward only, and ESLint enforces it ([ADR-002](docs/adr/002-light-hexagonal-layers.md)).
+One folder for each feature, with its layers inside ([ADR-007](docs/adr/007-feature-modules.md)).
 
-- `src/app/domain/`: pure TypeScript. No Angular, RxJS or browser APIs.
-- `src/app/application/`: signal services (use cases) and the ports they need, in `ports/`. May import `domain`.
-- `src/app/infrastructure/`: adapters that implement the ports. May import `domain` and `application`.
-- `src/app/ui/`: screens and shared components. May import `domain` and `application`, never `infrastructure`.
-- `src/app/app.config.ts`: the only place that binds a port to an adapter.
-- `src/testing/`: builders, fakes and shared test suites. Never imported by app code.
+```
+src/app/
+  modules/<feature>/     dashboard goals habits notes quick-add settings tasks today week year
+    domain/              pure TypeScript: no Angular, RxJS or browser APIs
+    application/         signal services (use cases), and the ports they need in ports/
+    infrastructure/      adapters that implement the ports
+    ui/<component>/      one folder for each component; the page is <feature>-page
+  shared/                the same layers, for what belongs to no feature
+  app.config.ts          the only place that binds a port to an adapter
+tests/
+  unit/                  the same folders as src/app/
+  support/               builders, fakes and shared test suites
+```
 
-Inside a layer there is one folder for each feature, with the same name in every layer: `habits/`, `goals/`, `tasks/`, `calendar/`, `week/`, `year/`, `notes/`, `today/`, `quick-add/`. `dashboard/` holds everything stored, and `dates/` and `shared/` what several features use. Don't leave files loose in a layer. In `ui/`, a page sits at the top of its feature folder and each component has its own folder.
-
-Import across layers with the aliases `@domain/*`, `@application/*`, `@infrastructure/*`, `@ui/*`, `@testing/*`.
+- Dependencies point inward: `ui` and `infrastructure` use `application`, which uses `domain`. `ui` never uses `infrastructure`. ESLint enforces it.
+- A module has only the layers it needs. `modules/dashboard/` holds what is stored and how. `shared/` imports no module.
+- Import within a module by relative path, and everything else with `@modules/*`, `@shared/*` or `@tests/*`.
 
 ## Conventions
 
-- Files: `kebab-case.scope.ts`, such as `habits/habits.service.ts`. Tests sit beside the source as `*.spec.ts`.
+- Files: `kebab-case.scope.ts`, such as `habits.service.ts`. Tests are `*.spec.ts` under `tests/unit/`, at the same path as their source.
+- Every component has a `.ts` and an `.html` file, and a `.css` file only when it needs one. No inline templates or styles.
 - `inject()`, `input()`, `output()`, `signal()`, `computed()`; no decorators for inputs or outputs, no constructor injection. OnPush is Angular's default here, so don't declare it.
 - `@if`, `@for` and `@switch` in templates. No `any`.
 - Domain data is `readonly`: functions return a new object. A change of shape raises the version and adds an upgrade step ([ADR-006](docs/adr/006-upgrading-stored-data.md)).
@@ -43,7 +51,7 @@ Import across layers with the aliases `@domain/*`, `@application/*`, `@infrastru
 - Test through the use case: real services and domain, with only the ports replaced (`InMemoryStorageService`, `FixedClock`). Don't mock domain code.
 - Dates and streaks also have direct tests.
 - Every `StorageService` adapter must pass `describeStorageContract`.
-- Build data with the builders in `src/testing/`. Name tests "should ...".
+- Build data with the builders in `tests/support/`. Name tests "should ...".
 
 ## Personal data
 

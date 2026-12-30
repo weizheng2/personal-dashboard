@@ -1,0 +1,7 @@
+@if (asking()) {
+  <span role="alert">{{ question() }}</span>
+  <button type="button" class="button danger" (click)="confirm()">{{ confirmLabel() }}</button>
+  <button type="button" class="button keep" (click)="close()">Keep</button>
+} @else {
+  <button type="button" class="button" (click)="ask()">{{ label() }}</button>
+}

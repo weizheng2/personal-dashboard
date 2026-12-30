@@ -1,0 +1,25 @@
+<div class="card-title">
+  <h2>Run sheet</h2>
+  @if (rows().length > 0) {
+    <p class="muted small">{{ done() }} of {{ rows().length }} done</p>
+  }
+</div>
+<ol>
+  @for (row of rows(); track row.id) {
+    <li [class.now]="row.isNow" [class.done]="row.done">
+      <span class="time small">{{ row.time }}</span>
+      <label>
+        <input type="checkbox" [checked]="row.done" (change)="row.toggle()" />
+        <span class="name">{{ row.title }}</span>
+        @if (row.isNow) {
+          <span class="tag">Now</span>
+        }
+        @if (row.late) {
+          <span class="tag late">{{ row.late }}</span>
+        }
+      </label>
+    </li>
+  } @empty {
+    <li class="muted">Nothing booked or due today.</li>
+  }
+</ol>

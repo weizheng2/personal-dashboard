@@ -1,0 +1,20 @@
+<svg viewBox="-128 -100 256 200" role="img" [attr.aria-label]="description()">
+  @for (ring of rings; track ring) {
+    <circle class="ring" [attr.r]="ring" />
+  }
+  @for (spoke of spokes(); track spoke.area) {
+    <line class="ring" [attr.x2]="spoke.endX" [attr.y2]="spoke.endY" />
+  }
+  <polygon [attr.points]="shape()" />
+  @for (spoke of spokes(); track spoke.area) {
+    <circle r="4" [class.unrated]="spoke.rating === 0" [attr.cx]="spoke.x" [attr.cy]="spoke.y" />
+    <text
+      [attr.x]="spoke.labelX"
+      [attr.y]="spoke.labelY"
+      [attr.text-anchor]="spoke.anchor"
+      dominant-baseline="middle"
+    >
+      {{ spoke.area }}
+    </text>
+  }
+</svg>

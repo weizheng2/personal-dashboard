@@ -1,9 +1,9 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AppearanceService } from '@application/settings/appearance.service';
-import { DashboardStore } from '@application/dashboard/dashboard.store';
-import { TodayService } from '@application/today/today.service';
-import { YearService } from '@application/year/year.service';
+import { AppearanceService } from '@modules/settings/application/appearance.service';
+import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
+import { TodayService } from '@modules/today/application/today.service';
+import { YearService } from '@modules/year/application/year.service';
 
 const CLOCK_INTERVAL = 5_000;
 

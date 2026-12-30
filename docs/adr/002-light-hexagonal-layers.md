@@ -1,6 +1,6 @@
 # 002: Light hexagonal layers
 
-Status: accepted, 2026-12-30
+Status: replaced by [ADR-007](007-feature-modules.md), 2026-12-30
 
 ## Context
 

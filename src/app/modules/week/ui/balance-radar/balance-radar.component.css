@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+circle {
+  fill: var(--accent);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--line);
+}
+
+.unrated {
+  fill: var(--card);
+  stroke: var(--control);
+}
+
+polygon {
+  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+text {
+  fill: var(--ink);
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}

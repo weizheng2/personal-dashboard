@@ -1,0 +1,86 @@
+import { aHabit, days, daysFrom } from '@tests/support/builders';
+import { scheduleOf } from '@modules/habits/domain/habit';
+import { localDate } from '@shared/domain/local-date';
+import { streakOf } from '@modules/habits/domain/streak';
+
+const today = localDate('2026-12-30'); // Wednesday, in the week of Monday 28 December
+
+describe('streakOf', () => {
+  describe('daily habits', () => {
+    const daily = (...completed: string[]) => aHabit({ completedDays: days(...completed) });
+
+    it('should be zero without completed days', () => {
+      expect(streakOf(daily(), today)).toEqual({ current: 0, best: 0, unit: 'day' });
+    });
+
+    it('should count today once it is done', () => {
+      const habit = daily('2026-12-28', '2026-12-29', '2026-12-30');
+      expect(streakOf(habit, today).current).toBe(3);
+    });
+
+    it('should stay alive while today is not done yet', () => {
+      expect(streakOf(daily('2026-12-28', '2026-12-29'), today).current).toBe(2);
+    });
+
+    it('should end when yesterday was missed', () => {
+      expect(streakOf(daily('2026-12-27', '2026-12-28'), today)).toMatchObject({
+        current: 0,
+        best: 2,
+      });
+    });
+
+    it('should restart after a gap and keep the best run', () => {
+      const habit = aHabit({
+        completedDays: [
+          ...daysFrom('2026-12-10', '2026-12-14'),
+          ...days('2026-12-29', '2026-12-30'),
+        ],
+      });
+      expect(streakOf(habit, today)).toMatchObject({ current: 2, best: 5 });
+    });
+
+    it('should continue across a new year, a leap day and clock changes', () => {
+      const habit = aHabit({ completedDays: daysFrom('2027-12-30', '2028-04-02') });
+      expect(streakOf(habit, localDate('2028-04-02')).current).toBe(95);
+    });
+
+    it('should ignore repeated, unordered and future days', () => {
+      const habit = daily('2026-12-30', '2026-12-29', '2026-12-29', '2026-12-31');
+      expect(streakOf(habit, today)).toMatchObject({ current: 2, best: 2 });
+    });
+  });
+
+  describe('weekly habits', () => {
+    const twiceAWeek = (...completed: string[]) =>
+      aHabit({ schedule: scheduleOf(2), completedDays: days(...completed) });
+
+    it('should count weeks in a row that reach the target', () => {
+      const habit = twiceAWeek('2026-12-14', '2026-12-20', '2026-12-21', '2026-12-27');
+      expect(streakOf(habit, today)).toEqual({ current: 2, best: 2, unit: 'week' });
+    });
+
+    it('should count the current week as soon as it reaches the target', () => {
+      const habit = twiceAWeek('2026-12-21', '2026-12-22', '2026-12-28', '2026-12-30');
+      expect(streakOf(habit, today).current).toBe(2);
+    });
+
+    it('should stay alive while the current week is below the target', () => {
+      expect(streakOf(twiceAWeek('2026-12-21', '2026-12-22', '2026-12-28'), today).current).toBe(1);
+    });
+
+    it('should end when last week missed the target', () => {
+      const habit = twiceAWeek('2026-12-14', '2026-12-15', '2026-12-21');
+      expect(streakOf(habit, today)).toMatchObject({ current: 0, best: 1 });
+    });
+
+    it('should not carry extra days over to another week', () => {
+      const habit = twiceAWeek('2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21');
+      expect(streakOf(habit, today)).toMatchObject({ current: 0, best: 1 });
+    });
+
+    it('should treat a week across two years as one week', () => {
+      const habit = twiceAWeek('2026-12-31', '2027-01-01');
+      expect(streakOf(habit, localDate('2027-01-04')).current).toBe(1);
+    });
+  });
+});

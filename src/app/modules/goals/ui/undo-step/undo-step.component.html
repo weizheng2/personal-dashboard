@@ -1,0 +1,7 @@
+@if (step(); as step) {
+  <div class="bar">
+    <span>Done: {{ step.title }}</span>
+    <button type="button" class="button undo" (click)="undo()">Undo</button>
+    <button type="button" class="button" (click)="close()">Close</button>
+  </div>
+}

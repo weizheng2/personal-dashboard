@@ -8,7 +8,7 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
+    "format": "prettier --write \"{src,tests}/**/*.{ts,html,css}\"",
     "check": "npm run lint && npm run test && npm run build"
   },
   "private": true,

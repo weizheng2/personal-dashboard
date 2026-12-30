@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: var(--box);
+}
+
+:host(.done) {
+  background: var(--accent);
+}
+
+:host(.today) {
+  border: 1.5px solid var(--ink);
+}
+
+:host(.future) {
+  border: 1px solid var(--line);
+  background: none;
+}

@@ -1,0 +1,37 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Notes</h1>
+    <button type="button" class="button primary add" (click)="add()">New note</button>
+  </header>
+  <ul>
+    @for (note of service.notes(); track note.id) {
+      <li class="card" [attr.data-note]="note.id">
+        <input
+          #title
+          maxlength="100"
+          autocomplete="off"
+          placeholder="Title"
+          aria-label="Title"
+          [value]="note.title"
+          (input)="service.edit(note.id, { title: title.value })"
+        />
+        <textarea
+          #text
+          rows="6"
+          placeholder="Write anything"
+          [attr.aria-label]="note.title || 'Note'"
+          [value]="note.text"
+          (input)="service.edit(note.id, { text: text.value })"
+        ></textarea>
+        <app-confirm-button
+          label="Delete"
+          question="Delete this note?"
+          confirmLabel="Delete note"
+          (confirmed)="remove(note.id)"
+        />
+      </li>
+    } @empty {
+      <li class="card">No notes yet. They save as you type.</li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,45 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.figure {
+  font-size: 2.25rem;
+}
+
+ol {
+  display: grid;
+  flex: 1;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+}
+
+li + li {
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.title.done {
+  text-decoration: line-through;
+}
+
+:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
