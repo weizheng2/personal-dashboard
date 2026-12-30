@@ -50,7 +50,7 @@
       </div>
       <ul class="steps">
         @for (item of nextSteps(); track item.goal.id) {
-          <li class="card step">
+          <li class="card step" [attr.data-goal]="item.goal.id">
             <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
             <!-- Keyed by step so the box starts empty again when the next step takes its place. -->
             @for (step of [item.step]; track step.id) {
@@ -81,4 +81,6 @@
       </ul>
     </section>
   </div>
+
+  <app-undo-step (closed)="focusGoal($event)" />
 </div>

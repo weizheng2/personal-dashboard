@@ -40,6 +40,22 @@ describe('TodayPage', () => {
     expect(page.querySelector<HTMLInputElement>('.step input')?.checked).toBe(false);
   });
 
+  it('should undo a step ticked by mistake, even the last one', async () => {
+    const { page, fixture } = await open(aDashboard());
+    document.body.append(page);
+    page.querySelector<HTMLInputElement>('.step input')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.step')).toBeNull();
+    const undo = page.querySelector<HTMLButtonElement>('.undo');
+    expect(document.activeElement).toBe(undo);
+
+    undo?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.step .name')?.textContent).toBe('Sow seeds');
+    expect(document.activeElement).toBe(page.querySelector('.step input'));
+    expect(page.querySelector('.undo')).toBeNull();
+  });
+
   it('should invite you to start when there is nothing yet', async () => {
     const { page } = await open(aDashboard({ habits: [], goals: [] }));
     expect(page.textContent).toContain('Add your first habit');

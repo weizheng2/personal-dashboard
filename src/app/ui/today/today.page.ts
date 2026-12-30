@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalsService } from '@application/goals.service';
 import { HabitsService } from '@application/habits.service';
@@ -9,10 +9,12 @@ import { habitGrid } from '@domain/habit-grid';
 import { streakOf } from '@domain/streak';
 import { formatDayAndMonth, formatWeekday, streakText } from '@ui/shared/format';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
+import { injectFocus } from '@ui/shared/inject-focus';
+import { UndoStep } from '@ui/shared/undo-step.component';
 
 @Component({
   selector: 'app-today-page',
-  imports: [GoalPictureView, RouterLink],
+  imports: [GoalPictureView, RouterLink, UndoStep],
   templateUrl: './today.page.html',
   styleUrl: './today.page.css',
 })
@@ -20,6 +22,8 @@ export class TodayPage {
   private readonly habitsService = inject(HabitsService);
   private readonly goalsService = inject(GoalsService);
   private readonly today = inject(TodayService).today;
+  private readonly focus = injectFocus();
+  private readonly undoStep = viewChild.required(UndoStep);
 
   protected readonly weekday = computed(() => formatWeekday(this.today()));
   protected readonly date = computed(() => formatDayAndMonth(this.today()));
@@ -51,5 +55,12 @@ export class TodayPage {
 
   protected completeStep(goalId: string, stepId: string): void {
     void this.goalsService.toggleStep(goalId, stepId);
+    this.undoStep().offer(goalId, stepId);
+    this.focusGoal(goalId);
+  }
+
+  /** The undo bar takes focus when the goal has no steps left to show. */
+  protected focusGoal(goalId: string): void {
+    this.focus(`[data-goal=${JSON.stringify(goalId)}] input, .undo`);
   }
 }

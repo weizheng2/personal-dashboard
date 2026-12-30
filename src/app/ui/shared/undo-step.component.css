@@ -1,0 +1,46 @@
+.bar {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(3.75rem + env(safe-area-inset-bottom) + var(--space-3));
+  left: var(--space-4);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  border-color: transparent;
+}
+
+.button:hover {
+  border-color: currentColor;
+}
+
+.button:focus-visible {
+  outline-color: currentColor;
+}
+
+.undo {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 56rem) {
+  .bar {
+    bottom: var(--space-5);
+    left: calc(13rem + var(--space-4));
+  }
+}
