@@ -57,7 +57,6 @@ describe('HabitsPage', () => {
     await fixture.whenStable();
     expect(store.dashboard().habits[1]).toMatchObject({
       name: 'Juggle',
-      color: 'coral',
       schedule: { kind: 'weekly', timesPerWeek: 3 },
     });
   });

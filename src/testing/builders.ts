@@ -1,13 +1,14 @@
-import { Dashboard } from '@domain/dashboard';
+import { CalendarEvent } from '@domain/calendar-event';
+import { Dashboard, EMPTY_DASHBOARD } from '@domain/dashboard';
 import { Goal } from '@domain/goal';
 import { Habit } from '@domain/habit';
 import { addDays, localDate, LocalDate } from '@domain/local-date';
+import { Task } from '@domain/task';
 
 export function aHabit(overrides: Partial<Habit> = {}): Habit {
   return {
     id: 'habit-1',
     name: 'Stretch',
-    color: 'blue',
     schedule: { kind: 'daily' },
     completedDays: [],
     ...overrides,
@@ -20,6 +21,7 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
     title: 'Grow herbs',
     note: '',
     picture: 'garden',
+    due: null,
     steps: [
       { id: 'step-1', title: 'Buy pots', done: true },
       { id: 'step-2', title: 'Sow seeds', done: false },
@@ -29,7 +31,33 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
 }
 
 export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
-  return { version: 1, theme: 'system', habits: [aHabit()], goals: [aGoal()], ...overrides };
+  return { ...EMPTY_DASHBOARD, habits: [aHabit()], goals: [aGoal()], ...overrides };
+}
+
+export function aTask(overrides: Partial<Task> = {}): Task {
+  return {
+    id: 'task-1',
+    title: 'Buy lamps',
+    status: 'todo',
+    project: '',
+    due: null,
+    important: false,
+    doneOn: null,
+    ...overrides,
+  };
+}
+
+export function anEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
+  return {
+    id: 'event-1',
+    title: 'Swim',
+    date: localDate('2026-12-30'),
+    start: 540,
+    minutes: 60,
+    repeat: 'never',
+    doneDays: [],
+    ...overrides,
+  };
 }
 
 export function days(...values: string[]): LocalDate[] {

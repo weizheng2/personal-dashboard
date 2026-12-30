@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { GoalDraft } from '@application/goals.service';
+import { isLocalDate } from '@domain/local-date';
 import { Goal, GOAL_PICTURES, GoalPicture } from '@domain/goal';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
 import { injectFocus } from '@ui/shared/inject-focus';
@@ -32,12 +33,17 @@ export class GoalForm {
   protected readonly title = linkedSignal(() => this.goal()?.title ?? '');
   protected readonly note = linkedSignal(() => this.goal()?.note ?? '');
   protected readonly picture = linkedSignal<GoalPicture>(() => this.goal()?.picture ?? 'peak');
+  protected readonly due = linkedSignal(() => this.goal()?.due ?? null);
   protected readonly steps = linkedSignal<GoalDraft['steps']>(
     () => this.goal()?.steps ?? [{ title: '', done: false }],
   );
 
   constructor() {
     injectFocus()('input');
+  }
+
+  protected setDue(value: string): void {
+    this.due.set(isLocalDate(value) ? value : null);
   }
 
   protected renameStep(index: number, title: string): void {
@@ -68,6 +74,7 @@ export class GoalForm {
       title: this.title(),
       note: this.note(),
       picture: this.picture(),
+      due: this.due(),
       steps: this.steps(),
     });
   }

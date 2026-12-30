@@ -14,7 +14,7 @@
       </div>
       <ul class="habits">
         @for (habit of habits(); track habit.id) {
-          <li [style.--color]="'var(--' + habit.color + ')'">
+          <li>
             <button
               type="button"
               class="card habit"

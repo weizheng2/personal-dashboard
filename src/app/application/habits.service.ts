@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { Habit, HabitColor, scheduleOf, toggleDay } from '@domain/habit';
+import { Habit, scheduleOf, toggleDay } from '@domain/habit';
 import { LocalDate } from '@domain/local-date';
 import { DashboardStore } from './dashboard.store';
 import { newId } from './new-id';
@@ -7,7 +7,6 @@ import { TodayService } from './today.service';
 
 export interface HabitDraft {
   readonly name: string;
-  readonly color: HabitColor;
   readonly timesPerWeek: number;
 }
 
@@ -48,10 +47,9 @@ export class HabitsService {
   }
 }
 
-function fromDraft(draft: HabitDraft): Pick<Habit, 'name' | 'color' | 'schedule'> {
+function fromDraft(draft: HabitDraft): Pick<Habit, 'name' | 'schedule'> {
   return {
     name: draft.name.trim(),
-    color: draft.color,
     schedule: scheduleOf(draft.timesPerWeek),
   };
 }

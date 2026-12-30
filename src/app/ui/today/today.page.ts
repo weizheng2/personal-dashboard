@@ -33,7 +33,6 @@ export class TodayPage {
     this.habitsService.habits().map((habit) => ({
       id: habit.id,
       name: habit.name,
-      color: habit.color,
       done: isDoneOn(habit, this.today()),
       week: habitGrid(habit, this.today(), 1).flatMap((week) => week.days),
       progress: weekProgress(habit, this.today()),

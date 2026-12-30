@@ -6,10 +6,15 @@ export class TodayService {
   private readonly clock = inject(CLOCK);
   private readonly day = signal(this.clock.today());
 
-  readonly today = this.day.asReadonly();
+  private readonly minuteOfDay = signal(this.clock.minuteOfDay());
 
-  /** Call when the app comes back into view, because midnight may have passed. */
+  readonly today = this.day.asReadonly();
+  /** Minutes since midnight. */
+  readonly minute = this.minuteOfDay.asReadonly();
+
+  /** Call now and then, and when the app comes back into view: midnight may have passed. */
   refresh(): void {
     this.day.set(this.clock.today());
+    this.minuteOfDay.set(this.clock.minuteOfDay());
   }
 }

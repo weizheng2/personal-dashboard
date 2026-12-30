@@ -1,7 +1,14 @@
-import { Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
+import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from './calendar-event';
+import { ACCENTS, Dashboard, DASHBOARD_VERSION, EMPTY_DASHBOARD, THEMES } from './dashboard';
+import { DayLog, PRIORITIES, Priority, TRACKER_LIMITS } from './day-log';
 import { Goal, GOAL_PICTURES, GoalStep } from './goal';
-import { Habit, HABIT_COLORS, Schedule, scheduleOf } from './habit';
-import { isLocalDate, LocalDate } from './local-date';
+import { Habit, Schedule, scheduleOf } from './habit';
+import { isLocalDate, LocalDate, startOfWeek } from './local-date';
+import { Note } from './note';
+import { Task, TASK_STATUSES } from './task';
+import { Balance, BALANCE_AREAS, WeekPlan } from './week-plan';
+
+type Source = Record<string, unknown>;
 
 export class InvalidDashboardError extends Error {
   override readonly name = 'InvalidDashboardError';
@@ -9,25 +16,36 @@ export class InvalidDashboardError extends Error {
 
 /** Turns untrusted JSON into a dashboard, or throws `InvalidDashboardError`. */
 export function parseDashboard(value: unknown): Dashboard {
-  const source = object(value, 'The file');
-  if (source['version'] !== DASHBOARD_VERSION) {
-    throw new InvalidDashboardError(`Only dashboard version ${DASHBOARD_VERSION} is supported.`);
-  }
+  const source = upgrade(object(value, 'The file'));
   return {
     version: DASHBOARD_VERSION,
     theme: oneOf(THEMES, source['theme'], 'theme'),
-    habits: uniqueById(list(source['habits'], 'habits').map(parseHabit), 'habits'),
-    goals: uniqueById(list(source['goals'], 'goals').map(parseGoal), 'goals'),
+    accent: oneOf(ACCENTS, source['accent'], 'accent'),
+    habits: withIds(source['habits'], 'habits', parseHabit),
+    goals: withIds(source['goals'], 'goals', parseGoal),
+    tasks: withIds(source['tasks'], 'tasks', parseTask),
+    events: withIds(source['events'], 'events', parseEvent),
+    days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
+    weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
+    notes: withIds(source['notes'], 'notes', parseNote),
   };
 }
 
-function parseHabit(value: unknown, index: number): Habit {
-  const path = `habits[${index}]`;
+/** Version 1 only had habits and goals (ADR-006). */
+function upgrade(source: Source): Source {
+  if (source['version'] === DASHBOARD_VERSION) return source;
+  if (source['version'] !== 1) {
+    throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
+  }
+  const { theme, habits, goals } = source;
+  return { ...EMPTY_DASHBOARD, theme, habits, goals };
+}
+
+function parseHabit(value: unknown, path: string): Habit {
   const source = object(value, path);
   return {
     id: text(source['id'], `${path}.id`),
     name: text(source['name'], `${path}.name`),
-    color: oneOf(HABIT_COLORS, source['color'], `${path}.color`),
     schedule: parseSchedule(source['schedule'], `${path}.schedule`),
     completedDays: parseDays(source['completedDays'], `${path}.completedDays`),
   };
@@ -46,62 +64,158 @@ function parseSchedule(value: unknown, path: string): Schedule {
 }
 
 function parseDays(value: unknown, path: string): LocalDate[] {
-  const days = list(value, path).map((day, index) =>
-    isLocalDate(day) ? day : fail(`${path}[${index}]`, 'a YYYY-MM-DD day'),
-  );
-  return [...new Set(days)].sort();
+  return [...new Set(each(value, path, day))].sort();
 }
 
-function parseGoal(value: unknown, index: number): Goal {
-  const path = `goals[${index}]`;
+function parseGoal(value: unknown, path: string): Goal {
   const source = object(value, path);
-  const note = source['note'];
   return {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
-    note: typeof note === 'string' ? note : fail(`${path}.note`, 'text'),
+    note: anyText(source['note'], `${path}.note`),
     picture: oneOf(GOAL_PICTURES, source['picture'], `${path}.picture`),
-    steps: uniqueById(
-      list(source['steps'], `${path}.steps`).map((step, i) =>
-        parseStep(step, `${path}.steps[${i}]`),
-      ),
-      `${path}.steps`,
-    ),
+    due: dayOrNull(source['due'], `${path}.due`),
+    steps: withIds(source['steps'], `${path}.steps`, parseStep),
   };
 }
 
 function parseStep(value: unknown, path: string): GoalStep {
   const source = object(value, path);
-  const done = source['done'];
   return {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
-    done: typeof done === 'boolean' ? done : fail(`${path}.done`, 'true or false'),
+    done: bool(source['done'], `${path}.done`),
   };
 }
 
-function object(value: unknown, path: string): Record<string, unknown> {
+function parseTask(value: unknown, path: string): Task {
+  const source = object(value, path);
+  return {
+    id: text(source['id'], `${path}.id`),
+    title: text(source['title'], `${path}.title`),
+    status: oneOf(TASK_STATUSES, source['status'], `${path}.status`),
+    project: anyText(source['project'], `${path}.project`),
+    due: dayOrNull(source['due'], `${path}.due`),
+    important: bool(source['important'], `${path}.important`),
+    doneOn: dayOrNull(source['doneOn'], `${path}.doneOn`),
+  };
+}
+
+function parseEvent(value: unknown, path: string): CalendarEvent {
+  const source = object(value, path);
+  const start = source['start'];
+  return {
+    id: text(source['id'], `${path}.id`),
+    title: text(source['title'], `${path}.title`),
+    date: day(source['date'], `${path}.date`),
+    start: start === null ? null : number(start, `${path}.start`, 0, MINUTES_PER_DAY - 1),
+    minutes: number(source['minutes'], `${path}.minutes`, 1, MINUTES_PER_DAY),
+    repeat: oneOf(REPEATS, source['repeat'], `${path}.repeat`),
+    doneDays: parseDays(source['doneDays'], `${path}.doneDays`),
+  };
+}
+
+function parseDayLog(value: unknown, path: string): DayLog {
+  const source = object(value, path);
+  const tracker = (name: keyof typeof TRACKER_LIMITS) =>
+    number(source[name], `${path}.${name}`, 0, TRACKER_LIMITS[name]);
+  const priorities = each(source['priorities'], `${path}.priorities`, parsePriority);
+  return {
+    date: day(source['date'], `${path}.date`),
+    water: tracker('water'),
+    sleepHours: tracker('sleepHours'),
+    moveMinutes: tracker('moveMinutes'),
+    priorities:
+      priorities.length === PRIORITIES
+        ? priorities
+        : fail(`${path}.priorities`, `a list of ${PRIORITIES}`),
+  };
+}
+
+function parsePriority(value: unknown, path: string): Priority {
+  const source = object(value, path);
+  return {
+    title: anyText(source['title'], `${path}.title`),
+    done: bool(source['done'], `${path}.done`),
+  };
+}
+
+function parseWeek(value: unknown, path: string): WeekPlan {
+  const source = object(value, path);
+  const monday = day(source['monday'], `${path}.monday`);
+  const ratings = object(source['balance'], `${path}.balance`);
+  const balance = Object.fromEntries(
+    BALANCE_AREAS.map((area) => [area, number(ratings[area], `${path}.balance.${area}`, 0, 10)]),
+  ) as Balance;
+  return {
+    monday: startOfWeek(monday) === monday ? monday : fail(`${path}.monday`, 'a Monday'),
+    focus: anyText(source['focus'], `${path}.focus`),
+    balance,
+  };
+}
+
+function parseNote(value: unknown, path: string): Note {
+  const source = object(value, path);
+  return {
+    id: text(source['id'], `${path}.id`),
+    title: anyText(source['title'], `${path}.title`),
+    text: anyText(source['text'], `${path}.text`),
+  };
+}
+
+function object(value: unknown, path: string): Source {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
+    ? (value as Source)
     : fail(path, 'an object');
 }
 
-function list(value: unknown, path: string): unknown[] {
-  return Array.isArray(value) ? value : fail(path, 'a list');
+function each<T>(value: unknown, path: string, parse: (item: unknown, path: string) => T): T[] {
+  if (!Array.isArray(value)) return fail(path, 'a list');
+  return value.map((item, index) => parse(item, `${path}[${index}]`));
+}
+
+function withIds<T extends { readonly id: string }>(
+  value: unknown,
+  path: string,
+  parse: (item: unknown, path: string) => T,
+): T[] {
+  return unique(each(value, path, parse), (item) => item.id, path);
+}
+
+function unique<T>(items: T[], keyOf: (item: T) => string, path: string): T[] {
+  return new Set(items.map(keyOf)).size === items.length
+    ? items
+    : fail(path, 'a list without repeated items');
 }
 
 function text(value: unknown, path: string): string {
   return typeof value === 'string' && value.trim() !== '' ? value : fail(path, 'non-empty text');
 }
 
-function oneOf<T extends string>(options: readonly T[], value: unknown, path: string): T {
-  return options.find((option) => option === value) ?? fail(path, `one of ${options.join(', ')}`);
+function anyText(value: unknown, path: string): string {
+  return typeof value === 'string' ? value : fail(path, 'text');
 }
 
-function uniqueById<T extends { readonly id: string }>(items: T[], path: string): T[] {
-  return new Set(items.map((item) => item.id)).size === items.length
-    ? items
-    : fail(path, 'a list without repeated ids');
+function bool(value: unknown, path: string): boolean {
+  return typeof value === 'boolean' ? value : fail(path, 'true or false');
+}
+
+function number(value: unknown, path: string, min: number, max: number): number {
+  return typeof value === 'number' && value >= min && value <= max
+    ? value
+    : fail(path, `a number from ${min} to ${max}`);
+}
+
+function day(value: unknown, path: string): LocalDate {
+  return isLocalDate(value) ? value : fail(path, 'a YYYY-MM-DD day');
+}
+
+function dayOrNull(value: unknown, path: string): LocalDate | null {
+  return value === null || value === undefined ? null : day(value, path);
+}
+
+function oneOf<T extends string>(options: readonly T[], value: unknown, path: string): T {
+  return options.find((option) => option === value) ?? fail(path, `one of ${options.join(', ')}`);
 }
 
 function fail(path: string, expected: string): never {

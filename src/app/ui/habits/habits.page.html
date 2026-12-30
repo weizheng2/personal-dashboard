@@ -9,12 +9,12 @@
   </header>
 
   @if (editing() === 'new') {
-    <app-habit-form [suggestedColor]="unusedColor()" (saved)="add($event)" (cancelled)="close()" />
+    <app-habit-form (saved)="add($event)" (cancelled)="close()" />
   }
 
   <ul>
     @for (item of habits(); track item.habit.id) {
-      <li [style.--color]="'var(--' + item.habit.color + ')'">
+      <li>
         @if (editing() === item.habit.id) {
           <app-habit-form
             [habit]="item.habit"

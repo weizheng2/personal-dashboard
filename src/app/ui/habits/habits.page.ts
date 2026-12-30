@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HabitDraft, HabitsService } from '@application/habits.service';
 import { TodayService } from '@application/today.service';
-import { HABIT_COLORS, weeklyTarget } from '@domain/habit';
+import { weeklyTarget } from '@domain/habit';
 import { LocalDate } from '@domain/local-date';
 import { streakOf } from '@domain/streak';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
@@ -38,11 +38,6 @@ export class HabitsPage {
       };
     }),
   );
-
-  protected readonly unusedColor = computed(() => {
-    const used = this.service.habits().map((habit) => habit.color);
-    return HABIT_COLORS.find((color) => !used.includes(color)) ?? HABIT_COLORS[0];
-  });
 
   protected toggle(id: string, day: LocalDate): void {
     void this.service.toggle(id, day);

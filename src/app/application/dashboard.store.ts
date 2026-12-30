@@ -1,19 +1,17 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Dashboard, DASHBOARD_VERSION } from '@domain/dashboard';
+import { Dashboard, EMPTY_DASHBOARD } from '@domain/dashboard';
 import { STORAGE_SERVICE } from './ports/storage.service';
 import { sampleDashboard } from './sample-dashboard';
 import { TodayService } from './today.service';
 
 export type DashboardStatus = 'loading' | 'ready' | 'unreadable';
 
-const EMPTY: Dashboard = { version: DASHBOARD_VERSION, theme: 'system', habits: [], goals: [] };
-
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
   private readonly storage = inject(STORAGE_SERVICE);
   private readonly today = inject(TodayService).today;
 
-  private readonly state = signal(EMPTY);
+  private readonly state = signal(EMPTY_DASHBOARD);
   private readonly currentStatus = signal<DashboardStatus>('loading');
   private readonly lastSaveFailed = signal(false);
   private writes: Promise<void> = Promise.resolve();

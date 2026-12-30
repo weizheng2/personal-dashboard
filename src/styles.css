@@ -13,6 +13,8 @@
   --control: light-dark(#8190a5, #71717a);
 
   --blue: light-dark(#2f5be0, #6d92ff);
+  --color: var(--accent);
+  --accent: light-dark(#e2553d, #e8694f);
   --coral: light-dark(#e2553d, #e8694f);
   --green: light-dark(#12876b, #2a9d7e);
   --violet: light-dark(#9a4fd0, #b06fe0);

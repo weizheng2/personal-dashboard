@@ -1,3 +1,5 @@
+import { LocalDate } from './local-date';
+
 export const GOAL_PICTURES = ['peak', 'track', 'home', 'workshop', 'garden', 'gym'] as const;
 export type GoalPicture = (typeof GOAL_PICTURES)[number];
 
@@ -12,6 +14,7 @@ export interface Goal {
   readonly title: string;
   readonly note: string;
   readonly picture: GoalPicture;
+  readonly due: LocalDate | null;
   readonly steps: readonly GoalStep[];
 }
 

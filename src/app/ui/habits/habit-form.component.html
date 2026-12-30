@@ -23,24 +23,6 @@
       }
     </select>
   </label>
-  <fieldset class="field">
-    <legend>Colour</legend>
-    <div class="actions">
-      @for (option of colors; track option) {
-        <label class="swatch" [style.--color]="'var(--' + option + ')'">
-          <input
-            type="radio"
-            name="color"
-            [value]="option"
-            [checked]="option === color()"
-            (change)="color.set(option)"
-          />
-          <span></span>
-          {{ option }}
-        </label>
-      }
-    </div>
-  </fieldset>
   <div class="actions">
     <button type="submit" class="button primary">Save habit</button>
     <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>

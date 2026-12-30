@@ -8,6 +8,10 @@ export class FixedClock implements Clock {
     return this.day;
   }
 
+  minuteOfDay(): number {
+    return 14 * 60 + 20;
+  }
+
   moveTo(day: string): void {
     this.day = localDate(day);
   }

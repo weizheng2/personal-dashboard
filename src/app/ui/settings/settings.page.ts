@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { AppearanceService } from '@application/appearance.service';
 import { BackupService } from '@application/backup.service';
 import { DashboardStore } from '@application/dashboard.store';
-import { ThemeService } from '@application/theme.service';
 import { Dashboard, Theme } from '@domain/dashboard';
 import { InvalidDashboardError } from '@domain/dashboard.parser';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
@@ -18,14 +18,14 @@ export class SettingsPage {
   private readonly backup = inject(BackupService);
   private readonly store = inject(DashboardStore);
   private readonly focus = injectFocus();
-  private readonly themeService = inject(ThemeService);
+  private readonly appearance = inject(AppearanceService);
 
   protected readonly themes: readonly { value: Theme; label: string }[] = [
     { value: 'system', label: 'Same as device' },
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
   ];
-  protected readonly theme = this.themeService.theme;
+  protected readonly theme = this.appearance.theme;
   protected readonly hasData = computed(() => this.store.status() === 'ready');
 
   protected readonly pending = signal<Dashboard | null>(null);
@@ -39,7 +39,7 @@ export class SettingsPage {
   protected readonly error = signal('');
 
   protected chooseTheme(theme: Theme): void {
-    void this.themeService.choose(theme);
+    void this.appearance.chooseTheme(theme);
   }
 
   protected export(): void {

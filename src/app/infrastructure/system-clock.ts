@@ -7,4 +7,9 @@ export class SystemClock implements Clock {
   today(): LocalDate {
     return toLocalDate(new Date());
   }
+
+  minuteOfDay(): number {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  }
 }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ThemeService } from '@application/theme.service';
+import { AppearanceService } from '@application/appearance.service';
 import { InMemoryStorageService } from '@infrastructure/in-memory-storage.service';
 import { aDashboard } from '@testing/builders';
 import { setupApplication } from '@testing/setup-application';
@@ -13,7 +13,7 @@ describe('App', () => {
     await fixture.whenStable();
     expect(document.documentElement.dataset['theme']).toBe('dark');
 
-    await TestBed.inject(ThemeService).choose('light');
+    await TestBed.inject(AppearanceService).chooseTheme('light');
     await fixture.whenStable();
     expect(document.documentElement.dataset['theme']).toBe('light');
   });

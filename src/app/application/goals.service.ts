@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { Goal, GoalPicture, GoalStep, toggleStep } from '@domain/goal';
+import { LocalDate } from '@domain/local-date';
 import { DashboardStore } from './dashboard.store';
 import { newId } from './new-id';
 
@@ -7,6 +8,7 @@ export interface GoalDraft {
   readonly title: string;
   readonly note: string;
   readonly picture: GoalPicture;
+  readonly due: LocalDate | null;
   /** Steps without an id are new. */
   readonly steps: readonly (Omit<GoalStep, 'id'> & { readonly id?: string })[];
 }
@@ -49,6 +51,7 @@ function fromDraft(draft: GoalDraft): Omit<Goal, 'id'> {
     title: draft.title.trim(),
     note: draft.note.trim(),
     picture: draft.picture,
+    due: draft.due,
     steps: draft.steps
       .filter((step) => step.title.trim())
       .map((step) => ({ id: step.id ?? newId(), title: step.title.trim(), done: step.done })),

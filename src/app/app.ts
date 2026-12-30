@@ -1,7 +1,7 @@
 import { Component, DestroyRef, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DashboardStore } from '@application/dashboard.store';
-import { ThemeService } from '@application/theme.service';
+import { AppearanceService } from '@application/appearance.service';
 import { TodayService } from '@application/today.service';
 
 const MINUTE = 60_000;
@@ -16,7 +16,7 @@ const MINUTE = 60_000;
 export class App {
   private readonly store = inject(DashboardStore);
   private readonly today = inject(TodayService);
-  private readonly theme = inject(ThemeService).theme;
+  private readonly theme = inject(AppearanceService).theme;
 
   protected readonly status = this.store.status;
   protected readonly saveFailed = this.store.saveFailed;

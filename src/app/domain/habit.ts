@@ -1,15 +1,11 @@
 import { addDays, LocalDate, startOfWeek } from './local-date';
 
-export const HABIT_COLORS = ['blue', 'coral', 'green', 'violet'] as const;
-export type HabitColor = (typeof HABIT_COLORS)[number];
-
 export type Schedule =
   { readonly kind: 'daily' } | { readonly kind: 'weekly'; readonly timesPerWeek: number };
 
 export interface Habit {
   readonly id: string;
   readonly name: string;
-  readonly color: HabitColor;
   readonly schedule: Schedule;
   readonly completedDays: readonly LocalDate[];
 }

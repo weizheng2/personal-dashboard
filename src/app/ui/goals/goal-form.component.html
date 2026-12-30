@@ -24,6 +24,16 @@
       (input)="note.set(noteInput.value)"
     />
   </label>
+  <label class="field">
+    Finish by (optional)
+    <input
+      #dueInput
+      name="due"
+      type="date"
+      [value]="due() ?? ''"
+      (change)="setDue(dueInput.value)"
+    />
+  </label>
   <fieldset class="field">
     <legend>Picture</legend>
     <div class="pictures">
