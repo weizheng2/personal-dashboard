@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Added, QuickAddService } from '../../application/quick-add.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { QuickAddItem, QuickAddTarget } from '../../domain/quick-add';
@@ -23,6 +23,10 @@ export class QuickAdd {
 
   protected readonly text = signal('');
   protected readonly added = signal<Added | null>(null);
+  protected readonly addedText = computed(() => this.describe(this.added()?.items ?? []));
+  protected readonly placeholder = computed(() =>
+    this.multiline() ? this.examples().join('\n') : (this.examples()[0] ?? ''),
+  );
 
   protected write(event: Event): void {
     this.text.set((event.target as HTMLInputElement | HTMLTextAreaElement).value);
@@ -48,7 +52,7 @@ export class QuickAdd {
     this.focus('.box');
   }
 
-  protected describe(items: readonly QuickAddItem[]): string {
+  private describe(items: readonly QuickAddItem[]): string {
     const [item] = items;
     if (item === undefined) return '';
     if (items.length > 1) return `${countOf(items.length, 'thing')} added.`;

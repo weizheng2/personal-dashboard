@@ -65,6 +65,8 @@ module.exports = defineConfig([
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
       '@angular-eslint/component-max-inline-declarations': ['error', { template: 1, styles: 0 }],
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/prefer-output-emitter-ref': 'error',
       '@typescript-eslint/no-extraneous-class': 'off',
     },
   },

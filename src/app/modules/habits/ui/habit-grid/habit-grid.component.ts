@@ -26,7 +26,12 @@ export class HabitGrid {
   readonly dayToggled = output<LocalDate>();
 
   protected readonly weekdays = ['Mon', '', 'Wed', '', 'Fri', '', ''];
-  protected readonly weeks = computed(() => habitGrid(this.habit(), this.today()));
+  protected readonly weeks = computed(() =>
+    habitGrid(this.habit(), this.today()).map((week) => ({
+      ...week,
+      days: week.days.map((day) => ({ ...day, label: labelOf(day) })),
+    })),
+  );
   protected readonly months = computed(() =>
     this.weeks().map((week, index, weeks) => {
       const month = formatMonth(week.monday);
@@ -50,15 +55,9 @@ export class HabitGrid {
   protected readonly pointed = signal<LocalDate | null>(null);
   protected readonly hint = computed(() => {
     const date = this.pointed();
-    const day = this.weeks()
-      .flatMap((week) => week.days)
-      .find((candidate) => candidate.date === date);
-    return day ? this.describe(day) : null;
+    const days = this.weeks().flatMap((week) => week.days);
+    return days.find((day) => day.date === date)?.label ?? null;
   });
-
-  protected describe(day: GridDay): string {
-    return `${formatShortDay(day.date)}: ${day.done ? 'done' : 'not done'}`;
-  }
 
   protected focusDay(day: LocalDate): void {
     this.lastFocused.set(day);
@@ -73,4 +72,8 @@ export class HabitGrid {
       .querySelector<HTMLButtonElement>(`[data-day="${addDays(from, amount)}"]:enabled`)
       ?.focus();
   }
+}
+
+function labelOf(day: GridDay): string {
+  return `${formatShortDay(day.date)}: ${day.done ? 'done' : 'not done'}`;
 }

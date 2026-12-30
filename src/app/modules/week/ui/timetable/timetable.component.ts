@@ -81,6 +81,7 @@ export class Timetable {
         name: formatShortDay(date),
         weekday: formatShortDay(date).slice(0, 3),
         dayOfMonth: Number(date.slice(8)),
+        slots: this.hours().map(({ hour, label }) => ({ hour, label, id: slotId(date, hour) })),
         allDay: events.filter((event) => event.start === null),
         due: this.tasks().filter((task) => task.due === date),
         timed: placeEvents(events).map(({ event, lane, lanes }) => ({
@@ -123,7 +124,6 @@ export class Timetable {
     const day = this.dates().includes(this.today()) ? this.today() : this.monday();
     return slotId(day, NINE);
   });
-  protected readonly slotId = slotId;
 
   protected focusSlot(date: LocalDate, hour: number): void {
     this.lastSlot.set({ date, hour });

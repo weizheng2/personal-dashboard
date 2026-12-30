@@ -41,15 +41,15 @@
       </ul>
       <div class="times">
         <div class="slots">
-          @for (hour of hours(); track hour.hour) {
+          @for (slot of day.slots; track slot.hour) {
             <button
               type="button"
-              [attr.aria-label]="'Add an event on ' + day.name + ' at ' + hour.label"
-              [attr.data-slot]="slotId(day.date, hour.hour)"
-              [tabindex]="slotId(day.date, hour.hour) === tabStop() ? 0 : -1"
-              (click)="addAt($event, day.date, hour.hour)"
-              (focus)="focusSlot(day.date, hour.hour)"
-              (keydown)="moveSlot($event, day.date, hour.hour)"
+              [attr.aria-label]="'Add an event on ' + day.name + ' at ' + slot.label"
+              [attr.data-slot]="slot.id"
+              [tabindex]="slot.id === tabStop() ? 0 : -1"
+              (click)="addAt($event, day.date, slot.hour)"
+              (focus)="focusSlot(day.date, slot.hour)"
+              (keydown)="moveSlot($event, day.date, slot.hour)"
             ></button>
           }
         </div>
