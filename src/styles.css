@@ -1,29 +1,26 @@
-@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource/bebas-neue/latin-400.css';
+@import '@fontsource/bebas-neue/latin-ext-400.css';
 
-/* Quiet surfaces, thin borders and near-black actions. Colour belongs to habits and goals. */
+/* Deep surfaces, tall headlines and one accent in tones. */
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#f8fafc, #09090b);
-  --card: light-dark(#ffffff, #18181b);
-  --soft: light-dark(#f1f5f9, #27272a);
-  --ink: light-dark(#0f172a, #fafafa);
-  --muted: light-dark(#566479, #a1a1aa);
-  --line: light-dark(#e2e8f0, #2e2e33);
-  --control: light-dark(#8190a5, #71717a);
+  --paper: light-dark(#eceef1, #0d1626);
+  --card: light-dark(#ffffff, #172338);
+  --soft: light-dark(#eef0f4, #22304a);
+  --ink: light-dark(#10141c, #ffffff);
+  --muted: light-dark(#586274, #a9b6cc);
+  --line: light-dark(#dfe3e9, #2a3954);
+  --control: light-dark(#7c8798, #7888a3);
+  --danger: light-dark(#b3261e, #ffb4ab);
 
-  --blue: light-dark(#2f5be0, #6d92ff);
-  --color: var(--accent);
-  --accent: light-dark(#e2553d, #e8694f);
-  --coral: light-dark(#e2553d, #e8694f);
-  --green: light-dark(#12876b, #2a9d7e);
-  --violet: light-dark(#9a4fd0, #b06fe0);
-  --sun: light-dark(#f6c445, #f0bd45);
-  --danger: light-dark(#b91c1c, #fca5a5);
-
-  --action: light-dark(#0b1120, #fafafa);
-  --action-hover: light-dark(#1e293b, #e4e4e7);
-  --on-action: light-dark(#ffffff, #09090b);
+  /* The default accent, before the chosen one is known. */
+  --accent-base: light-dark(#e65c26, #f4743f);
+  --on-accent-base: #10141c;
+  --accent: var(--accent-base);
+  --on-accent: var(--on-accent-base);
+  --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -32,30 +29,51 @@
   --space-5: 1.5rem;
   --space-6: 2.5rem;
 
-  --text-small: 0.8125rem;
-  --text-body: 0.9375rem;
-  --text-large: 1.0625rem;
-  --text-title: 1.75rem;
-  --text-display: clamp(2.5rem, 7vw, 3.5rem);
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.125rem;
+  --text-display: clamp(3.25rem, 9vw, 6rem);
 
-  --radius: 0.875rem;
-  --radius-control: 0.5rem;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.05);
-  --control-height: 2.5rem;
+  --font-display: 'Bebas Neue', 'Hanken Grotesk Variable', sans-serif;
 
-  font-family: 'Inter Variable', system-ui, sans-serif;
-  font-size: 100%;
-  line-height: 1.5;
+  --radius: 1.5rem;
+  --radius-control: 0.875rem;
+  --shadow: light-dark(0 12px 32px -20px rgb(16 20 28 / 0.35), 0 18px 40px -20px rgb(0 0 0 / 0.6));
+  --control-height: 2.75rem;
+  --bar-height: 4.5rem;
+
+  font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
+  background: var(--paper);
 
-  /* Keeps focused controls clear of the bottom navigation on phones. */
-  scroll-padding-bottom: 5rem;
+  /* Keeps focused controls clear of the bars. */
+  scroll-padding: 5.5rem 0;
 }
 
-@media (pointer: coarse) {
-  :root {
-    --control-height: 2.75rem;
-  }
+[data-accent='ember'] {
+  --accent-base: light-dark(#e65c26, #f4743f);
+}
+
+[data-accent='gold'] {
+  --accent-base: light-dark(#b47d00, #e8b748);
+}
+
+[data-accent='sea'] {
+  --accent-base: light-dark(#2f86b4, #5aacd6);
+}
+
+[data-accent='rose'] {
+  --accent-base: light-dark(#cf5670, #e8839a);
+}
+
+[data-accent='lilac'] {
+  --accent-base: light-dark(#8b74d8, #ab98e6);
+}
+
+[data-accent='ink'] {
+  --accent-base: light-dark(#10141c, #ffffff);
+  --on-accent-base: light-dark(#ffffff, #0d1626);
 }
 
 :root[data-theme='light'] {
@@ -74,11 +92,29 @@
 
 body {
   margin: 0;
-  background: var(--paper);
   color: var(--ink);
   font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+}
+
+/* A soft light behind the cards. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      60rem 40rem at 100% -10%,
+      color-mix(in oklab, var(--accent-base) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50rem 40rem at -10% 60%,
+      light-dark(rgb(255 255 255 / 0.9), rgb(80 112 168 / 0.22)),
+      transparent 70%
+    );
 }
 
 h1,
@@ -86,28 +122,34 @@ h2,
 h3,
 p,
 ul,
+ol,
+dl,
+dd,
 fieldset,
 legend {
   margin: 0;
   padding: 0;
 }
 
-ul {
+ul,
+ol {
   list-style: none;
 }
 
 h1 {
-  font-size: var(--text-title);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 h2 {
   font-size: var(--text-large);
   font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -124,29 +166,62 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--action);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .page {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
   gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-2);
 }
 
 .card {
-  padding: var(--space-4);
+  min-width: 0;
+  padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
+}
+
+/* One or two cards a page are filled with the accent, and their controls turn over. */
+.card.filled {
+  --accent: var(--on-accent-base);
+  --on-accent: var(--accent-base);
+  --accent-soft: color-mix(in oklab, var(--on-accent-base) 24%, var(--accent-base));
+  --ink: var(--on-accent-base);
+  --muted: var(--on-accent-base);
+  --control: var(--on-accent-base);
+  --line: color-mix(in srgb, var(--on-accent-base) 28%, transparent);
+  --soft: color-mix(in srgb, var(--on-accent-base) 12%, transparent);
+  border-color: transparent;
+  background: var(--accent-base);
+  color: var(--ink);
+}
+
+.card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* A big number in the headline font. */
+.figure {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  line-height: 0.9;
 }
 
 .muted {
@@ -159,14 +234,33 @@ button {
 
 .tag {
   display: inline-block;
-  padding: 0.0625rem 0.4375rem;
-  border-radius: 0.375rem;
-  background: color-mix(in oklab, var(--color, var(--muted)) 14%, var(--card));
-  font-size: 0.75rem;
+  padding: 0.0625rem 0.5625rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  font-size: 0.8125rem;
   font-weight: 500;
   /* Equal-width figures also widen the hyphen in "8-day". */
   font-variant-numeric: normal;
-  white-space: nowrap;
+}
+
+.tag.late {
+  color: var(--danger);
+}
+
+.track {
+  display: block;
+  overflow: hidden;
+  height: 0.375rem;
+  border-radius: 1rem;
+  background: var(--soft);
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 400ms ease-out;
 }
 
 .actions {
@@ -178,12 +272,12 @@ button {
 
 .button {
   min-height: var(--control-height);
-  padding: 0 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  box-shadow: var(--shadow);
+  padding: 0 1.125rem;
+  border: 1px solid var(--control);
+  border-radius: 2rem;
+  background: none;
   font-weight: 500;
+  white-space: nowrap;
   transition: background-color 150ms;
 }
 
@@ -193,17 +287,40 @@ button {
 
 .button.primary {
   border-color: transparent;
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 .button.primary:hover {
-  background: var(--action-hover);
+  background: color-mix(in oklab, var(--accent) 86%, var(--ink));
 }
 
 .button.danger {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+.button.round {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 .form {
@@ -219,18 +336,23 @@ button {
   font-weight: 500;
 }
 
-.field input:not([type='radio'], [type='checkbox']),
+.input,
+.field input:not([type='radio'], [type='checkbox'], [type='range']),
 .field select {
   width: 100%;
+  min-width: 0;
   min-height: var(--control-height);
-  padding: 0 var(--space-3);
+  padding: 0 0.875rem;
   border: 1px solid var(--control);
   border-radius: var(--radius-control);
   background: var(--card);
-  box-shadow: var(--shadow);
-  /* Below 16px, iOS zooms the page when the field gets focus. */
   font-size: 1rem;
   font-weight: 400;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 input[type='checkbox'],
@@ -238,44 +360,45 @@ input[type='radio'] {
   display: inline-grid;
   flex: none;
   place-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.625rem;
+  height: 1.625rem;
   margin: 0;
   appearance: none;
   border: 1.5px solid var(--control);
-  border-radius: 0.3125rem;
-  background: var(--card);
-}
-
-input[type='radio'] {
   border-radius: 50%;
+  cursor: pointer;
 }
 
 input[type='checkbox']::before,
 input[type='radio']::before {
   content: '';
-  width: 0.75rem;
-  height: 0.75rem;
-  background: var(--on-action);
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--on-accent);
   clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 38% 68%);
   opacity: 0;
 }
 
 input[type='radio']::before {
-  width: 0.5rem;
-  height: 0.5rem;
-  clip-path: circle(50%);
+  clip-path: circle(35%);
 }
 
 input[type='checkbox']:checked,
 input[type='radio']:checked {
-  border-color: var(--action);
-  background: var(--action);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 input[type='checkbox']:checked::before,
 input[type='radio']:checked::before {
   opacity: 1;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 @media (forced-colors: active) {
@@ -292,6 +415,12 @@ input[type='radio']:checked::before {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    padding: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

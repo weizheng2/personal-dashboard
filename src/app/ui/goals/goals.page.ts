@@ -1,7 +1,10 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { GoalDraft, GoalsService } from '@application/goals.service';
+import { TodayService } from '@application/today.service';
 import { goalProgress, nextStep } from '@domain/goal';
+import { daysBetween, LocalDate } from '@domain/local-date';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
+import { countOf, formatNearDay } from '@ui/shared/format';
 import { injectFocus } from '@ui/shared/inject-focus';
 import { UndoStep } from '@ui/shared/undo-step.component';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
@@ -15,6 +18,7 @@ import { GoalForm } from './goal-form.component';
 })
 export class GoalsPage {
   private readonly service = inject(GoalsService);
+  private readonly today = inject(TodayService).today;
   private readonly focus = injectFocus();
   private readonly undoStep = viewChild.required(UndoStep);
 
@@ -27,15 +31,25 @@ export class GoalsPage {
     this.service.goals().map((goal) => {
       const next = nextStep(goal);
       const isExpanded = this.expanded().has(goal.id);
+      const progress = goalProgress(goal);
       return {
         goal,
-        progress: goalProgress(goal),
+        progress,
+        percent: Math.round(progress.ratio * 100),
+        due: goal.due && progress.ratio < 1 ? this.describeDue(goal.due) : '',
         isExpanded,
         steps: isExpanded ? goal.steps : next ? [next] : [],
         hasMore: goal.steps.length > (next ? 1 : 0),
       };
     }),
   );
+
+  private describeDue(due: LocalDate): string {
+    const left = daysBetween(this.today(), due);
+    const date = formatNearDay(due, this.today());
+    if (left === 0) return 'Due today';
+    return left > 0 ? `${countOf(left, 'day')} left, ${date}` : `Was due ${date}`;
+  }
 
   protected toggleStep(goalId: string, stepId: string): void {
     void this.service.toggleStep(goalId, stepId);

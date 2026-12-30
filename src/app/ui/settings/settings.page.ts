@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AppearanceService } from '@application/appearance.service';
 import { BackupService } from '@application/backup.service';
 import { DashboardStore } from '@application/dashboard.store';
-import { Dashboard, Theme } from '@domain/dashboard';
+import { Accent, ACCENTS, Dashboard, Theme } from '@domain/dashboard';
 import { InvalidDashboardError } from '@domain/dashboard.parser';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
 import { countOf } from '@ui/shared/format';
@@ -26,6 +26,8 @@ export class SettingsPage {
     { value: 'dark', label: 'Dark' },
   ];
   protected readonly theme = this.appearance.theme;
+  protected readonly accents = ACCENTS;
+  protected readonly accent = this.appearance.accent;
   protected readonly hasData = computed(() => this.store.status() === 'ready');
 
   protected readonly pending = signal<Dashboard | null>(null);
@@ -40,6 +42,10 @@ export class SettingsPage {
 
   protected chooseTheme(theme: Theme): void {
     void this.appearance.chooseTheme(theme);
+  }
+
+  protected chooseAccent(accent: Accent): void {
+    void this.appearance.chooseAccent(accent);
   }
 
   protected export(): void {

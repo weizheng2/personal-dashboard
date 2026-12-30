@@ -3,19 +3,38 @@ import { RouterLink } from '@angular/router';
 import { GoalsService } from '@application/goals.service';
 import { HabitsService } from '@application/habits.service';
 import { TodayService } from '@application/today.service';
+import { WeekService } from '@application/week.service';
 import { goalProgress, nextStep } from '@domain/goal';
 import { isDoneOn, weekProgress } from '@domain/habit';
 import { habitGrid } from '@domain/habit-grid';
 import { streakOf } from '@domain/streak';
+import { summariseBalance } from '@domain/week-plan';
+import { BalanceRadar } from '@ui/shared/balance-radar.component';
 import { DayDot } from '@ui/shared/day-dot.component';
-import { formatDayAndMonth, formatWeekday, streakText } from '@ui/shared/format';
+import { streakText } from '@ui/shared/format';
 import { GoalPictureView } from '@ui/shared/goal-picture.component';
 import { injectFocus } from '@ui/shared/inject-focus';
+import { QuickAdd } from '@ui/shared/quick-add.component';
 import { UndoStep } from '@ui/shared/undo-step.component';
+import { HeroCard } from './hero-card.component';
+import { PrioritiesCard } from './priorities-card.component';
+import { RunSheetCard } from './run-sheet-card.component';
+import { TrackerCards } from './tracker-cards.component';
 
 @Component({
   selector: 'app-today-page',
-  imports: [DayDot, GoalPictureView, RouterLink, UndoStep],
+  imports: [
+    BalanceRadar,
+    DayDot,
+    GoalPictureView,
+    HeroCard,
+    PrioritiesCard,
+    QuickAdd,
+    RouterLink,
+    RunSheetCard,
+    TrackerCards,
+    UndoStep,
+  ],
   templateUrl: './today.page.html',
   styleUrl: './today.page.css',
 })
@@ -26,18 +45,27 @@ export class TodayPage {
   private readonly focus = injectFocus();
   private readonly undoStep = viewChild.required(UndoStep);
 
-  protected readonly weekday = computed(() => formatWeekday(this.today()));
-  protected readonly date = computed(() => formatDayAndMonth(this.today()));
+  protected readonly examples = [
+    'Dentist Friday 5pm',
+    'Swim every Tue and Fri 6:30am',
+    'Order paint #Home !',
+  ];
+  protected readonly ratings = inject(WeekService).balance;
+  protected readonly balance = computed(() => summariseBalance(this.ratings()));
 
   protected readonly habits = computed(() =>
-    this.habitsService.habits().map((habit) => ({
-      id: habit.id,
-      name: habit.name,
-      done: isDoneOn(habit, this.today()),
-      week: habitGrid(habit, this.today(), 1).flatMap((week) => week.days),
-      progress: weekProgress(habit, this.today()),
-      streak: streakText(streakOf(habit, this.today())),
-    })),
+    this.habitsService.habits().map((habit) => {
+      const streak = streakOf(habit, this.today());
+      return {
+        id: habit.id,
+        name: habit.name,
+        done: isDoneOn(habit, this.today()),
+        week: habitGrid(habit, this.today(), 1).flatMap((week) => week.days),
+        progress: weekProgress(habit, this.today()),
+        streak,
+        streakText: streakText(streak),
+      };
+    }),
   );
   protected readonly doneToday = computed(() => this.habits().filter((habit) => habit.done).length);
 

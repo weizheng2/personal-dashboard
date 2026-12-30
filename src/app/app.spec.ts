@@ -7,6 +7,38 @@ import { setupApplication } from '@testing/setup-application';
 import { App } from './app';
 
 describe('App', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('should show the year in figures and switch away from the look of the device', async () => {
+    const { store } = await setupApplication(aDashboard({ accent: 'sea' }), undefined, [
+      provideRouter([]),
+    ]);
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect([...element.querySelectorAll('dd')].map((dd) => dd.textContent)).toEqual([
+      '0',
+      '0',
+      '1',
+    ]);
+    expect(document.documentElement.dataset['accent']).toBe('sea');
+
+    const toggle = element.querySelector<HTMLButtonElement>('[role=switch]');
+    expect(toggle?.getAttribute('aria-checked')).toBe('true');
+    toggle?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().theme).toBe('light');
+    expect(toggle?.getAttribute('aria-checked')).toBe('false');
+  });
+
   it('should apply the chosen theme to the page', async () => {
     await setupApplication(aDashboard({ theme: 'dark' }), undefined, [provideRouter([])]);
     const fixture = TestBed.createComponent(App);

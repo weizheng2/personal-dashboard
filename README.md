@@ -1,6 +1,18 @@
 # My dashboard
 
-A personal, local-first dashboard for habits and goals, built with Angular. There is no backend, account or tracking: everything stays in your browser.
+A personal, local-first dashboard for your days, habits, tasks and goals, built with Angular. There is no backend, account or tracking: everything stays in your browser.
+
+## Pages
+
+- **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
+- **Habits:** daily or weekly targets, streaks and a 12-week grid you can correct.
+- **Week:** a timetable, a focus for the week and a review of eight parts of life.
+- **Tasks:** a board with projects and dates.
+- **Goals:** a picture that fills with colour as you finish steps.
+- **Year:** a tower and a dot for every day.
+- **Notes:** plain text, saved as you type.
+
+Type plain words to add things: `Dentist Friday 5pm`, `Swim every Tue and Fri 6:30am` or `Send the draft Monday #Site !`.
 
 ## Run it
 
@@ -19,3 +31,5 @@ Exports are named `dashboard-YYYY-MM-DD-backup.json`. Git ignores every `*-backu
 ## How it is built
 
 See [CLAUDE.md](CLAUDE.md) for the layers and conventions, and [docs/adr](docs/adr) for the decisions behind them.
+
+The pages and the look follow Man of Many's [2027 dashboard](https://github.com/manofmanyweb/2027-dashboard) (MIT). The code and drawings here are original, and this project isn't connected to them.

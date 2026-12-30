@@ -15,7 +15,7 @@
 }
 
 .pictures :checked + app-goal-picture {
-  outline: 3px solid var(--action);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 

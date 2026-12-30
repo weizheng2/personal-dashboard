@@ -10,7 +10,7 @@ The Year page and the streak in the top bar need one rule to judge a day. The ru
 
 - A day's plan is its habits, written priorities and calendar events. A day is good when at least half of that plan is done.
 - A daily habit counts from the first day it was done. A weekly habit only counts on the days it is done, because it isn't due on any fixed day.
-- Water, sleep, movement and tasks don't count. They are things to look at, not a test.
+- Water, sleep, exercise and tasks don't count. They are things to look at, not a test.
 - Today can extend the streak of good days but can't break it.
 
 ## Consequences

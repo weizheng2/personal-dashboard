@@ -3,7 +3,7 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 2;
-  border-radius: calc(var(--radius) - 0.25rem);
+  border-radius: calc(var(--radius) - 0.5rem);
 }
 
 svg {
@@ -24,39 +24,38 @@ svg {
   transition: clip-path 600ms ease-out;
 }
 
+/* Every tone comes from the accent, so the picture follows the chosen colour. */
 .sky {
-  fill: light-dark(#e3ebff, #222c47);
-}
-.blue {
-  fill: var(--blue);
-}
-.coral {
-  fill: var(--coral);
-}
-.green {
-  fill: var(--green);
-}
-.violet {
-  fill: var(--violet);
+  fill: color-mix(in oklab, var(--accent-base) 26%, light-dark(#fff, #0d1626));
 }
 .sun {
-  fill: var(--sun);
+  fill: color-mix(in oklab, var(--accent-base) 30%, #fff);
+}
+.coral {
+  fill: var(--accent-base);
+}
+.blue {
+  fill: color-mix(in oklab, var(--accent-base) 72%, #0d1626);
+}
+.violet {
+  fill: color-mix(in oklab, var(--accent-base) 52%, light-dark(#fff, #0d1626));
+}
+.green {
+  fill: color-mix(in oklab, var(--accent-base) 46%, #0d1626);
 }
 .dark {
-  fill: light-dark(#0f172a, #050507);
+  fill: color-mix(in oklab, var(--accent-base) 16%, #0d1626);
 }
 .white {
-  fill: #f7f9ff;
+  fill: #fff;
 }
-.line {
+.line,
+.stem {
   fill: none;
-  stroke: #f7f9ff;
+  stroke: #fff;
   stroke-width: 4;
   stroke-linecap: round;
 }
 .stem {
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 5;
-  stroke-linecap: round;
+  stroke: color-mix(in oklab, var(--accent-base) 46%, #0d1626);
 }

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { aDashboard } from '@testing/builders';
+import { aDashboard, aGoal } from '@testing/builders';
+import { localDate } from '@domain/local-date';
 import { setupApplication } from '@testing/setup-application';
 import { GoalsPage } from './goals.page';
 
-async function open() {
-  const { store } = await setupApplication(aDashboard());
+async function open(dashboard = aDashboard()) {
+  const { store } = await setupApplication(dashboard);
   const fixture = TestBed.createComponent(GoalsPage);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
@@ -22,6 +23,15 @@ describe('GoalsPage', () => {
     await fixture.whenStable();
     expect(page.querySelector('.progress')?.textContent).toContain('Finished');
     expect(colour?.style.clipPath).not.toContain('50%');
+  });
+
+  it('should count down to the date until the goal is finished', async () => {
+    const goal = aGoal({ due: localDate('2027-01-09') });
+    const { page, fixture } = await open(aDashboard({ goals: [goal] }));
+    expect(page.querySelector('.figures')?.textContent).toContain('10 days left, 9 Jan 2027');
+    page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.figures')?.textContent).not.toContain('left');
   });
 
   it('should show only the next step until the list is opened', async () => {

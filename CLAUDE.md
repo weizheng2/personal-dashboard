@@ -27,11 +27,12 @@ Import across layers with the aliases `@domain/*`, `@application/*`, `@infrastru
 - Files: `kebab-case.scope.ts`, such as `habits.service.ts`. Tests sit beside the source as `*.spec.ts`.
 - `inject()`, `input()`, `output()`, `signal()`, `computed()`; no decorators for inputs or outputs, no constructor injection. OnPush is Angular's default here, so don't declare it.
 - `@if`, `@for` and `@switch` in templates. No `any`.
-- Domain data is `readonly`: functions return a new object.
+- Domain data is `readonly`: functions return a new object. A change of shape raises the version and adds an upgrade step ([ADR-006](docs/adr/006-upgrading-stored-data.md)).
 - Days are `LocalDate` strings, never `Date` ([ADR-004](docs/adr/004-local-dates-and-streaks.md)). Ask the `Clock` port for today.
 - Colours, spacing and type sizes come from the CSS variables in `src/styles.css`. No UI kit.
-- Look: quiet neutral surfaces, 1px borders, near-black actions and the bundled Inter font. Colour is for habits, goal pictures and errors only.
-- Move focus when a control is replaced or removed (`injectFocus`), and use cards only for habits and goals.
+- Look: deep or white cards on a quiet ground, tall Bebas Neue headlines and figures, Hanken Grotesk for the rest. One accent in tones, chosen in Settings: use `--accent` with `--on-accent`, never a fixed hue. At most two `card filled` on a page.
+- Text never takes the accent colour, because it isn't dark enough to read on every surface.
+- Move focus when a control is replaced or removed (`injectFocus`).
 - Comment only a non-obvious why.
 - The app makes no network calls: no external fonts, scripts or analytics.
 

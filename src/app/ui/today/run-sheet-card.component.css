@@ -1,0 +1,49 @@
+li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  align-items: center;
+  min-height: 3.25rem;
+}
+
+li:has(label) + li {
+  border-top: 1px solid var(--line);
+}
+
+li.muted {
+  display: block;
+}
+
+.time {
+  color: var(--muted);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  cursor: pointer;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.now .name {
+  font-weight: 600;
+}
+
+.now .time {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.now .tag {
+  background: var(--accent-soft);
+}
+
+.done .name {
+  color: var(--muted);
+  text-decoration: line-through;
+}

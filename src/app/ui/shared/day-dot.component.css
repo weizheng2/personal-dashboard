@@ -19,7 +19,7 @@ svg {
 }
 
 .dot.done {
-  fill: var(--color);
+  fill: var(--accent);
   transform: none;
 }
 

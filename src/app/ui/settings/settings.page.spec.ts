@@ -36,6 +36,13 @@ describe('SettingsPage', () => {
     expect(store.dashboard()).toEqual(aDashboard({ goals: [], theme: 'dark' }));
   });
 
+  it('should change the accent', async () => {
+    const { page, fixture, store } = await open();
+    page.querySelector<HTMLInputElement>('input[value=lilac]')?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().accent).toBe('lilac');
+  });
+
   it('should explain why a file is rejected and change nothing', async () => {
     const { page, choose, store } = await open();
     await choose('{"version":1,"theme":"sepia"}');

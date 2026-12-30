@@ -14,8 +14,9 @@ section + section {
   max-width: 100%;
   margin-top: var(--space-2);
   padding: 0.25rem;
-  border-radius: 0.625rem;
-  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--card);
 }
 
 .segments label {
@@ -24,19 +25,18 @@ section + section {
   align-items: center;
   min-height: calc(var(--control-height) - 0.5rem);
   padding: 0 0.875rem;
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   color: var(--muted);
   cursor: pointer;
 }
 
 .segments label:has(:checked) {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .segments label:has(:focus-visible) {
-  outline: 2px solid var(--action);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -48,7 +48,7 @@ section + section {
 }
 
 .file:focus-within {
-  outline: 3px solid var(--action);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -58,4 +58,53 @@ section + section {
 
 .message:empty {
   display: none;
+}
+
+.accents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.accents label {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 5.25rem;
+  padding: var(--space-3) 0 var(--space-2);
+  border-radius: 1rem;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.accents label:has(:checked) {
+  background: var(--card);
+}
+
+.accents label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+.accents label[data-accent='ink'] {
+  text-transform: none;
+}
+
+.swatch {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--accent-base);
+}
+
+:checked + .swatch {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px var(--ink);
+}
+
+fieldset + fieldset {
+  margin-top: var(--space-5);
 }

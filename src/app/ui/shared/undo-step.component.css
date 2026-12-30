@@ -41,9 +41,8 @@ span {
   text-underline-offset: 3px;
 }
 
-@media (min-width: 56rem) {
+@media (min-width: 60rem) {
   .bar {
     bottom: var(--space-5);
-    left: calc(13rem + var(--space-4));
   }
 }

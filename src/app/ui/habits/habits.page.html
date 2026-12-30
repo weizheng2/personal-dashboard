@@ -44,6 +44,16 @@
                 Edit
               </button>
             </header>
+            <button
+              type="button"
+              class="button today"
+              [class.primary]="item.done"
+              [attr.aria-pressed]="item.done"
+              (click)="toggle(item.habit.id, today())"
+            >
+              {{ item.done ? 'Done today' : 'Mark today as done' }}
+              <span class="visually-hidden">: {{ item.habit.name }}</span>
+            </button>
             <dl>
               <div>
                 <dt>Streak</dt>

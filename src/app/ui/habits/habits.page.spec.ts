@@ -28,6 +28,15 @@ describe('HabitsPage', () => {
     expect(day(page, '2026-12-31')?.disabled).toBe(true);
   });
 
+  it('should mark today as done with one button', async () => {
+    const { page, fixture, store } = await open();
+    const today = page.querySelector<HTMLButtonElement>('button.today');
+    today?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().habits[0]?.completedDays).toEqual(['2026-12-30']);
+    expect(today?.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('should have one tab stop and move with the arrow keys, but not into the future', async () => {
     const { page, fixture } = await open();
     const press = (key: string) =>

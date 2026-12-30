@@ -34,7 +34,7 @@
               <div>
                 <h2>{{ item.goal.title }}</h2>
                 @if (item.goal.note) {
-                  <p class="muted small">{{ item.goal.note }}</p>
+                  <p class="muted">{{ item.goal.note }}</p>
                 }
               </div>
               <button
@@ -47,6 +47,13 @@
                 Edit
               </button>
             </header>
+            <div class="figures">
+              <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+              @if (item.due) {
+                <p class="muted small">{{ item.due }}</p>
+              }
+            </div>
+            <span class="track"><span [style.width.%]="item.percent"></span></span>
             <p class="progress">
               @if (item.progress.total === 0) {
                 No steps yet

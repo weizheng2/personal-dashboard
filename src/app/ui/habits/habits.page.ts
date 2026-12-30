@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HabitDraft, HabitsService } from '@application/habits.service';
 import { TodayService } from '@application/today.service';
-import { weeklyTarget } from '@domain/habit';
+import { isDoneOn, weeklyTarget } from '@domain/habit';
 import { LocalDate } from '@domain/local-date';
 import { streakOf } from '@domain/streak';
 import { ConfirmButton } from '@ui/shared/confirm-button.component';
@@ -30,6 +30,7 @@ export class HabitsPage {
       const target = weeklyTarget(habit.schedule);
       return {
         habit,
+        done: isDoneOn(habit, this.today()),
         schedule:
           target === 7 ? 'Every day' : target === 1 ? 'Once a week' : `${target} times a week`,
         current: countOf(streak.current, streak.unit),

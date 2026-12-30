@@ -12,13 +12,19 @@ article header {
   gap: var(--space-3);
 }
 
+.today {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
 app-confirm-button {
   margin-top: var(--space-3);
 }
 
 dl {
   display: flex;
-  gap: var(--space-5);
+  justify-content: space-between;
+  gap: var(--space-3);
   margin: var(--space-4) 0;
 }
 
@@ -29,7 +35,8 @@ dt {
 
 dd {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  line-height: 1.1;
+  white-space: nowrap;
 }

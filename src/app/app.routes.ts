@@ -22,6 +22,30 @@ export const routes: Routes = [
     loadComponent: () => import('@ui/goals/goals.page').then((m) => m.GoalsPage),
   },
   {
+    path: 'week',
+    canActivate: [readableDataGuard],
+    title: 'Week · My dashboard',
+    loadComponent: () => import('@ui/week/week.page').then((m) => m.WeekPage),
+  },
+  {
+    path: 'tasks',
+    canActivate: [readableDataGuard],
+    title: 'Tasks · My dashboard',
+    loadComponent: () => import('@ui/tasks/tasks.page').then((m) => m.TasksPage),
+  },
+  {
+    path: 'year',
+    canActivate: [readableDataGuard],
+    title: 'Year · My dashboard',
+    loadComponent: () => import('@ui/year/year.page').then((m) => m.YearPage),
+  },
+  {
+    path: 'notes',
+    canActivate: [readableDataGuard],
+    title: 'Notes · My dashboard',
+    loadComponent: () => import('@ui/notes/notes.page').then((m) => m.NotesPage),
+  },
+  {
     path: 'settings',
     title: 'Settings · My dashboard',
     loadComponent: () => import('@ui/settings/settings.page').then((m) => m.SettingsPage),
