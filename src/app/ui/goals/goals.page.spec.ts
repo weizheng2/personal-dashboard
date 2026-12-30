@@ -18,10 +18,20 @@ describe('GoalsPage', () => {
     const { page, fixture } = await open();
     const colour = page.querySelector<HTMLElement>('.colour');
     expect(colour?.style.clipPath).toContain('50%');
-    page.querySelectorAll<HTMLInputElement>('input[type=checkbox]')[1]?.click();
+    page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
     await fixture.whenStable();
     expect(page.querySelector('.progress')?.textContent).toContain('Finished');
     expect(colour?.style.clipPath).not.toContain('50%');
+  });
+
+  it('should show only the next step until the list is opened', async () => {
+    const { page, fixture } = await open();
+    const steps = () => [...page.querySelectorAll('label')].map((l) => l.textContent.trim());
+    expect(steps()).toEqual(['Sow seeds']);
+    page.querySelector<HTMLButtonElement>('.more')?.click();
+    await fixture.whenStable();
+    expect(steps()).toEqual(['Buy pots', 'Sow seeds']);
+    expect(page.querySelector('.more')?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('should add a step while editing and keep the ticked ones', async () => {

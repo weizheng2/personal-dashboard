@@ -28,7 +28,7 @@
             (confirmed)="remove(item.goal.id)"
           />
         } @else {
-          <article class="card">
+          <article class="card" [attr.data-goal]="item.goal.id">
             <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
             <header>
               <div>
@@ -57,7 +57,7 @@
               }
             </p>
             <ul>
-              @for (step of item.goal.steps; track step.id) {
+              @for (step of item.steps; track step.id) {
                 <li>
                   <label [class.done]="step.done">
                     <input
@@ -70,6 +70,21 @@
                 </li>
               }
             </ul>
+            @if (item.hasMore) {
+              <button
+                type="button"
+                class="more"
+                [attr.aria-expanded]="item.isExpanded"
+                (click)="toggleExpanded(item.goal.id)"
+              >
+                {{
+                  item.isExpanded
+                    ? 'Show only the next step'
+                    : 'Show all ' + item.progress.total + ' steps'
+                }}
+                <span class="visually-hidden">of {{ item.goal.title }}</span>
+              </button>
+            }
           </article>
         }
       </li>
@@ -79,4 +94,6 @@
       }
     }
   </ul>
+
+  <app-undo-step (closed)="focusGoal($event)" />
 </div>
