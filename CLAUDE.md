@@ -5,7 +5,7 @@ Personal, local-first dashboard: Angular (standalone, signals, zoneless), strict
 ## Commands
 
 - `npm start`: dev server on http://localhost:4200
-- `npm run check`: lint, tests and production build. Run it before every commit.
+- `npm run check`: lint, tests and production build. Run it before every commit; GitHub runs it on every push.
 - `npm test -- --include='../tests/unit/modules/habits/**/*.spec.ts'`: part of the suite
 - `npm run format`: Prettier
 
@@ -36,6 +36,7 @@ tests/
 - Files: `kebab-case.scope.ts`, such as `habits.service.ts`. Tests are `*.spec.ts` under `tests/unit/`, at the same path as their source.
 - Every component has a `.ts` and an `.html` file, and a `.css` file only when it needs one. No inline templates or styles.
 - `inject()`, `input()`, `output()`, `signal()`, `computed()`; no decorators for inputs or outputs, no constructor injection. OnPush is Angular's default here, so don't declare it.
+- Templates show signals and plain properties. Work out text and ids in a `computed()`, not in a function called from the template; event handlers are fine.
 - `@if`, `@for` and `@switch` in templates. No `any`.
 - Domain data is `readonly`: functions return a new object. A change of shape raises the version and adds an upgrade step ([ADR-006](docs/adr/006-upgrading-stored-data.md)).
 - Days are `LocalDate` strings, never `Date` ([ADR-004](docs/adr/004-local-dates-and-streaks.md)). Ask the `Clock` port for today.
