@@ -4,12 +4,13 @@
   <section>
     <fieldset class="field" [disabled]="!hasData()">
       <legend><h2>Appearance</h2></legend>
-      <div class="actions">
+      <div class="segments">
         @for (option of themes; track option.value) {
           <label>
             <input
               type="radio"
               name="theme"
+              class="visually-hidden"
               [value]="option.value"
               [checked]="option.value === theme()"
               (change)="chooseTheme(option.value)"

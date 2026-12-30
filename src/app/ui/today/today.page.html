@@ -26,9 +26,13 @@
               </span>
               <span class="text">
                 <span class="name">{{ habit.name }}</span>
-                <span class="muted small">
-                  {{ habit.progress.done }} of {{ habit.progress.target }} this week,
-                  {{ habit.streak }}
+                <span class="meta">
+                  <span class="muted small">
+                    {{ habit.progress.done }} of {{ habit.progress.target }} this week
+                  </span>
+                  @if (habit.streak) {
+                    <span class="tag">{{ habit.streak }}</span>
+                  }
                 </span>
               </span>
               <span class="week" aria-hidden="true">

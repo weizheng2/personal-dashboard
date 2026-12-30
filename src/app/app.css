@@ -10,7 +10,7 @@ nav {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1.5px solid var(--line);
+  border-top: 1px solid var(--line);
   background: var(--card);
 }
 
@@ -18,11 +18,11 @@ a {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   min-height: 3.75rem;
   color: var(--muted);
-  font-size: var(--text-small);
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -35,19 +35,17 @@ a:focus-visible {
 }
 
 a.active {
-  color: var(--action);
+  color: var(--ink);
 }
 
 svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: currentColor;
-}
-
-.ring {
+  width: 1.25rem;
+  height: 1.25rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 main {
@@ -58,7 +56,7 @@ main {
 .notice {
   margin-bottom: var(--space-5);
   padding: var(--space-3) var(--space-4);
-  border: 1.5px solid var(--danger);
+  border: 1px solid var(--danger);
   border-radius: var(--radius);
   background: var(--card);
 }
@@ -78,7 +76,7 @@ main {
     gap: var(--space-1);
     padding: var(--space-6) var(--space-3);
     border-top: 0;
-    border-right: 1.5px solid var(--line);
+    border-right: 1px solid var(--line);
   }
 
   a {
@@ -91,8 +89,13 @@ main {
     font-size: var(--text-body);
   }
 
+  a:hover {
+    background: var(--soft);
+  }
+
   a.active {
-    background: var(--paper);
+    background: var(--action);
+    color: var(--on-action);
   }
 
   main {
