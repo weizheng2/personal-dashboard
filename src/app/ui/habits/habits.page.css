@@ -1,0 +1,33 @@
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+article header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+app-confirm-button {
+  margin-top: var(--space-3);
+}
+
+dl {
+  display: flex;
+  gap: var(--space-5);
+  margin: var(--space-4) 0;
+}
+
+dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+}

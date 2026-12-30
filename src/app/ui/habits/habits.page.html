@@ -1,0 +1,76 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Habits</h1>
+    @if (editing() !== 'new') {
+      <button type="button" class="button primary" (click)="editing.set('new')">Add habit</button>
+    }
+  </header>
+
+  @if (editing() === 'new') {
+    <app-habit-form
+      [suggestedColor]="unusedColor()"
+      (saved)="add($event)"
+      (cancelled)="editing.set(null)"
+    />
+  }
+
+  <ul>
+    @for (item of habits(); track item.habit.id) {
+      <li [style.--color]="'var(--' + item.habit.color + ')'">
+        @if (editing() === item.habit.id) {
+          <app-habit-form
+            [habit]="item.habit"
+            (saved)="edit(item.habit.id, $event)"
+            (cancelled)="editing.set(null)"
+          />
+          <app-confirm-button
+            label="Delete habit"
+            question="Delete it and its history?"
+            confirmLabel="Delete"
+            (confirmed)="remove(item.habit.id)"
+          />
+        } @else {
+          <article class="card">
+            <header>
+              <div>
+                <h2>{{ item.habit.name }}</h2>
+                <p class="muted small">{{ item.schedule }}</p>
+              </div>
+              <button
+                type="button"
+                class="button"
+                [attr.aria-label]="'Edit ' + item.habit.name"
+                (click)="editing.set(item.habit.id)"
+              >
+                Edit
+              </button>
+            </header>
+            <dl>
+              <div>
+                <dt>Streak</dt>
+                <dd>{{ item.current }}</dd>
+              </div>
+              <div>
+                <dt>Best</dt>
+                <dd>{{ item.best }}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{{ item.total }}</dd>
+              </div>
+            </dl>
+            <app-habit-grid
+              [habit]="item.habit"
+              [today]="today()"
+              (dayToggled)="toggle(item.habit.id, $event)"
+            />
+          </article>
+        }
+      </li>
+    } @empty {
+      @if (editing() !== 'new') {
+        <li class="card">No habits yet. Add one to start its 12-week grid.</li>
+      }
+    }
+  </ul>
+</div>

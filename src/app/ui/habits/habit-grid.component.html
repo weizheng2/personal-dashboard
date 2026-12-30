@@ -1,0 +1,34 @@
+<div class="grid">
+  <div class="months" aria-hidden="true">
+    @for (month of months(); track month.monday) {
+      <span>{{ month.label }}</span>
+    }
+  </div>
+  <div class="weekdays" aria-hidden="true">
+    @for (weekday of weekdays; track $index) {
+      <span>{{ weekday }}</span>
+    }
+  </div>
+  <div class="days" role="group" [attr.aria-label]="habit().name + ', last 12 weeks'">
+    @for (week of weeks(); track week.monday) {
+      @for (day of week.days; track day.date) {
+        <button
+          type="button"
+          [class.done]="day.done"
+          [class.today]="day.isToday"
+          [disabled]="day.isFuture"
+          [attr.data-day]="day.date"
+          [attr.aria-label]="describe(day)"
+          [tabindex]="day.date === tabStop() ? 0 : -1"
+          (click)="dayToggled.emit(day.date)"
+          (focus)="focusDay(day.date)"
+          (blur)="pointed.set(null)"
+          (pointerenter)="pointed.set(day.date)"
+          (pointerleave)="pointed.set(null)"
+          (keydown)="move($event, day.date)"
+        ></button>
+      }
+    }
+  </div>
+</div>
+<p class="muted small" aria-hidden="true">{{ hint() }}</p>

@@ -1,0 +1,48 @@
+<form class="card form" (submit)="submit($event)">
+  <label class="field">
+    Habit
+    <input
+      #nameInput
+      name="name"
+      required
+      pattern=".*\S.*"
+      title="Give the habit a name"
+      maxlength="60"
+      autocomplete="off"
+      [value]="name()"
+      (input)="name.set(nameInput.value)"
+    />
+  </label>
+  <label class="field">
+    How often
+    <select #timesInput name="times" (change)="timesPerWeek.set(+timesInput.value)">
+      @for (option of times; track option) {
+        <option [value]="option" [selected]="option === timesPerWeek()">
+          {{ option === 7 ? 'Every day' : option === 1 ? 'Once a week' : option + ' times a week' }}
+        </option>
+      }
+    </select>
+  </label>
+  <fieldset class="field">
+    <legend>Colour</legend>
+    <div class="actions">
+      @for (option of colors; track option) {
+        <label class="swatch" [style.--color]="'var(--' + option + ')'">
+          <input
+            type="radio"
+            name="color"
+            [value]="option"
+            [checked]="option === color()"
+            (change)="color.set(option)"
+          />
+          <span></span>
+          {{ option }}
+        </label>
+      }
+    </div>
+  </fieldset>
+  <div class="actions">
+    <button type="submit" class="button primary">Save habit</button>
+    <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>
