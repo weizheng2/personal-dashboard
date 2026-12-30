@@ -1,6 +1,8 @@
-# My dashboard
+# Personal dashboard
 
-A personal, local-first dashboard for your days, habits, tasks and goals, built with Angular. There is no backend, account or tracking: everything stays in your browser.
+A dashboard and tracker for your days, habits, tasks and goals, built with Angular. It is local-first: there is no backend, account or analytics, and everything stays in your browser.
+
+![The Today page in dark mode, with priorities, events, water, sleep, movement, habits and goals](docs/images/today.webp)
 
 ## Pages
 
@@ -12,11 +14,19 @@ A personal, local-first dashboard for your days, habits, tasks and goals, built 
 - **Year:** a box for every day, stronger the more you did.
 - **Notes:** plain text, saved as you type.
 
+| Week | Habits | Goals |
+| --- | --- | --- |
+| ![The Week page, with a review and a timetable](docs/images/week.webp) | ![The Habits page, with a row of boxes for each habit](docs/images/habits.webp) | ![The Goals page, with pictures that fill with colour](docs/images/goals.webp) |
+
+The pictures show the sample data.
+
 Type plain words to add things: `Dentist Friday 5pm`, `Swim every Tue and Fri 6:30am` or `Send the draft Monday #Site !`.
 
 ## Run it
 
 ```bash
+git clone https://github.com/weizheng2/personal-dashboard.git
+cd personal-dashboard
 npm install
 npm start        # http://localhost:4200
 npm run check    # lint, tests and production build
@@ -32,4 +42,9 @@ Exports are named `dashboard-YYYY-MM-DD-backup.json`. Git ignores every `*-backu
 
 See [CLAUDE.md](CLAUDE.md) for the layers and conventions, and [docs/adr](docs/adr) for the decisions behind them.
 
-The pages and the look follow Man of Many's [2027 dashboard](https://github.com/manofmanyweb/2027-dashboard) (MIT). The code and drawings here are original, and this project isn't connected to them.
+## Licence and credits
+
+The code is [MIT](LICENSE).
+
+- The pages and the look follow Man of Many's [2027 dashboard](https://github.com/manofmanyweb/2027-dashboard) (MIT). The code and drawings here are original, and this project isn't connected to them.
+- The fonts are [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk) and [Bebas Neue](https://fontsource.org/fonts/bebas-neue), both under the SIL Open Font License 1.1.
