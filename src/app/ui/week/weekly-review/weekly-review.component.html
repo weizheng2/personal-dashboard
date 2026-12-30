@@ -1,0 +1,32 @@
+<section class="card" aria-labelledby="review-title">
+  <app-balance-radar [balance]="balance()" />
+  <div>
+    <div class="card-title">
+      <h2 id="review-title">Weekly review</h2>
+      <p class="muted small">
+        @if (summary(); as summary) {
+          {{ summary.average.toFixed(1) }} average, {{ summary.lowest }} lowest
+        } @else {
+          Rate your week from 1 to 10
+        }
+      </p>
+    </div>
+    <div class="ratings">
+      @for (area of areas; track area) {
+        <label>
+          <span>{{ area }}</span>
+          <output>{{ balance()[area] || '–' }}</output>
+          <input
+            #rating
+            type="range"
+            min="0"
+            max="10"
+            [value]="balance()[area]"
+            [attr.aria-valuetext]="balance()[area] || 'Not rated'"
+            (input)="rate(area, rating.value)"
+          />
+        </label>
+      }
+    </div>
+  </div>
+</section>

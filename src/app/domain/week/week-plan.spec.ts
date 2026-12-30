@@ -1,5 +1,5 @@
 import { localDate } from '../dates/local-date';
-import { changeWeek, latestBalance, summariseBalance, UNRATED } from './week-plan';
+import { rateWeek, latestBalance, summariseBalance, UNRATED } from './week-plan';
 
 describe('weekly balance', () => {
   it('should average the rated areas and name the lowest', () => {
@@ -13,7 +13,7 @@ describe('weekly balance', () => {
   it('should keep the last rating until there is a newer one', () => {
     const [first, second] = [localDate('2026-12-21'), localDate('2026-12-28')];
     const rated = { ...UNRATED, work: 6 };
-    const weeks = changeWeek(changeWeek([], second, { focus: 'Rest' }), first, { balance: rated });
+    const weeks = rateWeek(rateWeek([], second, UNRATED), first, rated);
     expect(latestBalance(weeks, second)).toEqual(rated);
   });
 });

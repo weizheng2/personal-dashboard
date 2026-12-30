@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { LocalDate, startOfWeek } from '@domain/dates/local-date';
-import { BalanceArea, changeWeek, latestBalance, weekOn, WeekPlan } from '@domain/week/week-plan';
+import { BalanceArea, rateWeek, latestBalance, weekOn, WeekPlan } from '@domain/week/week-plan';
 import { DashboardStore } from '../dashboard/dashboard.store';
 import { TodayService } from '../today/today.service';
 
@@ -17,17 +17,10 @@ export class WeekService {
     return weekOn(this.store.dashboard().weeks, monday);
   }
 
-  async focusOn(monday: LocalDate, focus: string): Promise<void> {
-    await this.store.update((dashboard) => ({
-      ...dashboard,
-      weeks: changeWeek(dashboard.weeks, monday, { focus: focus.trim() }),
-    }));
-  }
-
   async rate(monday: LocalDate, area: BalanceArea, rating: number): Promise<void> {
     await this.store.update((dashboard) => {
       const balance = { ...weekOn(dashboard.weeks, monday).balance, [area]: rating };
-      return { ...dashboard, weeks: changeWeek(dashboard.weeks, monday, { balance }) };
+      return { ...dashboard, weeks: rateWeek(dashboard.weeks, monday, balance) };
     });
   }
 }

@@ -31,9 +31,12 @@ export function parseDashboard(value: unknown): Dashboard {
   };
 }
 
-/** Version 1 only had habits and goals (ADR-006). */
+/**
+ * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
+ * focus for each week, which is dropped with every other unknown property.
+ */
 function upgrade(source: Source): Source {
-  if (source['version'] === DASHBOARD_VERSION) return source;
+  if (source['version'] === DASHBOARD_VERSION || source['version'] === 2) return source;
   if (source['version'] !== 1) {
     throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
   }
@@ -149,7 +152,6 @@ function parseWeek(value: unknown, path: string): WeekPlan {
   ) as Balance;
   return {
     monday: startOfWeek(monday) === monday ? monday : fail(`${path}.monday`, 'a Monday'),
-    focus: anyText(source['focus'], `${path}.focus`),
     balance,
   };
 }

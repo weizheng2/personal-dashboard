@@ -3,12 +3,22 @@ import { CalendarEvent, toggleEvent } from '@domain/calendar/calendar-event';
 import { LocalDate } from '@domain/dates/local-date';
 import { EventDraft } from '@domain/quick-add/quick-add';
 import { DashboardStore } from '../dashboard/dashboard.store';
+import { newId } from '../shared/new-id';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
   private readonly store = inject(DashboardStore);
 
   readonly events = computed(() => this.store.dashboard().events);
+
+  /** Returns the id of the new event, or `null` when it has no title. */
+  async add(draft: EventDraft): Promise<string | null> {
+    const title = draft.title.trim();
+    if (!title) return null;
+    const id = newId();
+    await this.change((events) => [...events, { ...draft, id, title, doneDays: [] }]);
+    return id;
+  }
 
   async edit(id: string, draft: EventDraft): Promise<void> {
     const title = draft.title.trim();

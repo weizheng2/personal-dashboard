@@ -4,7 +4,6 @@ import { DayLog, emptyDay } from '@domain/today/day-log';
 import { scheduleOf } from '@domain/habits/habit';
 import { addDays, LocalDate, startOfWeek } from '@domain/dates/local-date';
 import { Task } from '@domain/tasks/task';
-import { UNRATED } from '@domain/week/week-plan';
 
 const HISTORY_DAYS = 300;
 
@@ -97,7 +96,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
     weeks: [
       {
         monday: addDays(monday, -7),
-        focus: 'Finish the shelf drawing',
         balance: {
           health: 7,
           mind: 6,
@@ -109,7 +107,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
           learning: 8,
         },
       },
-      { monday, focus: 'Get outside every day', balance: UNRATED },
     ],
     notes: [
       {

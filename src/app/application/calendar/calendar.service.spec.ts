@@ -5,6 +5,15 @@ import { setupApplication } from '@testing/setup-application';
 import { CalendarService } from './calendar.service';
 
 describe('CalendarService', () => {
+  it('should add an event, but not one without a title', async () => {
+    await setupApplication(aDashboard());
+    const service = TestBed.inject(CalendarService);
+    const { date, start, minutes, repeat } = anEvent();
+    expect(await service.add({ title: ' ', date, start, minutes, repeat })).toBeNull();
+    const id = await service.add({ title: ' Swim ', date, start, minutes, repeat });
+    expect(service.events()).toEqual([anEvent({ id: id ?? '' })]);
+  });
+
   it('should tick one day, edit and remove an event', async () => {
     await setupApplication(aDashboard({ events: [anEvent({ repeat: 'daily' })] }));
     const service = TestBed.inject(CalendarService);

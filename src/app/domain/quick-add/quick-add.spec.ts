@@ -63,10 +63,7 @@ describe('parseQuickAdd', () => {
     expect(read('Leap party 29 Feb')[0]?.draft).toMatchObject({ due: '2028-02-29' });
   });
 
-  it('should follow the page it is used on', () => {
-    expect(read('Museum Friday', 'event')).toEqual([
-      { kind: 'event', draft: expect.objectContaining({ title: 'Museum', start: null }) },
-    ]);
+  it('should only make tasks on the Tasks page', () => {
     expect(read('Prepare 5pm call Friday', 'task')).toEqual([
       {
         kind: 'task',

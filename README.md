@@ -6,7 +6,7 @@ A personal, local-first dashboard for your days, habits, tasks and goals, built 
 
 - **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
 - **Habits:** daily or weekly targets, streaks and a 12-week grid you can correct.
-- **Week:** a timetable, a focus for the week and a review of eight parts of life.
+- **Week:** a review of eight parts of life, and a timetable where you choose an empty time to add an event.
 - **Tasks:** a board with projects and dates.
 - **Goals:** a picture that fills with colour as you finish steps.
 - **Year:** a tower and a dot for every day.

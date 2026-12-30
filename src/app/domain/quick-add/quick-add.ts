@@ -9,7 +9,7 @@ export type QuickAddItem =
   | { readonly kind: 'event'; readonly draft: EventDraft };
 
 /** `auto` makes an event when there is a time or a repetition, and a task otherwise. */
-export type QuickAddTarget = 'auto' | 'task' | 'event';
+export type QuickAddTarget = 'auto' | 'task';
 
 const DEFAULT_MINUTES = 60;
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -51,7 +51,7 @@ export function parseQuickAdd(
 
   const project = rest.take(/\s#([\p{L}\p{N}][\p{L}\p{N}_-]*)/u)?.[1]?.replace(/[-_]/g, ' ') ?? '';
   const important = rest.take(/\s!+(?=\s|$)/) !== null;
-  const isTask = target === 'task' || (target === 'auto' && (project !== '' || important));
+  const isTask = target === 'task' || project !== '' || important;
 
   const start = isTask ? null : takeTime(rest);
   const minutes = start === null ? DEFAULT_MINUTES : takeDuration(rest, start);
@@ -59,7 +59,7 @@ export function parseQuickAdd(
   const day = every === undefined ? takeDay(rest, today) : null;
   const title = rest.title() || original;
 
-  if (isTask || (target === 'auto' && start === null && every === undefined)) {
+  if (isTask || (start === null && every === undefined)) {
     return [{ kind: 'task', draft: { title, project, due: day, important } }];
   }
   const event = (date: LocalDate, repeat: EventDraft['repeat']): QuickAddItem => ({

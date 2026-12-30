@@ -6,7 +6,7 @@ import { Note } from '../notes/note';
 import { Task } from '../tasks/task';
 import { WeekPlan } from '../week/week-plan';
 
-export const DASHBOARD_VERSION = 2;
+export const DASHBOARD_VERSION = 3;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];

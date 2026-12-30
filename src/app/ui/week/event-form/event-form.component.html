@@ -9,43 +9,10 @@
       title="Give the event a name"
       maxlength="100"
       autocomplete="off"
+      placeholder="Lunch with Sam"
       [value]="title()"
       (input)="title.set(titleInput.value)"
     />
-  </label>
-  <label class="field">
-    {{ repeat() === 'never' ? 'Day' : 'First day' }}
-    <input
-      #dateInput
-      name="date"
-      type="date"
-      required
-      [value]="date()"
-      (change)="date.set(dateInput.value)"
-    />
-  </label>
-  <label class="field">
-    Repeats
-    <select
-      #repeatInput
-      name="repeat"
-      (change)="repeat.set(repeats[repeatInput.selectedIndex]!.value)"
-    >
-      @for (option of repeats; track option.value) {
-        <option [value]="option.value" [selected]="option.value === repeat()">
-          {{ option.label }}
-        </option>
-      }
-    </select>
-  </label>
-  <label class="check">
-    <input
-      #allDayInput
-      type="checkbox"
-      [checked]="allDay()"
-      (change)="allDay.set(allDayInput.checked)"
-    />
-    All day
   </label>
   @if (!allDay()) {
     <label class="field">
@@ -73,8 +40,47 @@
       />
     </label>
   }
+  @if (isFull()) {
+    <label class="field">
+      {{ repeat() === 'never' ? 'Day' : 'First day' }}
+      <input
+        #dateInput
+        name="date"
+        type="date"
+        required
+        [value]="date()"
+        (change)="date.set(dateInput.value)"
+      />
+    </label>
+    <label class="field">
+      Repeats
+      <select
+        #repeatInput
+        name="repeat"
+        (change)="repeat.set(repeats[repeatInput.selectedIndex]!.value)"
+      >
+        @for (option of repeats; track option.value) {
+          <option [value]="option.value" [selected]="option.value === repeat()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="check wide">
+      <input
+        #allDayInput
+        type="checkbox"
+        [checked]="allDay()"
+        (change)="allDay.set(allDayInput.checked)"
+      />
+      All day
+    </label>
+  }
   <div class="actions wide">
-    <button type="submit" class="button primary">Save event</button>
+    <button type="submit" class="button primary">Save</button>
     <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+    @if (!isFull()) {
+      <button type="button" class="link more" (click)="expand()">More options</button>
+    }
   </div>
 </form>

@@ -22,7 +22,8 @@ async function open(dashboard: Dashboard) {
     await fixture.whenStable();
   };
   const day = (index: number) => page.querySelectorAll('.day')[index]?.textContent;
-  return { page, press, openEvent, day, fixture, store };
+  const slot = (id: string) => page.querySelector<HTMLElement>(`[data-slot="${id}"]`);
+  return { page, press, openEvent, slot, day, fixture, store };
 }
 
 describe('WeekPage', () => {
@@ -61,7 +62,7 @@ describe('WeekPage', () => {
     time.value = '18:45';
     time.dispatchEvent(new Event('change'));
     await press('Mark as done');
-    await press('Save event');
+    await press('Save');
     await fixture.whenStable();
     expect(store.dashboard().events).toEqual([
       anEvent({ start: 18 * 60 + 45, doneDays: [localDate('2026-12-30')] }),
@@ -81,28 +82,93 @@ describe('WeekPage', () => {
   });
 
   it('should keep focus on the page when an event is deleted', async () => {
-    const { page, press, openEvent, store } = await open(aDashboard({ events: [anEvent()] }));
+    const { press, openEvent, slot, store } = await open(aDashboard({ events: [anEvent()] }));
     await openEvent();
-    await press('Delete event');
     await press('Delete');
+    await press('Delete it');
     expect(store.dashboard().events).toEqual([]);
-    expect(document.activeElement).toBe(page.querySelector('.previous'));
+    expect(document.activeElement).toBe(slot('2026-12-30 9'));
   });
 
-  it('should save the focus and a rating for the week shown', async () => {
+  it('should add an event at the time that was chosen', async () => {
+    const { page, press, slot, fixture, store } = await open(aDashboard());
+    slot('2027-01-01 18')?.click();
+    await fixture.whenStable();
+    const title = page.querySelector<HTMLInputElement>('input[name=title]');
+    if (!title) throw new Error('The form is missing');
+    expect(document.activeElement).toBe(title);
+    title.value = 'Film night';
+    title.dispatchEvent(new Event('input'));
+    await press('Save');
+    await fixture.whenStable();
+    expect(store.dashboard().events).toEqual([
+      anEvent({
+        id: expect.any(String),
+        title: 'Film night',
+        date: localDate('2027-01-01'),
+        start: 18 * 60,
+      }),
+    ]);
+    expect(document.activeElement).toBe(page.querySelector('[data-event]'));
+  });
+
+  it('should start at half past in the lower half of an hour', async () => {
+    const { page, slot, fixture } = await open(aDashboard());
+    const target = slot('2026-12-30 18');
+    if (!target) throw new Error('The time is missing');
+    Object.defineProperty(target, 'offsetHeight', { value: 32 });
+    const click = new MouseEvent('click', { detail: 1 });
+    Object.defineProperty(click, 'offsetY', { value: 20 });
+    target.dispatchEvent(click);
+    await fixture.whenStable();
+    expect(page.querySelector<HTMLInputElement>('input[name=time]')?.value).toBe('18:30');
+  });
+
+  it('should show the day and repetition of a new event only when asked', async () => {
+    const { page, press, slot, fixture } = await open(aDashboard());
+    slot('2026-12-30 10')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('input[name=date]')).toBeNull();
+    await press('More options');
+    expect(document.activeElement).toBe(page.querySelector('input[name=date]'));
+  });
+
+  it('should close with Escape and give focus back to the chosen time', async () => {
+    const { page, slot, fixture, store } = await open(aDashboard());
+    slot('2026-12-30 10')?.click();
+    await fixture.whenStable();
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await fixture.whenStable();
+    expect(page.querySelector('.editor')).toBeNull();
+    expect(document.activeElement).toBe(slot('2026-12-30 10'));
+    expect(store.dashboard().events).toEqual([]);
+  });
+
+  it('should have one tab stop among the empty times and move with the arrow keys', async () => {
+    const { page, slot, fixture } = await open(aDashboard());
+    const press = (key: string) =>
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    slot('2026-12-30 9')?.focus();
+    press('ArrowRight');
+    press('ArrowDown');
+    expect(document.activeElement).toBe(slot('2026-12-31 10'));
+    await fixture.whenStable();
+    expect(page.querySelectorAll('[data-slot][tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('should save a rating for the week shown', async () => {
     const { page, press, fixture, store } = await open(aDashboard());
     await press('Previous');
-    const focus = page.querySelector<HTMLInputElement>('.intro input');
     const rating = page.querySelector<HTMLInputElement>('input[type=range]');
-    if (!focus || !rating) throw new Error('The fields are missing');
-    focus.value = 'Rest';
-    focus.dispatchEvent(new Event('input'));
+    if (!rating) throw new Error('The sliders are missing');
     rating.value = '7';
     rating.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(store.dashboard().weeks).toMatchObject([
-      { monday: '2026-12-21', focus: 'Rest', balance: { health: 7 } },
+      { monday: '2026-12-21', balance: { health: 7 } },
     ]);
-    expect(page.querySelector('.review')?.textContent).toContain('7.0 average');
+    expect(page.querySelector('app-weekly-review')?.textContent).toContain('7.0 average');
   });
 });

@@ -1,0 +1,295 @@
+.hours,
+.slots,
+.line,
+.draft,
+.tip {
+  display: none;
+}
+
+.day + .day {
+  border-top: 1px solid var(--line);
+}
+
+.day {
+  padding: var(--space-2) 0;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.today .number {
+  padding: 0.1875rem 0.5rem 0.0625rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.add {
+  border-color: transparent;
+}
+
+ul {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.loose:not(:empty) {
+  margin-bottom: var(--space-1);
+}
+
+.event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.event.repeats {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.event.done {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.event.done .name,
+.due.done {
+  text-decoration: line-through;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.time,
+.due {
+  font-size: var(--text-small);
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+  padding: var(--space-4);
+}
+
+@media (min-width: 60rem) {
+  section.card {
+    --hour: 2rem;
+
+    display: grid;
+    grid-template-rows: auto auto calc(var(--hours) * var(--hour));
+    grid-template-columns: 3rem repeat(7, minmax(0, 1fr));
+    padding-block: var(--space-4);
+  }
+
+  .hours {
+    display: grid;
+    grid-row: 3;
+    grid-template-rows: repeat(var(--hours), var(--hour));
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .hours span {
+    transform: translateY(-0.4em);
+  }
+
+  .day {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    padding: 0;
+  }
+
+  .day + .day {
+    border-top: 0;
+  }
+
+  header {
+    min-height: 2.25rem;
+    padding: 0 var(--space-2) var(--space-2);
+  }
+
+  h2 {
+    font-size: var(--text-small);
+  }
+
+  .add {
+    display: none;
+  }
+
+  .loose {
+    align-content: start;
+    margin: 0;
+    padding: 0 0.25rem var(--space-1);
+  }
+
+  .loose .event {
+    min-height: 1.5rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .due {
+    overflow: hidden;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .times {
+    position: relative;
+    border-left: 1px solid var(--line);
+  }
+
+  .today .times {
+    background: color-mix(in srgb, var(--accent-base) 7%, transparent);
+  }
+
+  .slots {
+    display: grid;
+    grid-auto-rows: var(--hour);
+  }
+
+  .slots button {
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+  }
+
+  .slots button:hover {
+    background: var(--soft);
+  }
+
+  .slots button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Leaves a strip of the hour free beside its events. */
+  .times ul {
+    position: absolute;
+    inset: 0 0.5rem 0 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .times li {
+    position: absolute;
+    top: calc(var(--top) * var(--hour));
+    left: var(--left, 0);
+    width: var(--width, 100%);
+    height: calc(var(--height) * var(--hour));
+    min-height: 1.125rem;
+    padding: 1px;
+  }
+
+  .times .event {
+    display: block;
+    height: 100%;
+    min-height: 0;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    pointer-events: auto;
+  }
+
+  .times .event span:not(.visually-hidden) {
+    display: block;
+  }
+
+  .times .time {
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .tight .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Still read out, and shown on hover. */
+  .short .time {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .times .draft {
+    display: block;
+    border: 2px solid var(--accent);
+    border-radius: 0.375rem;
+    background: var(--accent-soft);
+  }
+
+  .times .line {
+    z-index: 1;
+    display: block;
+    left: 0;
+    width: calc(100% + 0.5rem);
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  /* Opens beside its day, and moves up when there is no room below. */
+  .editor {
+    --room: 17rem;
+
+    position: absolute;
+    top: clamp(0px, var(--top) * var(--hour), 100% - var(--room));
+    left: calc(100% + 0.25rem);
+    z-index: 2;
+    width: 22rem;
+    margin: 0;
+    border-color: var(--control);
+    border-radius: 1rem;
+  }
+
+  .editor.before {
+    right: calc(100% + 0.25rem);
+    left: auto;
+  }
+
+  .editor:has([type='date']) {
+    --room: 28rem;
+  }
+
+  .tip {
+    display: block;
+    margin-top: var(--space-3);
+  }
+}

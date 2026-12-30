@@ -1,0 +1,47 @@
+/* On a phone the sliders say enough, and the calendar stays close. */
+app-balance-radar {
+  display: none;
+}
+
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-5);
+}
+
+label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: var(--text-small);
+}
+
+label span {
+  text-transform: capitalize;
+}
+
+output {
+  font-weight: 600;
+}
+
+input {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-4);
+  }
+
+  app-balance-radar {
+    display: block;
+    width: 100%;
+  }
+
+  .ratings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

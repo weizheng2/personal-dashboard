@@ -17,7 +17,6 @@ export type Balance = Readonly<Record<BalanceArea, number>>;
 
 export interface WeekPlan {
   readonly monday: LocalDate;
-  readonly focus: string;
   readonly balance: Balance;
 }
 
@@ -38,16 +37,15 @@ export const UNRATED: Balance = {
 };
 
 export function weekOn(weeks: readonly WeekPlan[], monday: LocalDate): WeekPlan {
-  return weeks.find((week) => week.monday === monday) ?? { monday, focus: '', balance: UNRATED };
+  return weeks.find((week) => week.monday === monday) ?? { monday, balance: UNRATED };
 }
 
-export function changeWeek(
+export function rateWeek(
   weeks: readonly WeekPlan[],
   monday: LocalDate,
-  change: Partial<Omit<WeekPlan, 'monday'>>,
+  balance: Balance,
 ): WeekPlan[] {
-  const changed = { ...weekOn(weeks, monday), ...change };
-  return [...weeks.filter((week) => week.monday !== monday), changed].sort((a, b) =>
+  return [...weeks.filter((week) => week.monday !== monday), { monday, balance }].sort((a, b) =>
     a.monday < b.monday ? -1 : 1,
   );
 }

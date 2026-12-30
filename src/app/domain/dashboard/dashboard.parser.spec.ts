@@ -11,7 +11,7 @@ describe('parseDashboard', () => {
       tasks: [aTask({ due: localDate('2026-12-31') })],
       events: [anEvent(), anEvent({ id: 'all-day', start: null })],
       days: [emptyDay(localDate('2026-12-30'))],
-      weeks: [{ monday: localDate('2026-12-28'), focus: 'Rest', balance: UNRATED }],
+      weeks: [{ monday: localDate('2026-12-28'), balance: UNRATED }],
       notes: [{ id: 'note-1', title: '', text: 'Hello' }],
     });
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
@@ -30,6 +30,12 @@ describe('parseDashboard', () => {
     expect(parseDashboard(stored)).toEqual(aDashboard({ theme: 'dark', habits, goals }));
   });
 
+  it('should upgrade version 2, which had a focus for each week', () => {
+    const week = { monday: localDate('2026-12-28'), balance: { ...UNRATED, fun: 7 } };
+    const stored = { ...aDashboard(), version: 2, weeks: [{ ...week, focus: 'Rest' }] };
+    expect(parseDashboard(stored)).toEqual(aDashboard({ weeks: [week] }));
+  });
+
   it('should sort days, remove repeated ones and drop unknown properties', () => {
     const habit = {
       ...aHabit(),
@@ -43,7 +49,7 @@ describe('parseDashboard', () => {
   it.each([
     ['null', null],
     ['a list', []],
-    ['another version', { ...aDashboard(), version: 3 }],
+    ['another version', { ...aDashboard(), version: 99 }],
     ['an unknown theme', { ...aDashboard(), theme: 'sepia' }],
     ['missing habits', { ...aDashboard(), habits: undefined }],
     ['an empty name', aDashboard({ habits: [aHabit({ name: ' ' })] })],
@@ -58,7 +64,7 @@ describe('parseDashboard', () => {
     ['an event after midnight', aDashboard({ events: [anEvent({ start: 1440 })] })],
     [
       'a week that starts on a Tuesday',
-      aDashboard({ weeks: [{ monday: localDate('2026-12-29'), focus: '', balance: UNRATED }] }),
+      aDashboard({ weeks: [{ monday: localDate('2026-12-29'), balance: UNRATED }] }),
     ],
     [
       'the same day twice',

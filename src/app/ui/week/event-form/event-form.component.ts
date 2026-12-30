@@ -1,5 +1,5 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
-import { CalendarEvent, REPEATS } from '@domain/calendar/calendar-event';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { REPEATS } from '@domain/calendar/calendar-event';
 import { isLocalDate } from '@domain/dates/local-date';
 import { EventDraft } from '@domain/quick-add/quick-add';
 import { formatTime } from '@ui/shared/format';
@@ -12,8 +12,13 @@ const NINE = 9 * 60;
   templateUrl: './event-form.component.html',
   styles: `
     form {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: end;
+      gap: var(--space-3);
+    }
+
+    .more {
+      margin-left: auto;
     }
 
     .wide {
@@ -30,7 +35,9 @@ const NINE = 9 * 60;
   `,
 })
 export class EventForm {
-  readonly event = input.required<CalendarEvent>();
+  readonly event = input.required<EventDraft>();
+  /** Starts with only the name and the time. */
+  readonly short = input(false);
   readonly saved = output<EventDraft>();
   readonly cancelled = output();
 
@@ -39,6 +46,9 @@ export class EventForm {
     label: { never: 'Just once', daily: 'Every day', weekly: 'Every week' }[value],
   }));
 
+  private readonly expanded = signal(false);
+  protected readonly isFull = computed(() => !this.short() || this.expanded());
+
   protected readonly title = linkedSignal(() => this.event().title);
   protected readonly date = linkedSignal<string>(() => this.event().date);
   protected readonly allDay = linkedSignal(() => this.event().start === null);
@@ -46,8 +56,15 @@ export class EventForm {
   protected readonly minutes = linkedSignal(() => this.event().minutes);
   protected readonly repeat = linkedSignal(() => this.event().repeat);
 
+  private readonly focus = injectFocus();
+
   constructor() {
-    injectFocus()('input');
+    this.focus('input');
+  }
+
+  protected expand(): void {
+    this.expanded.set(true);
+    this.focus('input[name=date]');
   }
 
   protected submit(submitted: Event): void {
