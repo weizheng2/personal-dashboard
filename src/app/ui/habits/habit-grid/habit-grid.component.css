@@ -56,9 +56,9 @@ button:disabled {
   cursor: default;
 }
 
-/* Bigger boxes where a finger has to hit them. */
+/* Bigger boxes where a finger has to hit them, as far as a narrow card has room for twelve. */
 @media (pointer: coarse) {
   .grid {
-    --cell: 1.5rem;
+    --cell: min(1.5rem, (100vw - 6.75rem) / 12);
   }
 }
