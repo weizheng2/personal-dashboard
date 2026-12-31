@@ -3,7 +3,7 @@ import { Balance, BALANCE_AREAS } from '../../domain/week-plan';
 
 const RADIUS = 72;
 
-/** The eight parts of life on one wheel. An area that isn't rated has a hollow dot in the middle. */
+/** The eight parts of life on one wheel. An area that isn't rated has no dot. */
 @Component({
   selector: 'app-balance-radar',
   templateUrl: './balance-radar.component.html',

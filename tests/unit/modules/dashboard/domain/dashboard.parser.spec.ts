@@ -4,6 +4,27 @@ import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
 import { UNRATED } from '@modules/week/domain/week-plan';
 
+const OLD_BALANCE = {
+  health: 1,
+  mind: 2,
+  work: 3,
+  money: 4,
+  home: 5,
+  people: 6,
+  fun: 7,
+  learning: 8,
+};
+const UPGRADED_BALANCE = {
+  career: 3,
+  health: 1,
+  skills: 8,
+  social: 6,
+  love: 0,
+  experiences: 7,
+  finance: 4,
+  happiness: 0,
+};
+
 describe('parseDashboard', () => {
   it('should return an equal dashboard after a JSON round trip', () => {
     const dashboard = aDashboard({
@@ -30,9 +51,15 @@ describe('parseDashboard', () => {
   });
 
   it('should upgrade version 2, which had a focus for each week', () => {
-    const week = { monday: localDate('2026-12-28'), balance: { ...UNRATED, fun: 7 } };
-    const stored = { ...aDashboard(), version: 2, weeks: [{ ...week, focus: 'Rest' }] };
-    expect(parseDashboard(stored)).toEqual(aDashboard({ weeks: [week] }));
+    const monday = localDate('2026-12-28');
+    const stored = {
+      ...aDashboard(),
+      version: 2,
+      weeks: [{ monday, balance: OLD_BALANCE, focus: 'Rest' }],
+    };
+    expect(parseDashboard(stored)).toEqual(
+      aDashboard({ weeks: [{ monday, balance: UPGRADED_BALANCE }] }),
+    );
   });
 
   it('should upgrade version 3, which had notes', () => {
@@ -42,6 +69,14 @@ describe('parseDashboard', () => {
       notes: [{ id: 'note-1', title: '', text: 'Hello' }],
     };
     expect(parseDashboard(stored)).toEqual(aDashboard());
+  });
+
+  it('should upgrade version 4, which rated other parts of life', () => {
+    const monday = localDate('2026-12-28');
+    const stored = { ...aDashboard(), version: 4, weeks: [{ monday, balance: OLD_BALANCE }] };
+    expect(parseDashboard(stored)).toEqual(
+      aDashboard({ weeks: [{ monday, balance: UPGRADED_BALANCE }] }),
+    );
   });
 
   it('should sort days, remove repeated ones and drop unknown properties', () => {

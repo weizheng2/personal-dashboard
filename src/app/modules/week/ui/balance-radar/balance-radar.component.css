@@ -9,18 +9,13 @@ svg {
   width: 100%;
 }
 
-circle {
+.dot {
   fill: var(--accent);
 }
 
 .ring {
   fill: none;
   stroke: var(--line);
-}
-
-.unrated {
-  fill: var(--card);
-  stroke: var(--control);
 }
 
 polygon {

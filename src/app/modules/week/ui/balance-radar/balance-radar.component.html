@@ -7,7 +7,9 @@
   }
   <polygon [attr.points]="shape()" />
   @for (spoke of spokes(); track spoke.area) {
-    <circle r="4" [class.unrated]="spoke.rating === 0" [attr.cx]="spoke.x" [attr.cy]="spoke.y" />
+    @if (spoke.rating > 0) {
+      <circle class="dot" r="4" [attr.cx]="spoke.x" [attr.cy]="spoke.y" />
+    }
     <text
       [attr.x]="spoke.labelX"
       [attr.y]="spoke.labelY"

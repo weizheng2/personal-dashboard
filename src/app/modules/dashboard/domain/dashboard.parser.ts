@@ -5,7 +5,7 @@ import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
 import { Habit, Schedule, scheduleOf } from '@modules/habits/domain/habit';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Task, TASK_STATUSES } from '@modules/tasks/domain/task';
-import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/week/domain/week-plan';
+import { Balance, BALANCE_AREAS, UNRATED, WeekPlan } from '@modules/week/domain/week-plan';
 
 type Source = Record<string, unknown>;
 
@@ -32,16 +32,35 @@ export function parseDashboard(value: unknown): Dashboard {
 /**
  * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
  * focus for each week, and versions 2 and 3 had notes. Both are dropped with every other unknown
- * property.
+ * property. Versions 2 to 4 rated other parts of life.
  */
 function upgrade(source: Source): Source {
   const { version } = source;
-  if (version === DASHBOARD_VERSION || version === 3 || version === 2) return source;
+  if (version === DASHBOARD_VERSION) return source;
+  if (version === 2 || version === 3 || version === 4) {
+    return { ...source, weeks: each(source['weeks'], 'weeks', upgradeWeek) };
+  }
   if (version !== 1) {
     throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
   }
   const { theme, habits, goals } = source;
   return { ...EMPTY_DASHBOARD, theme, habits, goals };
+}
+
+/** Keeps the ratings that have a close match. Mind and home have none. */
+function upgradeWeek(value: unknown, path: string): Source {
+  const week = object(value, path);
+  const old = object(week['balance'], `${path}.balance`);
+  const balance = {
+    ...UNRATED,
+    career: old['work'],
+    health: old['health'],
+    skills: old['learning'],
+    social: old['people'],
+    experiences: old['fun'],
+    finance: old['money'],
+  };
+  return { ...week, balance };
 }
 
 function parseHabit(value: unknown, path: string): Habit {

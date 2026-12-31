@@ -9,9 +9,9 @@ describe('WeekService', () => {
     await setupApplication(aDashboard());
     const service = TestBed.inject(WeekService);
     const monday = localDate('2026-12-28');
-    await service.rate(monday, 'fun', 7);
-    await service.rate(monday, 'work', 5);
-    expect(service.plan(monday)).toMatchObject({ balance: { fun: 7, work: 5 } });
-    expect(service.balance().fun).toBe(7);
+    await service.rate(monday, 'love', 7);
+    await service.rate(monday, 'career', 5);
+    expect(service.plan(monday)).toMatchObject({ balance: { love: 7, career: 5 } });
+    expect(service.balance().love).toBe(7);
   });
 });

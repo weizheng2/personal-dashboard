@@ -12,18 +12,18 @@
       </p>
     </div>
     <div class="ratings">
-      @for (area of areas; track area) {
+      @for (area of areas; track area.id) {
         <label>
-          <span>{{ area }}</span>
-          <output>{{ balance()[area] || '–' }}</output>
+          <span>{{ area.title }}</span>
+          <output>{{ balance()[area.id] || '–' }}</output>
           <input
             #rating
             type="range"
             min="0"
             max="10"
-            [value]="balance()[area]"
-            [attr.aria-valuetext]="balance()[area] || 'Not rated'"
-            (input)="rate(area, rating.value)"
+            [value]="balance()[area.id]"
+            [attr.aria-valuetext]="balance()[area.id] || 'Not rated'"
+            (input)="rate(area.id, rating.value)"
           />
         </label>
       }

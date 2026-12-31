@@ -5,7 +5,7 @@ import { Habit } from '@modules/habits/domain/habit';
 import { Task } from '@modules/tasks/domain/task';
 import { WeekPlan } from '@modules/week/domain/week-plan';
 
-export const DASHBOARD_VERSION = 4;
+export const DASHBOARD_VERSION = 5;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];

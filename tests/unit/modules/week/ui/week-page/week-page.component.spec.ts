@@ -161,14 +161,16 @@ describe('WeekPage', () => {
   it('should save a rating for the week shown', async () => {
     const { page, press, fixture, store } = await open(aDashboard());
     await press('Previous');
+    expect(page.querySelectorAll('app-balance-radar .dot')).toHaveLength(0);
     const rating = page.querySelector<HTMLInputElement>('input[type=range]');
     if (!rating) throw new Error('The sliders are missing');
     rating.value = '7';
     rating.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(store.dashboard().weeks).toMatchObject([
-      { monday: '2026-12-21', balance: { health: 7 } },
+      { monday: '2026-12-21', balance: { career: 7 } },
     ]);
     expect(page.querySelector('app-weekly-review')?.textContent).toContain('7.0 average');
+    expect(page.querySelectorAll('app-balance-radar .dot')).toHaveLength(1);
   });
 });

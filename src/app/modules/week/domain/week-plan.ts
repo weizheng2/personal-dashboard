@@ -1,14 +1,14 @@
 import { LocalDate } from '@shared/domain/local-date';
 
 export const BALANCE_AREAS = [
+  'career',
   'health',
-  'mind',
-  'work',
-  'money',
-  'home',
-  'people',
-  'fun',
-  'learning',
+  'skills',
+  'social',
+  'love',
+  'experiences',
+  'finance',
+  'happiness',
 ] as const;
 export type BalanceArea = (typeof BALANCE_AREAS)[number];
 
@@ -26,14 +26,14 @@ export interface BalanceSummary {
 }
 
 export const UNRATED: Balance = {
+  career: 0,
   health: 0,
-  mind: 0,
-  work: 0,
-  money: 0,
-  home: 0,
-  people: 0,
-  fun: 0,
-  learning: 0,
+  skills: 0,
+  social: 0,
+  love: 0,
+  experiences: 0,
+  finance: 0,
+  happiness: 0,
 };
 
 export function weekOn(weeks: readonly WeekPlan[], monday: LocalDate): WeekPlan {

@@ -47,10 +47,3 @@
 .track {
   margin-top: var(--space-2);
 }
-
-/* The longest day name still fits when three cards share the row. */
-@media (min-width: 72rem) {
-  h1 {
-    font-size: 5rem;
-  }
-}

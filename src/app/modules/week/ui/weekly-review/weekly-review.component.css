@@ -19,10 +19,6 @@ label {
   font-size: var(--text-small);
 }
 
-label span {
-  text-transform: capitalize;
-}
-
 output {
   font-weight: 600;
 }
