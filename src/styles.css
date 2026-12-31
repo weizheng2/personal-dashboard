@@ -45,6 +45,7 @@
   --shadow-floating: 0 8px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
   --control-height: 2.75rem;
   --bar-height: 4.5rem;
+  --page-width: 100rem;
 
   font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
   line-height: 1.45;

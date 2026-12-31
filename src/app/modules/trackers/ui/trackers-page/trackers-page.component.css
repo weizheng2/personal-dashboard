@@ -1,11 +1,19 @@
 ul {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
   gap: var(--space-3);
+}
+
+.wide,
+.editing {
+  grid-column: 1 / -1;
 }
 
 article {
   display: grid;
+  align-content: space-between;
   gap: var(--space-4);
+  height: 100%;
 }
 
 h2 {
@@ -52,18 +60,47 @@ app-tracker-log {
   flex: 1;
 }
 
-/* Everything about a tracker in one row. */
+/* A mouse needs smaller boxes, so there is room for the streak beside them. */
+@media (min-width: 48rem) and (pointer: fine) {
+  ul {
+    grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr));
+  }
+
+  li:not(.wide) article {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3) var(--space-5);
+    padding: 1.25rem;
+  }
+
+  li:not(.wide) :is(article > header, .buttons) {
+    grid-column: 1 / -1;
+  }
+
+  li:not(.wide) dl {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: center;
+  }
+}
+
+/* Everything about a tracker in focus in one row. */
 @media (min-width: 60rem) {
-  article {
+  .wide article {
     grid-template-columns: minmax(0, 1fr) 16rem auto 16rem;
     align-items: center;
     gap: var(--space-6);
     padding-block: var(--space-4);
   }
 
-  dl {
+  .wide dl {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-3);
+  }
+}
+
+@media (min-width: 75rem) and (pointer: fine) {
+  ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

@@ -30,12 +30,15 @@ export class TrackersPage {
 
   protected readonly items = computed(() => {
     const chosen = this.chosen();
-    return this.service.trackers().map((tracker) => {
+    return this.service.ordered().map((tracker, index, all) => {
       const streak = streakOf(tracker, this.today());
       return {
         tracker,
         description: describeTracker(tracker),
         tag: { focus: 'Focus', active: '', paused: 'Paused' }[tracker.status],
+        isWide: tracker.status === 'focus',
+        isFirst: all[index - 1]?.status !== tracker.status,
+        isLast: all[index + 1]?.status !== tracker.status,
         day: chosen?.id === tracker.id ? chosen.day : this.today(),
         isMeasured: tracker.target.kind !== 'check',
         current: countOf(streak.current, streak.unit),
