@@ -2,11 +2,13 @@
   <header class="page-header">
     <h1>{{ title() }}</h1>
     <div class="actions">
-      <button type="button" class="button previous" (click)="move(-1)">Previous</button>
-      @if (!isThisWeek()) {
-        <button type="button" class="button" (click)="showThisWeek()">This week</button>
-      }
-      <button type="button" class="button" (click)="move(1)">Next</button>
+      <button type="button" class="button" (click)="showThisWeek()">Today</button>
+      <button type="button" class="button square" aria-label="Previous week" (click)="move(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+      </button>
+      <button type="button" class="button square" aria-label="Next week" (click)="move(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </button>
     </div>
   </header>
 

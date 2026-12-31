@@ -13,7 +13,7 @@ async function open(dashboard: Dashboard) {
   await fixture.whenStable();
   const press = async (text: string) => {
     [...page.querySelectorAll('button')]
-      .find((b) => b.textContent.trim().startsWith(text))
+      .find((b) => (b.ariaLabel ?? b.textContent.trim()).startsWith(text))
       ?.click();
     await fixture.whenStable();
   };
@@ -37,10 +37,10 @@ describe('WeekPage', () => {
     expect(page.querySelector('h1')?.textContent).toBe('28 Dec to 3 Jan');
     expect(day(2)).toContain('09:00 to 10:00');
     expect(day(3)).toContain('Due: Buy lamps');
-    await press('Next');
+    await press('Next week');
     expect(page.querySelector('h1')?.textContent).toBe('4 Jan to 10 Jan');
     expect(day(2)).toContain('Swim');
-    await press('This week');
+    await press('Today');
     expect(page.querySelector('h1')?.textContent).toBe('28 Dec to 3 Jan');
   });
 
@@ -160,7 +160,7 @@ describe('WeekPage', () => {
 
   it('should save a rating for the week shown', async () => {
     const { page, press, fixture, store } = await open(aDashboard());
-    await press('Previous');
+    await press('Previous week');
     expect(page.querySelectorAll('app-balance-radar .dot')).toHaveLength(0);
     const rating = page.querySelector<HTMLInputElement>('input[type=range]');
     if (!rating) throw new Error('The sliders are missing');
