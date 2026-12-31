@@ -4,7 +4,6 @@ import { DayLog, PRIORITIES, Priority, TRACKER_LIMITS } from '@modules/today/dom
 import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
 import { Habit, Schedule, scheduleOf } from '@modules/habits/domain/habit';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { Note } from '@modules/notes/domain/note';
 import { Task, TASK_STATUSES } from '@modules/tasks/domain/task';
 import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/week/domain/week-plan';
 
@@ -27,17 +26,18 @@ export function parseDashboard(value: unknown): Dashboard {
     events: withIds(source['events'], 'events', parseEvent),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
-    notes: withIds(source['notes'], 'notes', parseNote),
   };
 }
 
 /**
  * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
- * focus for each week, which is dropped with every other unknown property.
+ * focus for each week, and versions 2 and 3 had notes. Both are dropped with every other unknown
+ * property.
  */
 function upgrade(source: Source): Source {
-  if (source['version'] === DASHBOARD_VERSION || source['version'] === 2) return source;
-  if (source['version'] !== 1) {
+  const { version } = source;
+  if (version === DASHBOARD_VERSION || version === 3 || version === 2) return source;
+  if (version !== 1) {
     throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
   }
   const { theme, habits, goals } = source;
@@ -153,15 +153,6 @@ function parseWeek(value: unknown, path: string): WeekPlan {
   return {
     monday: startOfWeek(monday) === monday ? monday : fail(`${path}.monday`, 'a Monday'),
     balance,
-  };
-}
-
-function parseNote(value: unknown, path: string): Note {
-  const source = object(value, path);
-  return {
-    id: text(source['id'], `${path}.id`),
-    title: anyText(source['title'], `${path}.title`),
-    text: anyText(source['text'], `${path}.text`),
   };
 }
 

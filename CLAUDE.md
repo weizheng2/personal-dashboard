@@ -15,7 +15,7 @@ One folder for each feature, with its layers inside ([ADR-007](docs/adr/007-feat
 
 ```
 src/app/
-  modules/<feature>/     dashboard goals habits notes quick-add settings tasks today week year
+  modules/<feature>/     dashboard goals habits quick-add settings tasks today week year
     domain/              pure TypeScript: no Angular, RxJS or browser APIs
     application/         signal services (use cases), and the ports they need in ports/
     infrastructure/      adapters that implement the ports
@@ -54,6 +54,11 @@ tests/
 - Dates and streaks also have direct tests.
 - Every `StorageService` adapter must pass `describeStorageContract`.
 - Build data with the builders in `tests/support/`. Name tests "should ...".
+
+## Commits
+
+- No `Co-Authored-By` line for Claude, and no "Generated with Claude Code" or other mention of it, in commits or pull requests.
+- Plain messages that start with a verb, such as "Add npm run fix for lint and formatting". No `feat:`, `docs:`, `fix:` or other prefixes.
 
 ## Personal data
 

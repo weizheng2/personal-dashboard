@@ -12,7 +12,6 @@ describe('parseDashboard', () => {
       events: [anEvent(), anEvent({ id: 'all-day', start: null })],
       days: [emptyDay(localDate('2026-12-30'))],
       weeks: [{ monday: localDate('2026-12-28'), balance: UNRATED }],
-      notes: [{ id: 'note-1', title: '', text: 'Hello' }],
     });
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
   });
@@ -34,6 +33,15 @@ describe('parseDashboard', () => {
     const week = { monday: localDate('2026-12-28'), balance: { ...UNRATED, fun: 7 } };
     const stored = { ...aDashboard(), version: 2, weeks: [{ ...week, focus: 'Rest' }] };
     expect(parseDashboard(stored)).toEqual(aDashboard({ weeks: [week] }));
+  });
+
+  it('should upgrade version 3, which had notes', () => {
+    const stored = {
+      ...aDashboard(),
+      version: 3,
+      notes: [{ id: 'note-1', title: '', text: 'Hello' }],
+    };
+    expect(parseDashboard(stored)).toEqual(aDashboard());
   });
 
   it('should sort days, remove repeated ones and drop unknown properties', () => {

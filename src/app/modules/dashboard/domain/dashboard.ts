@@ -2,11 +2,10 @@ import { CalendarEvent } from '@modules/week/domain/calendar-event';
 import { DayLog } from '@modules/today/domain/day-log';
 import { Goal } from '@modules/goals/domain/goal';
 import { Habit } from '@modules/habits/domain/habit';
-import { Note } from '@modules/notes/domain/note';
 import { Task } from '@modules/tasks/domain/task';
 import { WeekPlan } from '@modules/week/domain/week-plan';
 
-export const DASHBOARD_VERSION = 3;
+export const DASHBOARD_VERSION = 4;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -25,7 +24,6 @@ export interface Dashboard {
   readonly events: readonly CalendarEvent[];
   readonly days: readonly DayLog[];
   readonly weeks: readonly WeekPlan[];
-  readonly notes: readonly Note[];
 }
 
 export const EMPTY_DASHBOARD: Dashboard = {
@@ -38,5 +36,4 @@ export const EMPTY_DASHBOARD: Dashboard = {
   events: [],
   days: [],
   weeks: [],
-  notes: [],
 };

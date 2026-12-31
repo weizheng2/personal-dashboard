@@ -108,18 +108,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         },
       },
     ],
-    notes: [
-      {
-        id: 'sample-note-films',
-        title: 'Films to watch',
-        text: 'Something with trains\nA good documentary about bread',
-      },
-      {
-        id: 'sample-note-shelf',
-        title: 'Shelf sizes',
-        text: 'Alcove: 92 cm wide, 28 cm deep.\nLeave 2 cm on each side.',
-      },
-    ],
   };
 }
 

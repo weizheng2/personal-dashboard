@@ -46,13 +46,6 @@ export const routes: Routes = [
       import('@modules/year/ui/year-page/year-page.component').then((m) => m.YearPage),
   },
   {
-    path: 'notes',
-    canActivate: [readableDataGuard],
-    title: 'Notes · My dashboard',
-    loadComponent: () =>
-      import('@modules/notes/ui/notes-page/notes-page.component').then((m) => m.NotesPage),
-  },
-  {
     path: 'settings',
     title: 'Settings · My dashboard',
     loadComponent: () =>

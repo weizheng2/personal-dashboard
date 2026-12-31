@@ -12,7 +12,6 @@ A dashboard and tracker for your days, habits, tasks and goals, built with Angul
 - **Tasks:** a board with projects and dates.
 - **Goals:** a picture that fills with colour as you finish steps.
 - **Year:** a box for every day, stronger the more you did.
-- **Notes:** plain text, saved as you type.
 
 | Week | Habits | Goals |
 | --- | --- | --- |
