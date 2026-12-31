@@ -13,7 +13,6 @@ import { BalanceRadar } from '@modules/week/ui/balance-radar/balance-radar.compo
 import { DayBox } from '@shared/ui/day-box/day-box.component';
 import { GoalPictureView } from '@modules/goals/ui/goal-picture/goal-picture.component';
 import { injectFocus } from '@shared/ui/inject-focus';
-import { QuickAdd } from '@modules/quick-add/ui/quick-add/quick-add.component';
 import { UndoStep } from '@modules/goals/ui/undo-step/undo-step.component';
 import { HeroCard } from '../hero-card/hero-card.component';
 import { PrioritiesCard } from '../priorities-card/priorities-card.component';
@@ -28,7 +27,6 @@ import { TrackerCards } from '../tracker-cards/tracker-cards.component';
     GoalPictureView,
     HeroCard,
     PrioritiesCard,
-    QuickAdd,
     RouterLink,
     RunSheetCard,
     TrackerCards,
@@ -44,11 +42,6 @@ export class TodayPage {
   private readonly focus = injectFocus();
   private readonly undoStep = viewChild.required(UndoStep);
 
-  protected readonly examples = [
-    'Dentist Friday 5pm',
-    'Swim every Tue and Fri 6:30am',
-    'Order paint #Home !',
-  ];
   protected readonly ratings = inject(WeekService).balance;
   protected readonly balance = computed(() => summariseBalance(this.ratings()));
 

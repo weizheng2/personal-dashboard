@@ -1,8 +1,5 @@
 <div class="card-title">
   <h2>Run sheet</h2>
-  @if (due().length > 0) {
-    <p class="muted small">{{ done() }} of {{ due().length }} tasks done</p>
-  }
 </div>
 <ol>
   @for (event of events(); track event.id) {
@@ -15,20 +12,7 @@
         }
       </div>
     </li>
-  }
-  @for (task of due(); track task.id) {
-    <li [class.done]="task.done">
-      <span class="time small">Due</span>
-      <label class="row">
-        <input type="checkbox" [checked]="task.done" (change)="toggle(task.id, task.done)" />
-        <span class="name">{{ task.title }}</span>
-        @if (task.late) {
-          <span class="tag late">{{ task.late }}</span>
-        }
-      </label>
-    </li>
-  }
-  @if (events().length + due().length === 0) {
-    <li class="muted">Nothing booked or due today</li>
+  } @empty {
+    <li class="muted">Nothing booked today</li>
   }
 </ol>

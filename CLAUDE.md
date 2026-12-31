@@ -15,7 +15,7 @@ One folder for each feature, with its layers inside ([ADR-007](docs/adr/007-feat
 
 ```
 src/app/
-  modules/<feature>/     dashboard goals habits quick-add settings tasks today week year
+  modules/<feature>/     dashboard goals habits settings today week year
     domain/              pure TypeScript: no Angular, RxJS or browser APIs
     application/         signal services (use cases), and the ports they need in ports/
     infrastructure/      adapters that implement the ports

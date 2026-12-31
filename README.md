@@ -1,6 +1,6 @@
 # Personal dashboard
 
-A dashboard and tracker for your days, habits, tasks and goals, built with Angular. It is local-first: there is no backend, account or analytics, and everything stays in your browser.
+A dashboard and tracker for your days, habits and goals, built with Angular. It is local-first: there is no backend, account or analytics, and everything stays in your browser.
 
 ![The Today page in dark mode, with priorities, events, water, sleep, movement, habits and goals](docs/images/today.webp)
 
@@ -9,7 +9,6 @@ A dashboard and tracker for your days, habits, tasks and goals, built with Angul
 - **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
 - **Habits:** daily or weekly targets, streaks and 12 weeks of boxes you can correct.
 - **Week:** a review of eight parts of life, and a timetable where you drag to add, move or resize an event.
-- **Tasks:** a board with projects and dates.
 - **Goals:** a picture that fills with colour as you finish steps.
 - **Year:** a box for every day, stronger the more you did.
 
@@ -18,8 +17,6 @@ A dashboard and tracker for your days, habits, tasks and goals, built with Angul
 | ![The Week page, with a review and a timetable](docs/images/week.webp) | ![The Habits page, with a row of boxes for each habit](docs/images/habits.webp) | ![The Goals page, with pictures that fill with colour](docs/images/goals.webp) |
 
 The pictures show the sample data.
-
-Type plain words to add things: `Dentist Friday 5pm`, `Swim every Tue and Fri 6:30am` or `Send the draft Monday #Site !`.
 
 ## Run it
 

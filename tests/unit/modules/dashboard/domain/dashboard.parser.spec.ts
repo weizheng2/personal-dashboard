@@ -1,4 +1,4 @@
-import { aDashboard, aGoal, aHabit, anEvent, aTask, days } from '@tests/support/builders';
+import { aDashboard, aGoal, aHabit, anEvent, days } from '@tests/support/builders';
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
@@ -29,7 +29,6 @@ describe('parseDashboard', () => {
   it('should return an equal dashboard after a JSON round trip', () => {
     const dashboard = aDashboard({
       habits: [aHabit({ completedDays: days('2026-12-30') })],
-      tasks: [aTask({ due: localDate('2026-12-31') })],
       events: [anEvent(), anEvent({ id: 'all-day', start: null })],
       days: [emptyDay(localDate('2026-12-30'))],
       weeks: [{ monday: localDate('2026-12-28'), balance: UNRATED }],
@@ -96,6 +95,11 @@ describe('parseDashboard', () => {
     expect(parseDashboard({ ...aDashboard(), version: 6, events: [event] })).toEqual(
       aDashboard({ events: [anEvent({ skippedDays: days('2026-12-30') })] }),
     );
+  });
+
+  it('should upgrade version 7, which had tasks', () => {
+    const stored = { ...aDashboard(), version: 7, tasks: [{ id: 'task-1' }] };
+    expect(parseDashboard(stored)).toEqual(aDashboard());
   });
 
   it('should sort days, remove repeated ones and drop unknown properties', () => {

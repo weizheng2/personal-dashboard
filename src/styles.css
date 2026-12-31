@@ -229,10 +229,6 @@ button {
   font-variant-numeric: normal;
 }
 
-.tag.late {
-  color: var(--danger);
-}
-
 .track {
   display: block;
   overflow: hidden;

@@ -24,10 +24,6 @@ li.muted {
   min-height: 3.25rem;
 }
 
-label {
-  cursor: pointer;
-}
-
 .name {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -44,9 +40,4 @@ label {
 
 .now .tag {
   background: var(--accent-soft);
-}
-
-.done .name {
-  color: var(--muted);
-  text-decoration: line-through;
 }

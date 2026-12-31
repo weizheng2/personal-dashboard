@@ -3,7 +3,6 @@ import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { DayLog, emptyDay } from '@modules/today/domain/day-log';
 import { scheduleOf } from '@modules/habits/domain/habit';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { Task } from '@modules/tasks/domain/task';
 
 const HISTORY_DAYS = 300;
 
@@ -69,22 +68,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         steps: steps('sample-stool', 2, ['Draw it', 'Cut the wood', 'Join the legs', 'Oil it']),
       },
     ],
-    tasks: [
-      task('shelf', 'Order wood for the shelf', {
-        project: 'Workshop',
-        due: today,
-        important: true,
-      }),
-      task('blades', 'Sharpen the plane', { project: 'Workshop', status: 'doing' }),
-      task('sketch', 'Draw the shelf', {
-        project: 'Workshop',
-        status: 'done',
-        doneOn: addDays(today, -2),
-      }),
-      task('route', 'Compare two trail maps', { project: 'Trail', due: addDays(today, 2) }),
-      task('boots', 'Waterproof the boots', { project: 'Trail', due: addDays(today, 6) }),
-      task('library', 'Return the library books', { due: addDays(today, 1) }),
-    ],
     events: [
       event('walk', 'Morning walk', today, 7 * 60, 45, 'daily'),
       event('pottery', 'Pottery class', addDays(monday, 1), 18 * 60 + 30, 120, 'weekly'),
@@ -131,19 +114,6 @@ function sampleDay(today: LocalDate, daysAgo: number): DayLog {
       { title: 'Walk before breakfast', done: true },
       { title: 'Call the garden centre', done: false },
     ],
-  };
-}
-
-function task(id: string, title: string, details: Partial<Task>): Task {
-  return {
-    id: `sample-task-${id}`,
-    title,
-    status: 'todo',
-    project: '',
-    due: null,
-    important: false,
-    doneOn: null,
-    ...details,
   };
 }
 

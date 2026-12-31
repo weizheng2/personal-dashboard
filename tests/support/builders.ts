@@ -3,7 +3,6 @@ import { Dashboard, EMPTY_DASHBOARD } from '@modules/dashboard/domain/dashboard'
 import { Goal } from '@modules/goals/domain/goal';
 import { Habit } from '@modules/habits/domain/habit';
 import { addDays, localDate, LocalDate } from '@shared/domain/local-date';
-import { Task } from '@modules/tasks/domain/task';
 
 export function aHabit(overrides: Partial<Habit> = {}): Habit {
   return {
@@ -32,19 +31,6 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
 
 export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
   return { ...EMPTY_DASHBOARD, habits: [aHabit()], goals: [aGoal()], ...overrides };
-}
-
-export function aTask(overrides: Partial<Task> = {}): Task {
-  return {
-    id: 'task-1',
-    title: 'Buy lamps',
-    status: 'todo',
-    project: '',
-    due: null,
-    important: false,
-    doneOn: null,
-    ...overrides,
-  };
 }
 
 export function anEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {

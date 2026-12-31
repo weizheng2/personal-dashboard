@@ -73,16 +73,11 @@ ul {
   overflow-wrap: anywhere;
 }
 
-.due.done {
-  text-decoration: line-through;
-}
-
 .name {
   font-weight: 600;
 }
 
-.time,
-.due {
+.time {
   font-size: var(--text-small);
 }
 
@@ -157,13 +152,6 @@ ul {
     min-height: 1.5rem;
     padding: 0.125rem 0.375rem;
     font-size: 0.75rem;
-  }
-
-  .due {
-    overflow: hidden;
-    font-size: 0.75rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .times {

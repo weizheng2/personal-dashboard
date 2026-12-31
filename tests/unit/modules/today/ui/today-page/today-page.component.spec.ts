@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
-import { localDate } from '@shared/domain/local-date';
-import { aDashboard, anEvent, aTask } from '@tests/support/builders';
+import { aDashboard, anEvent } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { TodayPage } from '@modules/today/ui/today-page/today-page.component';
 
@@ -29,26 +27,11 @@ describe('TodayPage', () => {
     expect(habit?.textContent).toContain('1-day streak');
   });
 
-  it('should put events and due tasks on the run sheet and only tick the tasks', async () => {
-    const today = localDate('2026-12-30');
-    const { page, fixture } = await open(
-      aDashboard({
-        events: [anEvent({ start: 15 * 60 })],
-        tasks: [aTask({ due: localDate('2026-12-28') }), aTask({ id: 'later', due: null })],
-      }),
-    );
-    const sheet = page.querySelector('app-run-sheet-card');
-    const rows = () => [...(sheet?.querySelectorAll('li') ?? [])];
-    expect(rows().map((row) => row.querySelector('.time')?.textContent)).toEqual(['15:00', 'Due']);
-    expect(rows()[1]?.querySelector('.late')?.textContent).toBe('28 Dec');
+  it('should put the events of today on the run sheet', async () => {
+    const { page } = await open(aDashboard({ events: [anEvent({ start: 15 * 60 })] }));
+    const rows = [...page.querySelectorAll('app-run-sheet-card li')];
+    expect(rows.map((row) => row.querySelector('.time')?.textContent)).toEqual(['15:00']);
     expect(page.querySelector('.next')?.textContent).toContain('in 40 min');
-
-    expect(rows()[0]?.querySelector('input')).toBeNull();
-    rows()[1]?.querySelector('input')?.click();
-    await fixture.whenStable();
-    expect(sheet?.querySelector('.card-title p')?.textContent).toBe('1 of 1 tasks done');
-    const { tasks } = TestBed.inject(DashboardStore).dashboard();
-    expect(tasks[0]).toMatchObject({ status: 'done', doneOn: today });
   });
 
   it('should only let a written priority be ticked', async () => {

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { localDate } from '@shared/domain/local-date';
-import { aDashboard, anEvent, aTask } from '@tests/support/builders';
+import { aDashboard, anEvent } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { WeekPage } from '@modules/week/ui/week-page/week-page.component';
 
@@ -52,16 +52,14 @@ async function open(dashboard: Dashboard) {
 }
 
 describe('WeekPage', () => {
-  it('should show each day with its events and due tasks', async () => {
+  it('should show each day with its events', async () => {
     const { page, press, day } = await open(
       aDashboard({
         events: [anEvent({ repeat: 'weekly' })],
-        tasks: [aTask({ due: localDate('2026-12-31') })],
       }),
     );
     expect(page.querySelector('h1')?.textContent).toBe('28 Dec to 3 Jan');
     expect(day(2)).toContain('09:00 to 10:00');
-    expect(day(3)).toContain('Due: Buy lamps');
     await press('Next week');
     expect(page.querySelector('h1')?.textContent).toBe('4 Jan to 10 Jan');
     expect(day(2)).toContain('Swim');

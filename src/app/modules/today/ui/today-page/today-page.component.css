@@ -131,7 +131,7 @@ a {
     grid-column: 1 / -1;
   }
 
-  .page > .quick,
+  .page > app-hero-card,
   .page > .balance,
   .page > app-priorities-card,
   .page > app-run-sheet-card {
@@ -140,12 +140,6 @@ a {
 }
 
 @media (min-width: 72rem) {
-  .page > app-hero-card,
-  .page > .quick,
-  .page > .balance {
-    grid-column: span 4;
-  }
-
   .page > app-priorities-card,
   .page > .steps-card {
     grid-column: span 5;

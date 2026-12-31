@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { CalendarService } from '../../application/calendar.service';
-import { TasksService } from '@modules/tasks/application/tasks.service';
 import { TodayService } from '@modules/today/application/today.service';
 import {
   CalendarEvent,
@@ -86,7 +85,6 @@ interface Drag {
 })
 export class Timetable {
   private readonly calendar = inject(CalendarService);
-  private readonly tasks = inject(TasksService).tasks;
   private readonly todayService = inject(TodayService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly focus = injectFocus();
@@ -160,7 +158,6 @@ export class Timetable {
             isPreview: event.id === PREVIEW,
             time: event.start === null ? null : formatTime(event.start),
           })),
-        due: this.tasks().filter((task) => task.due === date),
         timed: placeEvents(events.filter(isInTimetable)).map(({ event, lane, lanes }) => ({
           event,
           isPreview: event.id === PREVIEW,

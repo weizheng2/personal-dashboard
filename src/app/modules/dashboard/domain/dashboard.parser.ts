@@ -4,7 +4,6 @@ import { DayLog, PRIORITIES, Priority, TRACKER_LIMITS } from '@modules/today/dom
 import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
 import { Habit, Schedule, scheduleOf } from '@modules/habits/domain/habit';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { Task, TASK_STATUSES } from '@modules/tasks/domain/task';
 import { Balance, BALANCE_AREAS, UNRATED, WeekPlan } from '@modules/week/domain/week-plan';
 
 type Source = Record<string, unknown>;
@@ -22,7 +21,6 @@ export function parseDashboard(value: unknown): Dashboard {
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
     habits: withIds(source['habits'], 'habits', parseHabit),
     goals: withIds(source['goals'], 'goals', parseGoal),
-    tasks: withIds(source['tasks'], 'tasks', parseTask),
     events: withIds(source['events'], 'events', parseEvent),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
@@ -31,13 +29,13 @@ export function parseDashboard(value: unknown): Dashboard {
 
 /**
  * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
- * focus for each week, and versions 2 and 3 had notes. Both are dropped with every other unknown
- * property. Versions 2 to 4 rated other parts of life. Up to version 5 events were ticked, and no
- * single day of them could be deleted. Version 6 had no last day for them.
+ * focus for each week, versions 2 and 3 had notes, and versions 2 to 7 had tasks. All are dropped
+ * with every other unknown property. Versions 2 to 4 rated other parts of life. Up to version 5
+ * events were ticked, and no single day of them could be deleted. Version 6 had no last day for them.
  */
 function upgrade(source: Source): Source {
   const { version } = source;
-  if (version === DASHBOARD_VERSION) return source;
+  if (version === DASHBOARD_VERSION || version === 7) return source;
   if (version === 2 || version === 3 || version === 4 || version === 5) {
     const events = each(source['events'], 'events', upgradeEvent);
     if (version === 5) return { ...source, events };
@@ -121,19 +119,6 @@ function parseStep(value: unknown, path: string): GoalStep {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
     done: bool(source['done'], `${path}.done`),
-  };
-}
-
-function parseTask(value: unknown, path: string): Task {
-  const source = object(value, path);
-  return {
-    id: text(source['id'], `${path}.id`),
-    title: text(source['title'], `${path}.title`),
-    status: oneOf(TASK_STATUSES, source['status'], `${path}.status`),
-    project: anyText(source['project'], `${path}.project`),
-    due: dayOrNull(source['due'], `${path}.due`),
-    important: bool(source['important'], `${path}.important`),
-    doneOn: dayOrNull(source['doneOn'], `${path}.doneOn`),
   };
 }
 

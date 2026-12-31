@@ -32,7 +32,7 @@ export interface PlacedEvent {
   readonly lanes: number;
 }
 
-export function occursOn(event: CalendarEvent, day: LocalDate): boolean {
+function occursOn(event: CalendarEvent, day: LocalDate): boolean {
   if (day < event.date || event.skippedDays.includes(day)) return false;
   if (event.until !== null && day > event.until) return false;
   if (event.repeat === 'daily') return true;

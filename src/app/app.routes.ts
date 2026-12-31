@@ -32,13 +32,6 @@ export const routes: Routes = [
       import('@modules/week/ui/week-page/week-page.component').then((m) => m.WeekPage),
   },
   {
-    path: 'tasks',
-    canActivate: [readableDataGuard],
-    title: 'Tasks · My dashboard',
-    loadComponent: () =>
-      import('@modules/tasks/ui/tasks-page/tasks-page.component').then((m) => m.TasksPage),
-  },
-  {
     path: 'year',
     canActivate: [readableDataGuard],
     title: 'Year · My dashboard',
