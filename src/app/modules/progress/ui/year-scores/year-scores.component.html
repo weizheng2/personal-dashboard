@@ -1,0 +1,9 @@
+<div class="card-title">
+  <h2>How the days were</h2>
+</div>
+<app-year-grid [year]="year()" [scores]="scores()" />
+<ul class="visually-hidden">
+  @for (month of months(); track month) {
+    <li>{{ month }}</li>
+  }
+</ul>

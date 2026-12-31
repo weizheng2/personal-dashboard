@@ -7,8 +7,7 @@
 }
 
 :host(.large) {
-  gap: var(--space-3);
-  padding: 1.25rem;
+  padding: var(--space-3) var(--space-4);
 }
 
 /* The controls line up across a row of cards. */
@@ -21,9 +20,8 @@ h2 {
   line-height: 1.3;
 }
 
-.large h2,
 .top h2 {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
 }
 
 .top {
@@ -44,7 +42,7 @@ h2 {
 }
 
 .run .figure {
-  font-size: 2.75rem;
+  font-size: 2rem;
 }
 
 .week {
@@ -54,7 +52,7 @@ h2 {
 }
 
 .week app-day-box {
-  width: 1.125rem;
+  width: 1rem;
 }
 
 .week .small {
@@ -75,4 +73,21 @@ h2 {
 .streak {
   margin-left: auto;
   white-space: nowrap;
+}
+
+/* With room to spare, the controls go beside the habit and the card stays low. */
+@container (min-width: 28rem) {
+  :host(.large) {
+    display: grid;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 17rem);
+    align-content: center;
+    column-gap: var(--space-4);
+  }
+
+  .large-log {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    align-self: center;
+    margin-top: 0;
+  }
 }

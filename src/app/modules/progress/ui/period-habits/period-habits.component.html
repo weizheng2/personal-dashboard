@@ -1,0 +1,90 @@
+<div class="card-title">
+  <h2>Habits</h2>
+  <p class="small">
+    <span class="muted before">Compared with {{ before() }}</span>
+    <a routerLink="/progress/habits">Edit habits</a>
+  </p>
+</div>
+<ul [class]="kind()" [style.--days]="summary().days.length" [style.--weeks]="weeks()">
+  @if (habits().length > 0 && kind() !== 'year') {
+    <li class="axis muted" aria-hidden="true">
+      <div class="boxes">
+        @for (label of axis(); track $index) {
+          <span>{{ label }}</span>
+        }
+      </div>
+    </li>
+  }
+  @for (habit of habits(); track habit.tracker.id; let row = $index) {
+    <li>
+      <div class="text">
+        <h3>{{ habit.tracker.name }}</h3>
+        <p class="muted small">{{ habit.description }}</p>
+      </div>
+      @if (kind() === 'year') {
+        <div class="months muted" aria-hidden="true">
+          @for (month of months(); track month.name) {
+            <span [style.grid-column]="month.column + ' / span 3'">{{ month.name }}</span>
+          }
+        </div>
+      }
+      <div
+        class="boxes"
+        role="group"
+        [style.--start]="start()"
+        [attr.aria-label]="habit.tracker.name + ', each day'"
+      >
+        @for (day of habit.days; track day.date) {
+          <button
+            type="button"
+            class="day"
+            [title]="day.title"
+            [attr.aria-label]="day.title"
+            [attr.data-box]="row + ' ' + day.date"
+            [tabindex]="day.date === tabStop() ? 0 : -1"
+            [disabled]="day.isFuture"
+            [class.kept]="day.isKept"
+            [class.some]="day.amount !== null && !day.isKept"
+            [class.today]="day.isToday"
+            [class.future]="day.isFuture"
+            [class.chosen]="chosen()?.id === habit.tracker.id && chosen()?.day === day.date"
+            (click)="choose(habit.tracker, day.date)"
+            (focus)="focusDay(day.date)"
+            (keydown)="move($event, row, day.date)"
+          >
+            {{ day.text }}
+          </button>
+        }
+      </div>
+      <p class="visually-hidden">{{ habit.summary }}</p>
+      <dl>
+        <div>
+          <dt>Kept</dt>
+          <dd>
+            {{ habit.share }} <span class="muted small">{{ habit.change }}</span>
+          </dd>
+        </div>
+        @for (fact of habit.facts; track fact.label) {
+          <div>
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        }
+      </dl>
+      @if (chosen(); as box) {
+        @if (box.id === habit.tracker.id) {
+          <app-tracker-log [tracker]="habit.tracker" [day]="box.day" />
+        }
+      }
+    </li>
+  } @empty {
+    <li>No habits this {{ kind() }}. <a routerLink="/progress/habits">Add a habit</a></li>
+  }
+</ul>
+@if (habits().length > 0) {
+  <p class="key muted small">
+    <span class="day kept"></span> Kept <span class="day some"></span> Logged, but not kept
+    <span class="day"></span> Not logged
+  </p>
+  <p class="muted small">Forgot a day? Choose its box to correct it</p>
+}

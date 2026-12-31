@@ -1,9 +1,9 @@
-import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/week/domain/calendar-event';
+import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/calendar/domain/calendar-event';
 import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/week/domain/week-plan';
+import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/progress/domain/week-plan';
 import {
   byDate,
   Category,

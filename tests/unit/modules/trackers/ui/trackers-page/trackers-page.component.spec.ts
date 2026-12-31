@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { aDashboard, aTracker } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { TrackersPage } from '@modules/trackers/ui/trackers-page/trackers-page.component';
 
 async function open(dashboard = aDashboard()) {
-  const { store } = await setupApplication(dashboard);
+  const { store } = await setupApplication(dashboard, undefined, [provideRouter([])]);
   const fixture = TestBed.createComponent(TrackersPage);
   document.body.append(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();

@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CalendarService } from '@modules/week/application/calendar.service';
+import { CalendarService } from '@modules/calendar/application/calendar.service';
 import { TodayService } from '../../application/today.service';
-import { endOf, eventsOn } from '@modules/week/domain/calendar-event';
+import { endOf, eventsOn } from '@modules/calendar/domain/calendar-event';
 import { formatTime } from '@shared/ui/format';
 
 /** The events of today in order. */

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TrackerDraft, TrackersService } from '../../application/trackers.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { streakOf } from '../../domain/streak';
@@ -10,7 +11,7 @@ import { describeTracker } from '../tracker-text';
 
 @Component({
   selector: 'app-trackers-page',
-  imports: [ConfirmButton, TrackerForm],
+  imports: [ConfirmButton, RouterLink, TrackerForm],
   templateUrl: './trackers-page.component.html',
   styleUrl: './trackers-page.component.css',
 })

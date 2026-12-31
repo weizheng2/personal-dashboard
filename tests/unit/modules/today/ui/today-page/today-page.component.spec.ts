@@ -128,28 +128,33 @@ describe('TodayPage', () => {
     expect(page.querySelector('.undo')).toBeNull();
   });
 
-  it('should list the scores and recaps of earlier days, newest first', async () => {
-    const { page } = await open(
+  it('should show how the last days went, with the recap of the one pointed at', async () => {
+    const { page, fixture } = await open(
       aDashboard({
+        trackers: [aTracker({ entries: ticks(days('2026-12-27', '2026-12-29')) })],
         days: [
-          { date: localDate('2026-12-20'), score: 6.5, recap: 'Rain' },
+          { date: localDate('2026-12-27'), score: 6.5, recap: 'Rain' },
           { date: localDate('2026-12-29'), score: null, recap: 'Sun' },
-          { date: localDate('2026-12-30'), score: 8, recap: '' },
         ],
       }),
     );
-    const rows = [...page.querySelectorAll('app-day-list button')].map((row) =>
-      [...row.children].map((cell) => cell.textContent),
-    );
-    expect(rows).toHaveLength(5);
-    expect(rows[0]).toEqual(['–', 'Yesterday', 'Sun']);
-    expect(rows[1]).toEqual(['–', '28 Dec', 'Nothing written yet']);
+    const chart = page.querySelector('app-last-days');
+    const shown = () => chart?.querySelector('.shown')?.textContent.trim();
+    expect(chart?.querySelectorAll('button')).toHaveLength(14);
+    expect(shown()).toBe('Yesterday: no score, 1 of 1 habitsSun');
+    const day = chart?.querySelector('[data-day="2026-12-27"]');
+    expect(day?.querySelector<HTMLElement>('.dot.score')?.style.bottom).toBe('65%');
+    // One day with a score, then a gap: nothing to draw a line to.
+    expect(chart?.querySelector('path.score')?.getAttribute('d')).toBe('M10.5 35');
+    day?.dispatchEvent(new Event('pointerenter'));
+    await fixture.whenStable();
+    expect(shown()).toBe('27 Dec: score 6.5, 1 of 1 habitsRain');
   });
 
   it('should change the score of yesterday and go back to today', async () => {
     const { page, fixture } = await open(aDashboard());
     document.body.append(page);
-    page.querySelector<HTMLButtonElement>('app-day-list button')?.click();
+    page.querySelector<HTMLButtonElement>('[data-day="2026-12-29"]')?.click();
     await fixture.whenStable();
     const title = () => page.querySelector('app-day-card h2')?.textContent;
     const score = page.querySelector<HTMLInputElement>('.score input');
@@ -159,7 +164,7 @@ describe('TodayPage', () => {
     score.value = '6';
     score.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    expect(page.querySelector('app-day-list .score')?.textContent).toBe('6');
+    expect(page.querySelector('[data-day="2026-12-29"]')?.ariaLabel).toContain('score 6');
 
     [...page.querySelectorAll<HTMLButtonElement>('app-day-card button')].at(-1)?.click();
     await fixture.whenStable();

@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { CalendarService } from '@modules/week/application/calendar.service';
+import { CalendarService } from '@modules/calendar/application/calendar.service';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { TodayService } from '../../application/today.service';
-import { eventsOn } from '@modules/week/domain/calendar-event';
+import { eventsOn } from '@modules/calendar/domain/calendar-event';
 import { daysBetween, localDate } from '@shared/domain/local-date';
 import { formatDayAndMonth, formatWeekday } from '@shared/ui/format';
 

@@ -18,7 +18,10 @@
     @for (day of week(); track day.date) {
       <app-day-box [done]="day.isKept" [today]="day.isToday" [future]="day.isFuture" />
     }
-    <span class="muted small">{{ progress().done }} of {{ progress().target }} this week</span>
+    <span class="muted small"
+      >{{ progress().done }} of {{ progress().target
+      }}<span class="visually-hidden"> this week</span></span
+    >
   </div>
   @if (percent() !== null) {
     <span class="track"><span [style.--done.%]="percent()"></span></span>
@@ -34,4 +37,9 @@
     }
   </div>
 }
-<app-tracker-log [tracker]="tracker()" [day]="today()" [large]="large()" />
+<app-tracker-log
+  [class.large-log]="large()"
+  [tracker]="tracker()"
+  [day]="today()"
+  [large]="large()"
+/>

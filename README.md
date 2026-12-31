@@ -6,11 +6,10 @@ A dashboard and tracker for your days, habits and goals, built with Angular. It 
 
 ## Pages
 
-- **Today:** the habits in focus, the rest in small cards, the year so far, a score and recap of each day, events and the next step of each goal.
-- **Week:** a review of eight parts of life, and a timetable where you drag to add, move or resize an event.
-- **Progress, by month:** every habit against every day, how much you kept compared with the month before, time by category, and a score for each day. Any past day can be corrected.
-- **Progress, by year:** a box for every day, stronger the more you did or the better it felt, and the best run of each habit.
-- **Habits:** what you want to keep up, as a tick, a minimum or a limit, every day or some days a week, with categories and a reason why.
+- **Today:** the habits in focus, the rest in small cards, the year so far, a graph of the last 14 days, a score and recap of each day, events and the next step of each goal.
+- **Calendar:** a week where you drag to add, move or resize an event, and a view of the month or year.
+- **Progress:** every habit against every day of a week, month or year, how much you kept compared with the one before, time by category, and a score for each day. Any past day can be corrected. The week has a review of eight parts of life.
+- **Progress, edit habits:** what you want to keep up, as a tick, a minimum or a limit, every day or some days a week, with categories and a reason why.
 - **Goals:** a picture that fills with colour as you finish steps.
 
 | Week | Habits | Goals |

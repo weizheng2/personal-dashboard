@@ -1,8 +1,8 @@
-import { CalendarEvent } from '@modules/week/domain/calendar-event';
+import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { DayLog } from '@modules/today/domain/day-log';
 import { Goal } from '@modules/goals/domain/goal';
 import { Tracker } from '@modules/trackers/domain/tracker';
-import { WeekPlan } from '@modules/week/domain/week-plan';
+import { WeekPlan } from '@modules/progress/domain/week-plan';
 
 export const DASHBOARD_VERSION = 10;
 

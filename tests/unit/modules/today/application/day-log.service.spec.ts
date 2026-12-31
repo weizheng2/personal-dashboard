@@ -12,9 +12,5 @@ describe('DayLogService', () => {
     await service.change(yesterday, { score: 8 });
     await service.change(localDate('2026-12-31'), { score: 3 });
     expect(service.written()).toEqual([{ date: yesterday, score: 8, recap: '' }]);
-    expect(service.earlier(2).map(({ date, score }) => [date, score])).toEqual([
-      ['2026-12-29', 8],
-      ['2026-12-28', null],
-    ]);
   });
 });

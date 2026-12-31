@@ -1,5 +1,9 @@
-import { Routes } from '@angular/router';
+import { CanMatchFn, Routes } from '@angular/router';
 import { readableDataGuard } from '@modules/dashboard/ui/readable-data.guard';
+import { PERIOD_KINDS } from '@shared/domain/period';
+
+const isPeriod: CanMatchFn = (_, segments) =>
+  PERIOD_KINDS.some((kind) => kind === segments[1]?.path);
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'today' },
@@ -11,7 +15,26 @@ export const routes: Routes = [
       import('@modules/today/ui/today-page/today-page.component').then((m) => m.TodayPage),
   },
   {
-    path: 'habits',
+    path: 'goals',
+    canActivate: [readableDataGuard],
+    title: 'Goals · My dashboard',
+    loadComponent: () =>
+      import('@modules/goals/ui/goals-page/goals-page.component').then((m) => m.GoalsPage),
+  },
+  { path: 'calendar', pathMatch: 'full', redirectTo: 'calendar/week' },
+  {
+    path: 'calendar/:kind',
+    canMatch: [isPeriod],
+    canActivate: [readableDataGuard],
+    title: 'Calendar · My dashboard',
+    loadComponent: () =>
+      import('@modules/calendar/ui/calendar-page/calendar-page.component').then(
+        (m) => m.CalendarPage,
+      ),
+  },
+  { path: 'progress', pathMatch: 'full', redirectTo: 'progress/week' },
+  {
+    path: 'progress/habits',
     canActivate: [readableDataGuard],
     title: 'Habits · My dashboard',
     loadComponent: () =>
@@ -20,33 +43,14 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'goals',
+    path: 'progress/:kind',
+    canMatch: [isPeriod],
     canActivate: [readableDataGuard],
-    title: 'Goals · My dashboard',
+    title: 'Progress · My dashboard',
     loadComponent: () =>
-      import('@modules/goals/ui/goals-page/goals-page.component').then((m) => m.GoalsPage),
-  },
-  {
-    path: 'week',
-    canActivate: [readableDataGuard],
-    title: 'Week · My dashboard',
-    loadComponent: () =>
-      import('@modules/week/ui/week-page/week-page.component').then((m) => m.WeekPage),
-  },
-  { path: 'progress', pathMatch: 'full', redirectTo: 'progress/month' },
-  {
-    path: 'progress/month',
-    canActivate: [readableDataGuard],
-    title: 'Month · My dashboard',
-    loadComponent: () =>
-      import('@modules/month/ui/month-page/month-page.component').then((m) => m.MonthPage),
-  },
-  {
-    path: 'progress/year',
-    canActivate: [readableDataGuard],
-    title: 'Year · My dashboard',
-    loadComponent: () =>
-      import('@modules/year/ui/year-page/year-page.component').then((m) => m.YearPage),
+      import('@modules/progress/ui/progress-page/progress-page.component').then(
+        (m) => m.ProgressPage,
+      ),
   },
   {
     path: 'settings',

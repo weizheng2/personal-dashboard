@@ -1,4 +1,5 @@
-import { daysBetween, LocalDate, toUtcDate } from '../domain/local-date';
+import { addDays, daysBetween, LocalDate, toUtcDate } from '../domain/local-date';
+import { PeriodKind } from '../domain/period';
 
 const format = (options: Intl.DateTimeFormatOptions) => {
   const formatter = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' });
@@ -6,11 +7,19 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 };
 
 export const formatWeekday = format({ weekday: 'long' });
+export const formatShortWeekday = format({ weekday: 'short' });
 export const formatDayAndMonth = format({ day: 'numeric', month: 'long' });
 export const formatShortDay = format({ weekday: 'short', day: 'numeric', month: 'short' });
 export const formatShortDate = format({ day: 'numeric', month: 'short' });
 export const formatMonth = format({ month: 'short' });
 export const formatLongMonth = format({ month: 'long' });
+
+/** "28 Dec to 3 Jan", "December" or "2026", from the first day. */
+export function formatPeriod(kind: PeriodKind, first: LocalDate): string {
+  if (kind === 'year') return first.slice(0, 4);
+  if (kind === 'month') return formatLongMonth(first);
+  return `${formatShortDate(first)} to ${formatShortDate(addDays(first, 6))}`;
+}
 
 export function countOf(amount: number, singular: string): string {
   return `${amount} ${singular}${amount === 1 ? '' : 's'}`;

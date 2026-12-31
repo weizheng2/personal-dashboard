@@ -1,4 +1,4 @@
-import { CalendarEvent } from '@modules/week/domain/calendar-event';
+import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '@modules/dashboard/domain/dashboard';
 import { Goal } from '@modules/goals/domain/goal';
 import { Entry, Tracker } from '@modules/trackers/domain/tracker';

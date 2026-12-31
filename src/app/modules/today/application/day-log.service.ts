@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { changeLog, DayLog, logOn } from '../domain/day-log';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
-import { addDays, LocalDate } from '@shared/domain/local-date';
+import { LocalDate } from '@shared/domain/local-date';
 import { TodayService } from './today.service';
 
 /** What is written down about each day. */
@@ -20,11 +20,6 @@ export class DayLogService {
 
   on(day: LocalDate): DayLog {
     return logOn(this.logs(), day);
-  }
-
-  /** The days before today, newest first, also when nothing was written down. */
-  earlier(count: number): DayLog[] {
-    return Array.from({ length: count }, (_, index) => this.on(addDays(this.today(), -index - 1)));
   }
 
   async change(day: LocalDate, change: Partial<Omit<DayLog, 'date'>>): Promise<void> {

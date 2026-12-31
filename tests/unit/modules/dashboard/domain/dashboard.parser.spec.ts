@@ -2,7 +2,7 @@ import { aDashboard, aGoal, anEvent, aTracker, days, ticks } from '@tests/suppor
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
-import { UNRATED } from '@modules/week/domain/week-plan';
+import { UNRATED } from '@modules/progress/domain/week-plan';
 
 describe('parseDashboard', () => {
   it('should return an equal dashboard after a JSON round trip', () => {

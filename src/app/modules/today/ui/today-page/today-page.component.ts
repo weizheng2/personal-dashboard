@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalsService } from '@modules/goals/application/goals.service';
-import { DayLogService } from '../../application/day-log.service';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { goalProgress, nextStep } from '@modules/goals/domain/goal';
 import { YearService } from '@modules/year/application/year.service';
@@ -13,14 +12,12 @@ import { UndoStep } from '@modules/goals/ui/undo-step/undo-step.component';
 import { CalendarCard } from '../calendar-card/calendar-card.component';
 import { DayCard } from '../day-card/day-card.component';
 import { DayHeader } from '../day-header/day-header.component';
-import { DayList } from '../day-list/day-list.component';
 import { HabitCard } from '../habit-card/habit-card.component';
-
-const EARLIER_DAYS = 5;
+import { LastDays } from '../last-days/last-days.component';
 
 @Component({
   selector: 'app-today-page',
-  imports: [CalendarCard, DayCard, DayHeader, DayList, HabitCard, RouterLink, UndoStep, YearGrid],
+  imports: [CalendarCard, DayCard, DayHeader, HabitCard, LastDays, RouterLink, UndoStep, YearGrid],
   templateUrl: './today-page.component.html',
   styleUrl: './today-page.component.css',
 })
@@ -38,8 +35,6 @@ export class TodayPage {
     () => `${countOf(this.year().goodDays, 'good day')} this year`,
   );
 
-  private readonly logs = inject(DayLogService);
-  protected readonly lastDays = computed(() => this.logs.earlier(EARLIER_DAYS));
   /** The earlier day being changed, or `null` for today. */
   protected readonly day = signal<LocalDate | null>(null);
 

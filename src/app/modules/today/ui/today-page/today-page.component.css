@@ -13,6 +13,11 @@ aside {
   gap: var(--space-4);
 }
 
+/* A card is laid out by its own width, because the number of habits in focus varies. */
+.focused li {
+  container-type: inline-size;
+}
+
 .focused {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }

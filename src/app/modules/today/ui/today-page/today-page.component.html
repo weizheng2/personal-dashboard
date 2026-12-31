@@ -17,7 +17,9 @@
       </ul>
     }
     @if (focused().length + others().length === 0) {
-      <p class="card">No habits to log. <a routerLink="/habits">Add your first habit</a></p>
+      <p class="card">
+        No habits to log. <a routerLink="/progress/habits">Add your first habit</a>
+      </p>
     }
 
     <div class="past">
@@ -28,13 +30,7 @@
         </div>
         <app-year-grid [year]="year()" [hasLegend]="false" />
       </section>
-      <section class="card" aria-labelledby="earlier-title">
-        <div class="card-title">
-          <h2 id="earlier-title">Earlier days</h2>
-          <a class="small" routerLink="/progress/month">All days</a>
-        </div>
-        <app-day-list [logs]="lastDays()" [chosen]="day()" (dayChosen)="choose($event)" />
-      </section>
+      <app-last-days [chosen]="day()" (dayChosen)="choose($event)" />
     </div>
   </div>
 

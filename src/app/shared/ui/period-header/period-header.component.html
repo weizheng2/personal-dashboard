@@ -1,0 +1,35 @@
+<header class="page-header">
+  <h1>
+    {{ title() }}
+    @if (year()) {
+      <span class="muted">{{ year() }}</span>
+    }
+  </h1>
+  <div class="actions">
+    <nav aria-label="Period">
+      @for (tab of tabs(); track tab.link) {
+        <a [routerLink]="tab.link" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+          tab.label
+        }}</a>
+      }
+    </nav>
+    <button type="button" class="button" (click)="day.set(today())">Today</button>
+    <button
+      type="button"
+      class="button square"
+      [attr.aria-label]="'Previous ' + kind()"
+      (click)="move(-1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+    </button>
+    <button
+      type="button"
+      class="button square"
+      [attr.aria-label]="'Next ' + kind()"
+      [disabled]="isLast()"
+      (click)="move(1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+    </button>
+  </div>
+</header>
