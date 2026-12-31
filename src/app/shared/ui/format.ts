@@ -16,6 +16,15 @@ export function countOf(amount: number, singular: string): string {
   return `${amount} ${singular}${amount === 1 ? '' : 's'}`;
 }
 
+export function roundTo(value: number, decimals: number): number {
+  return Number(value.toFixed(decimals));
+}
+
+/** "82%", from a share between 0 and 1. */
+export function formatPercent(share: number | null): string {
+  return share === null ? '–' : `${Math.round(share * 100)}%`;
+}
+
 /** `17:05`, from minutes since midnight. */
 export function formatTime(minute: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');

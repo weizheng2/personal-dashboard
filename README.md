@@ -10,7 +10,8 @@ A dashboard and tracker for your days, habits and goals, built with Angular. It 
 - **Habits:** a tick, a minimum or a limit, every day or some days a week, with categories, streaks and 12 weeks of boxes you can correct.
 - **Week:** a review of eight parts of life, and a timetable where you drag to add, move or resize an event.
 - **Goals:** a picture that fills with colour as you finish steps.
-- **Year:** a box for every day, stronger the more you did.
+- **Month:** every habit against every day, how much you kept compared with the month before, time by category, and a score for each day.
+- **Year:** a box for every day, stronger the more you did or the better it felt, and everything you wrote.
 
 | Week | Habits | Goals |
 | --- | --- | --- |

@@ -34,6 +34,13 @@ export const routes: Routes = [
       import('@modules/week/ui/week-page/week-page.component').then((m) => m.WeekPage),
   },
   {
+    path: 'month',
+    canActivate: [readableDataGuard],
+    title: 'Month · My dashboard',
+    loadComponent: () =>
+      import('@modules/month/ui/month-page/month-page.component').then((m) => m.MonthPage),
+  },
+  {
     path: 'year',
     canActivate: [readableDataGuard],
     title: 'Year · My dashboard',

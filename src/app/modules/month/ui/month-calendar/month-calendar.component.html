@@ -1,0 +1,26 @@
+<div class="card-title">
+  <h2>How the days were</h2>
+</div>
+<div class="weekdays muted" aria-hidden="true">
+  @for (weekday of weekdays; track weekday) {
+    <span>{{ weekday }}</span>
+  }
+</div>
+<div class="days" [style.--start]="start()">
+  @for (day of days(); track day.date) {
+    <button
+      type="button"
+      [class.today]="day.isToday"
+      [disabled]="day.isFuture"
+      [attr.aria-label]="day.label"
+      [attr.aria-pressed]="day.date === chosen()"
+      [attr.data-day]="day.date"
+      (click)="dayChosen.emit(day.date)"
+    >
+      <span class="number">{{ day.number }}</span>
+      <span class="score">{{ day.score }}</span>
+      <span class="track"><span [style.--done.%]="(day.score ?? 0) * 10"></span></span>
+    </button>
+  }
+</div>
+<p class="muted small">Choose a day to see or change it</p>

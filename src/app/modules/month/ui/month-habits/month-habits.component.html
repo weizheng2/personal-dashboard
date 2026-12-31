@@ -1,0 +1,60 @@
+<div class="card-title">
+  <h2>Habits</h2>
+  <p class="muted small">Compared with {{ before() }}</p>
+</div>
+<ul [style.--days]="month().days.length">
+  @if (habits().length > 0) {
+    <li class="axis muted" aria-hidden="true">
+      <div class="boxes">
+        @for (label of axis(); track $index) {
+          <span>{{ label }}</span>
+        }
+      </div>
+    </li>
+  }
+  @for (habit of habits(); track habit.id) {
+    <li>
+      <div class="text">
+        <h3>{{ habit.name }}</h3>
+        <p class="muted small">{{ habit.description }}</p>
+      </div>
+      <div class="boxes" aria-hidden="true">
+        @for (day of habit.days; track day.date) {
+          <span
+            class="day"
+            [title]="day.title"
+            [class.kept]="day.isKept"
+            [class.some]="day.amount !== null && !day.isKept"
+            [class.today]="day.isToday"
+            [class.future]="day.isFuture"
+          ></span>
+        }
+      </div>
+      <p class="visually-hidden">{{ habit.summary }}</p>
+      <dl>
+        <div>
+          <dt>Kept</dt>
+          <dd>
+            {{ habit.share }} <span class="muted small">{{ habit.change }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Average day</dt>
+          <dd>{{ habit.average }}</dd>
+        </div>
+        <div>
+          <dt>A miss lasts</dt>
+          <dd>{{ habit.missed }}</dd>
+        </div>
+      </dl>
+    </li>
+  } @empty {
+    <li>No habits this month</li>
+  }
+</ul>
+@if (habits().length > 0) {
+  <p class="key muted small">
+    <span class="day kept"></span> Kept <span class="day some"></span> Logged, but not kept
+    <span class="day"></span> Not logged
+  </p>
+}

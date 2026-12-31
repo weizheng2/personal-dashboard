@@ -1,0 +1,71 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ title() }}</h1>
+      <p class="muted">{{ isCurrent() ? 'So far in' : 'In' }} {{ year() }}</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="button compact" (click)="first.set(current())">
+        This month
+      </button>
+      <button
+        type="button"
+        class="button square compact"
+        aria-label="Previous month"
+        (click)="move(-1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+      </button>
+      <button
+        type="button"
+        class="button square compact"
+        aria-label="Next month"
+        [disabled]="isCurrent()"
+        (click)="move(1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="main">
+    <dl class="facts">
+      @for (fact of facts(); track fact.label) {
+        <div class="card">
+          <dt>{{ fact.label }}</dt>
+          <dd class="figure">{{ fact.value }}</dd>
+          <dd class="muted small">{{ fact.last }} the month before</dd>
+        </div>
+      }
+    </dl>
+    <app-month-habits [month]="month()" [previous]="previous()" />
+    @if (splits().length > 0) {
+      <div class="splits">
+        @for (split of splits(); track split.id) {
+          <section class="card">
+            <div class="card-title">
+              <h2>{{ split.name }}</h2>
+              <p class="muted small">{{ split.total }}</p>
+            </div>
+            <ul>
+              @for (category of split.categories; track $index) {
+                <li>
+                  <span>{{ category.name }}</span>
+                  <span class="muted small">{{ category.text }}</span>
+                  <span class="track"><span [style.--done.%]="category.percent"></span></span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+
+  <aside aria-label="How the days were">
+    <app-month-calendar [month]="month()" [chosen]="chosen()" (dayChosen)="chosen.set($event)" />
+    @if (chosen(); as day) {
+      <app-day-card [day]="day" />
+    }
+  </aside>
+</div>

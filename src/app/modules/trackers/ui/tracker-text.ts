@@ -19,3 +19,11 @@ export function describeAmount(target: Target, amount: number | null): string {
   if (target.kind === 'check') return 'Done';
   return `${amount} of ${target.kind === 'atMost' ? 'at most ' : ''}${target.amount} ${target.unit}`;
 }
+
+/** "45 min" or "10 h 40 min". Other units stay as they are. */
+export function describeTotal(amount: number, unit: string): string {
+  const rounded = Math.round(amount);
+  if (unit !== 'min' || rounded < 60) return `${Math.round(amount * 100) / 100} ${unit}`;
+  const [hours, minutes] = [Math.floor(rounded / 60), rounded % 60];
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+}

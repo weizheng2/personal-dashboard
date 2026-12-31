@@ -1,0 +1,112 @@
+li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+
+li + li:not(.axis + li) {
+  border-top: 1px solid var(--line);
+}
+
+.axis {
+  display: none;
+}
+
+.text {
+  min-width: 0;
+}
+
+h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.day {
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: var(--box);
+}
+
+.day.some {
+  background: color-mix(in oklab, var(--accent) 35%, var(--card));
+}
+
+.day.kept {
+  background: var(--accent);
+}
+
+.day.today {
+  outline: 1.5px solid var(--ink);
+}
+
+.day.future {
+  border: 1px solid var(--line);
+  background: none;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+dd {
+  font-weight: 600;
+}
+
+dd .small {
+  font-weight: 400;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.key .day {
+  width: 0.75rem;
+}
+
+.key .day:not(:first-child) {
+  margin-left: var(--space-3);
+}
+
+@media (min-width: 60rem) {
+  li {
+    grid-template-columns: 13rem minmax(0, 1fr) 17rem;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+  }
+
+  .axis {
+    display: grid;
+    padding: 0;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .axis .boxes {
+    grid-column: 2;
+  }
+
+  .axis .boxes span {
+    display: flex;
+    justify-content: center;
+  }
+}

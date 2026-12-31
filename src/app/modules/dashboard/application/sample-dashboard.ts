@@ -101,7 +101,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       event('lunch', 'Lunch in the park', today, 13 * 60, 60, 'never'),
       event('film', 'Film night', addDays(monday, 4), 20 * 60, 150, 'never'),
     ],
-    days: Array.from({ length: 27 }, (_, index) => sampleDay(today, 27 - index)),
+    days: Array.from({ length: 60 }, (_, index) => sampleDay(today, 60 - index)),
     weeks: [
       {
         monday: addDays(monday, -7),

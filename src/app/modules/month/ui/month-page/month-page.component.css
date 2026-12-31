@@ -1,0 +1,88 @@
+.compact {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text-small);
+}
+
+.square.compact {
+  width: 2.25rem;
+  padding: 0;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.main,
+aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.facts .card {
+  padding: var(--space-3);
+}
+
+.facts dt {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.facts .figure {
+  margin: var(--space-1) 0;
+  font-size: 2.5rem;
+}
+
+.splits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+
+.splits ul {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.splits li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+}
+
+.splits .track {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  aside {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  .facts {
+    gap: var(--space-4);
+  }
+
+  .facts .card {
+    padding: var(--space-4) 1.5rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+  }
+}
