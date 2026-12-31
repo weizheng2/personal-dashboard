@@ -5,14 +5,12 @@ import { DayLogService } from '@modules/today/application/day-log.service';
 import { TodayService } from '@modules/today/application/today.service';
 
 describe('DayLogService', () => {
-  it('should start each day empty and keep the last seven', async () => {
+  it('should start each day empty', async () => {
     const { clock } = await setupApplication(aDashboard());
     const service = TestBed.inject(DayLogService);
-    await service.track('water', 3);
     await service.changePriority(0, { title: 'Call home' });
     clock.moveTo('2026-12-31');
     TestBed.inject(TodayService).refresh();
-    expect(service.log().water).toBe(0);
-    expect(service.recent().map((log) => log.water)).toEqual([0, 0, 0, 0, 0, 3, 0]);
+    expect(service.log().priorities[0]?.title).toBe('');
   });
 });

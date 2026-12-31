@@ -15,7 +15,9 @@ export const routes: Routes = [
     canActivate: [readableDataGuard],
     title: 'Habits · My dashboard',
     loadComponent: () =>
-      import('@modules/habits/ui/habits-page/habits-page.component').then((m) => m.HabitsPage),
+      import('@modules/trackers/ui/trackers-page/trackers-page.component').then(
+        (m) => m.TrackersPage,
+      ),
   },
   {
     path: 'goals',

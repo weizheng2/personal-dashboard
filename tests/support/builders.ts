@@ -1,17 +1,26 @@
 import { CalendarEvent } from '@modules/week/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '@modules/dashboard/domain/dashboard';
 import { Goal } from '@modules/goals/domain/goal';
-import { Habit } from '@modules/habits/domain/habit';
+import { Entry, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, localDate, LocalDate } from '@shared/domain/local-date';
 
-export function aHabit(overrides: Partial<Habit> = {}): Habit {
+export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
   return {
-    id: 'habit-1',
+    id: 'tracker-1',
     name: 'Stretch',
+    why: '',
+    target: { kind: 'check' },
     schedule: { kind: 'daily' },
-    completedDays: [],
+    status: 'active',
+    categories: [],
+    entries: [],
     ...overrides,
   };
+}
+
+/** The entries of a tracker of ticks. */
+export function ticks(dates: readonly LocalDate[]): Entry[] {
+  return dates.map((date) => ({ date, categoryId: null, amount: 1 }));
 }
 
 export function aGoal(overrides: Partial<Goal> = {}): Goal {
@@ -30,7 +39,7 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
 }
 
 export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
-  return { ...EMPTY_DASHBOARD, habits: [aHabit()], goals: [aGoal()], ...overrides };
+  return { ...EMPTY_DASHBOARD, trackers: [aTracker()], goals: [aGoal()], ...overrides };
 }
 
 export function anEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {

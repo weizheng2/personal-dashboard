@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { aDashboard, aHabit, daysFrom } from '@tests/support/builders';
+import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { YearPage } from '@modules/year/ui/year-page/year-page.component';
 
 describe('YearPage', () => {
   it('should add up the year shown', async () => {
-    const habit = aHabit({ completedDays: daysFrom('2025-12-30', '2026-01-02') });
-    await setupApplication(aDashboard({ habits: [habit] }));
+    const tracker = aTracker({ entries: ticks(daysFrom('2025-12-30', '2026-01-02')) });
+    await setupApplication(aDashboard({ trackers: [tracker] }));
     const fixture = TestBed.createComponent(YearPage);
     const page = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();

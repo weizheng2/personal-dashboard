@@ -1,10 +1,21 @@
 import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/week/domain/calendar-event';
-import { ACCENTS, Dashboard, DASHBOARD_VERSION, EMPTY_DASHBOARD, THEMES } from './dashboard';
-import { DayLog, PRIORITIES, Priority, TRACKER_LIMITS } from '@modules/today/domain/day-log';
+import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
+import { DayLog, PRIORITIES, Priority } from '@modules/today/domain/day-log';
 import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
-import { Habit, Schedule, scheduleOf } from '@modules/habits/domain/habit';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { Balance, BALANCE_AREAS, UNRATED, WeekPlan } from '@modules/week/domain/week-plan';
+import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/week/domain/week-plan';
+import {
+  byDate,
+  Category,
+  Entry,
+  MAX_AMOUNT,
+  Schedule,
+  scheduleOf,
+  STATUSES,
+  Target,
+  TARGET_KINDS,
+  Tracker,
+} from '@modules/trackers/domain/tracker';
 
 type Source = Record<string, unknown>;
 
@@ -19,7 +30,7 @@ export function parseDashboard(value: unknown): Dashboard {
     version: DASHBOARD_VERSION,
     theme: oneOf(THEMES, source['theme'], 'theme'),
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
-    habits: withIds(source['habits'], 'habits', parseHabit),
+    trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
     events: withIds(source['events'], 'events', parseEvent),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
@@ -27,61 +38,58 @@ export function parseDashboard(value: unknown): Dashboard {
   };
 }
 
-/**
- * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
- * focus for each week, versions 2 and 3 had notes, and versions 2 to 7 had tasks. All are dropped
- * with every other unknown property. Versions 2 to 4 rated other parts of life. Up to version 5
- * events were ticked, and no single day of them could be deleted. Version 6 had no last day for them.
- */
+/** Data from before version 9 was only ever used in development, so there is nothing to upgrade. */
 function upgrade(source: Source): Source {
-  const { version } = source;
-  if (version === DASHBOARD_VERSION || version === 7) return source;
-  if (version === 2 || version === 3 || version === 4 || version === 5) {
-    const events = each(source['events'], 'events', upgradeEvent);
-    if (version === 5) return { ...source, events };
-    return { ...source, events, weeks: each(source['weeks'], 'weeks', upgradeWeek) };
-  }
-  if (version === 6) {
-    return { ...source, events: each(source['events'], 'events', addUntil) };
-  }
-  if (version !== 1) {
-    throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
-  }
-  const { theme, habits, goals } = source;
-  return { ...EMPTY_DASHBOARD, theme, habits, goals };
+  if (source['version'] === DASHBOARD_VERSION) return source;
+  throw new InvalidDashboardError(`Only version ${DASHBOARD_VERSION} is supported.`);
 }
 
-function upgradeEvent(value: unknown, path: string): Source {
-  return { ...object(value, path), skippedDays: [], until: null };
-}
-
-function addUntil(value: unknown, path: string): Source {
-  return { ...object(value, path), until: null };
-}
-
-/** Keeps the ratings that have a close match. Mind and home have none. */
-function upgradeWeek(value: unknown, path: string): Source {
-  const week = object(value, path);
-  const old = object(week['balance'], `${path}.balance`);
-  const balance = {
-    ...UNRATED,
-    career: old['work'],
-    health: old['health'],
-    skills: old['learning'],
-    social: old['people'],
-    experiences: old['fun'],
-    finance: old['money'],
+function parseTracker(value: unknown, path: string): Tracker {
+  const source = object(value, path);
+  const categories = withIds(source['categories'], `${path}.categories`, parseCategory);
+  const ids = categories.map((category) => category.id);
+  const entries = each(source['entries'], `${path}.entries`, (item, itemPath): Entry => {
+    const entry = object(item, itemPath);
+    return {
+      date: day(entry['date'], `${itemPath}.date`),
+      categoryId:
+        entry['categoryId'] === null
+          ? null
+          : oneOf(ids, entry['categoryId'], `${itemPath}.categoryId`),
+      amount: number(entry['amount'], `${itemPath}.amount`, 0, MAX_AMOUNT),
+    };
+  });
+  const keyOf = (entry: Entry) => `${entry.date} ${entry.categoryId ?? ''}`;
+  return {
+    id: text(source['id'], `${path}.id`),
+    name: text(source['name'], `${path}.name`),
+    why: anyText(source['why'], `${path}.why`),
+    target: parseTarget(source['target'], `${path}.target`),
+    schedule: parseSchedule(source['schedule'], `${path}.schedule`),
+    status: oneOf(STATUSES, source['status'], `${path}.status`),
+    categories,
+    entries: unique(entries, keyOf, `${path}.entries`).sort(byDate),
   };
-  return { ...week, balance };
 }
 
-function parseHabit(value: unknown, path: string): Habit {
+function parseCategory(value: unknown, path: string): Category {
   const source = object(value, path);
   return {
     id: text(source['id'], `${path}.id`),
     name: text(source['name'], `${path}.name`),
-    schedule: parseSchedule(source['schedule'], `${path}.schedule`),
-    completedDays: parseDays(source['completedDays'], `${path}.completedDays`),
+  };
+}
+
+function parseTarget(value: unknown, path: string): Target {
+  const source = object(value, path);
+  const kind = oneOf(TARGET_KINDS, source['kind'], `${path}.kind`);
+  if (kind === 'check') return { kind };
+  const step = number(source['step'], `${path}.step`, 0, MAX_AMOUNT);
+  return {
+    kind,
+    amount: number(source['amount'], `${path}.amount`, 0, MAX_AMOUNT),
+    unit: text(source['unit'], `${path}.unit`),
+    step: step > 0 ? step : fail(`${path}.step`, 'more than zero'),
   };
 }
 
@@ -139,14 +147,9 @@ function parseEvent(value: unknown, path: string): CalendarEvent {
 
 function parseDayLog(value: unknown, path: string): DayLog {
   const source = object(value, path);
-  const tracker = (name: keyof typeof TRACKER_LIMITS) =>
-    number(source[name], `${path}.${name}`, 0, TRACKER_LIMITS[name]);
   const priorities = each(source['priorities'], `${path}.priorities`, parsePriority);
   return {
     date: day(source['date'], `${path}.date`),
-    water: tracker('water'),
-    sleepHours: tracker('sleepHours'),
-    moveMinutes: tracker('moveMinutes'),
     priorities:
       priorities.length === PRIORITIES
         ? priorities

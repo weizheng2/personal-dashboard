@@ -6,7 +6,7 @@ Personal, local-first dashboard: Angular (standalone, signals, zoneless), strict
 
 - `npm start`: dev server on http://localhost:4200
 - `npm run check`: lint, tests and production build. Run it before every commit; on GitHub it only runs when started by hand.
-- `npm test -- --include='../tests/unit/modules/habits/**/*.spec.ts'`: part of the suite
+- `npm test -- --include='../tests/unit/modules/trackers/**/*.spec.ts'`: part of the suite
 - `npm run fix`: fixes what lint can, then formats with Prettier (`npm run format` only formats)
 
 ## Structure
@@ -15,7 +15,7 @@ One folder for each feature, with its layers inside ([ADR-007](docs/adr/007-feat
 
 ```
 src/app/
-  modules/<feature>/     dashboard goals habits settings today week year
+  modules/<feature>/     dashboard goals settings today trackers week year
     domain/              pure TypeScript: no Angular, RxJS or browser APIs
     application/         signal services (use cases), and the ports they need in ports/
     infrastructure/      adapters that implement the ports
@@ -33,7 +33,7 @@ tests/
 
 ## Conventions
 
-- Files: `kebab-case.scope.ts`, such as `habits.service.ts`. Tests are `*.spec.ts` under `tests/unit/`, at the same path as their source.
+- Files: `kebab-case.scope.ts`, such as `trackers.service.ts`. Tests are `*.spec.ts` under `tests/unit/`, at the same path as their source.
 - Every component has a `.ts` and an `.html` file, and a `.css` file only when it needs one. No inline templates or styles.
 - `inject()`, `input()`, `output()`, `signal()`, `computed()`; no decorators for inputs or outputs, no constructor injection. OnPush is Angular's default here, so don't declare it.
 - Templates show signals and plain properties. Work out text and ids in a `computed()`, not in a function called from the template; event handlers are fine.

@@ -1,34 +1,21 @@
-import { aDashboard, aGoal, aHabit, anEvent, days } from '@tests/support/builders';
+import { aDashboard, aGoal, anEvent, aTracker, days, ticks } from '@tests/support/builders';
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
 import { UNRATED } from '@modules/week/domain/week-plan';
 
-const OLD_BALANCE = {
-  health: 1,
-  mind: 2,
-  work: 3,
-  money: 4,
-  home: 5,
-  people: 6,
-  fun: 7,
-  learning: 8,
-};
-const UPGRADED_BALANCE = {
-  career: 3,
-  health: 1,
-  skills: 8,
-  social: 6,
-  love: 0,
-  experiences: 7,
-  finance: 4,
-  happiness: 0,
-};
-
 describe('parseDashboard', () => {
   it('should return an equal dashboard after a JSON round trip', () => {
     const dashboard = aDashboard({
-      habits: [aHabit({ completedDays: days('2026-12-30') })],
+      trackers: [
+        aTracker({ entries: ticks(days('2026-12-30')) }),
+        aTracker({
+          id: 'measured',
+          target: { kind: 'atMost', amount: 2, unit: 'cups', step: 0.5 },
+          categories: [{ id: 'home', name: 'Home' }],
+          entries: [{ date: localDate('2026-12-30'), categoryId: 'home', amount: 1.5 }],
+        }),
+      ],
       events: [anEvent(), anEvent({ id: 'all-day', start: null })],
       days: [emptyDay(localDate('2026-12-30'))],
       weeks: [{ monday: localDate('2026-12-28'), balance: UNRATED }],
@@ -36,80 +23,13 @@ describe('parseDashboard', () => {
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
   });
 
-  it('should upgrade version 1, which only had habits and goals', () => {
-    const { habits, goals } = aDashboard();
-    const { due, ...goal } = aGoal();
-    const stored = {
-      version: 1,
-      theme: 'dark',
-      habits: habits.map((habit) => ({ ...habit, color: 'blue' })),
-      goals: [goal],
-    };
-    expect(due).toBeNull();
-    expect(parseDashboard(stored)).toEqual(aDashboard({ theme: 'dark', habits, goals }));
-  });
-
-  it('should upgrade version 2, which had a focus for each week', () => {
-    const monday = localDate('2026-12-28');
-    const stored = {
-      ...aDashboard(),
-      version: 2,
-      weeks: [{ monday, balance: OLD_BALANCE, focus: 'Rest' }],
-    };
-    expect(parseDashboard(stored)).toEqual(
-      aDashboard({ weeks: [{ monday, balance: UPGRADED_BALANCE }] }),
-    );
-  });
-
-  it('should upgrade version 3, which had notes', () => {
-    const stored = {
-      ...aDashboard(),
-      version: 3,
-      notes: [{ id: 'note-1', title: '', text: 'Hello' }],
-    };
-    expect(parseDashboard(stored)).toEqual(aDashboard());
-  });
-
-  it('should upgrade version 4, which rated other parts of life', () => {
-    const monday = localDate('2026-12-28');
-    const stored = { ...aDashboard(), version: 4, weeks: [{ monday, balance: OLD_BALANCE }] };
-    expect(parseDashboard(stored)).toEqual(
-      aDashboard({ weeks: [{ monday, balance: UPGRADED_BALANCE }] }),
-    );
-  });
-
-  it('should upgrade version 5, where events were ticked', () => {
-    const { skippedDays, until, ...event } = anEvent({ repeat: 'daily' });
-    const stored = {
-      ...aDashboard(),
-      version: 5,
-      events: [{ ...event, doneDays: ['2026-12-30'] }],
-    };
-    expect([skippedDays, until]).toEqual([[], null]);
-    expect(parseDashboard(stored)).toEqual(aDashboard({ events: [anEvent({ repeat: 'daily' })] }));
-  });
-
-  it('should upgrade version 6, where events had no last day', () => {
-    const { until, ...event } = anEvent({ skippedDays: days('2026-12-30') });
-    expect(until).toBeNull();
-    expect(parseDashboard({ ...aDashboard(), version: 6, events: [event] })).toEqual(
-      aDashboard({ events: [anEvent({ skippedDays: days('2026-12-30') })] }),
-    );
-  });
-
-  it('should upgrade version 7, which had tasks', () => {
-    const stored = { ...aDashboard(), version: 7, tasks: [{ id: 'task-1' }] };
-    expect(parseDashboard(stored)).toEqual(aDashboard());
-  });
-
-  it('should sort days, remove repeated ones and drop unknown properties', () => {
-    const habit = {
-      ...aHabit(),
-      extra: 1,
-      completedDays: ['2026-12-30', '2026-12-01', '2026-12-30'],
-    };
-    const parsed = parseDashboard({ ...aDashboard(), habits: [habit] });
-    expect(parsed.habits).toEqual([aHabit({ completedDays: days('2026-12-01', '2026-12-30') })]);
+  it('should sort entries and drop unknown properties', () => {
+    const [late, early] = ticks(days('2026-12-30', '2026-12-01'));
+    const tracker = { ...aTracker(), extra: 1, entries: [late, early] };
+    const parsed = parseDashboard({ ...aDashboard(), trackers: [tracker] });
+    expect(parsed.trackers).toEqual([
+      aTracker({ entries: ticks(days('2026-12-01', '2026-12-30')) }),
+    ]);
   });
 
   it.each([
@@ -117,15 +37,38 @@ describe('parseDashboard', () => {
     ['a list', []],
     ['another version', { ...aDashboard(), version: 99 }],
     ['an unknown theme', { ...aDashboard(), theme: 'sepia' }],
-    ['missing habits', { ...aDashboard(), habits: undefined }],
-    ['an empty name', aDashboard({ habits: [aHabit({ name: ' ' })] })],
+    ['missing trackers', { ...aDashboard(), trackers: undefined }],
+    ['an empty name', aDashboard({ trackers: [aTracker({ name: ' ' })] })],
     [
       'an impossible day',
-      { ...aDashboard(), habits: [{ ...aHabit(), completedDays: ['2027-02-30'] }] },
+      {
+        ...aDashboard(),
+        trackers: [
+          { ...aTracker(), entries: [{ date: '2027-02-30', categoryId: null, amount: 1 }] },
+        ],
+      },
     ],
     [
       'a target of zero',
-      aDashboard({ habits: [aHabit({ schedule: { kind: 'weekly', timesPerWeek: 0 } })] }),
+      aDashboard({ trackers: [aTracker({ schedule: { kind: 'weekly', timesPerWeek: 0 } })] }),
+    ],
+    [
+      'a click that adds nothing',
+      aDashboard({
+        trackers: [aTracker({ target: { kind: 'atLeast', amount: 1, unit: 'min', step: 0 } })],
+      }),
+    ],
+    [
+      'the same entry twice',
+      aDashboard({ trackers: [aTracker({ entries: ticks(days('2026-12-30', '2026-12-30')) })] }),
+    ],
+    [
+      'an unknown category',
+      aDashboard({
+        trackers: [
+          aTracker({ entries: [{ date: localDate('2026-12-30'), categoryId: 'x', amount: 1 }] }),
+        ],
+      }),
     ],
     ['an event after midnight', aDashboard({ events: [anEvent({ start: 1440 })] })],
     [

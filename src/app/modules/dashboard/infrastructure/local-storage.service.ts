@@ -3,7 +3,8 @@ import { StorageService } from '../application/ports/storage.service';
 import { Dashboard } from '../domain/dashboard';
 import { parseDashboard } from '../domain/dashboard.parser';
 
-export const STORAGE_KEY = 'my-dashboard';
+/** Not `my-dashboard`, which held data from before trackers (ADR-010). */
+export const STORAGE_KEY = 'dashboard';
 
 @Injectable()
 export class LocalStorageService implements StorageService {

@@ -1,0 +1,59 @@
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { TrackersService } from '../../application/trackers.service';
+import { TodayService } from '@modules/today/application/today.service';
+import { amountOn, entryAmount, isKeptOn, Tracker } from '../../domain/tracker';
+import { LocalDate } from '@shared/domain/local-date';
+import { formatNearDay } from '@shared/ui/format';
+import { describeAmount } from '../tracker-text';
+
+/** Logs one day of a tracker: a button for yes or no, or an amount for each category. */
+@Component({
+  selector: 'app-tracker-log',
+  templateUrl: './tracker-log.component.html',
+  styleUrl: './tracker-log.component.css',
+})
+export class TrackerLog {
+  private readonly service = inject(TrackersService);
+  private readonly today = inject(TodayService).today;
+
+  readonly tracker = input.required<Tracker>();
+  readonly day = input.required<LocalDate>();
+
+  protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.day()));
+  protected readonly dayName = computed(() => formatNearDay(this.day(), this.today()));
+  protected readonly total = computed(() =>
+    describeAmount(this.tracker().target, amountOn(this.tracker(), this.day())),
+  );
+
+  /** `null` for a tracker of ticks. */
+  protected readonly measure = computed(() => {
+    const { target, name } = this.tracker();
+    if (target.kind === 'check') return null;
+    const { step, unit } = target;
+    return {
+      step,
+      less: `${step} ${unit} less, ${name}`,
+      more: `${step} ${unit} more, ${name}`,
+      label: `${name}, ${unit}`,
+    };
+  });
+
+  protected readonly categories = computed(() => this.tracker().categories);
+  protected readonly category = linkedSignal(() => this.categories()[0]?.id ?? null);
+  protected readonly amount = computed(() =>
+    entryAmount(this.tracker(), this.day(), this.category()),
+  );
+
+  protected toggle(): void {
+    void this.service.toggle(this.tracker().id, this.day());
+  }
+
+  protected add(amount: number): void {
+    void this.service.addAmount(this.tracker().id, this.day(), this.category(), amount);
+  }
+
+  protected set(value: string): void {
+    const amount = value === '' ? null : Number(value);
+    void this.service.setAmount(this.tracker().id, this.day(), this.category(), amount);
+  }
+}

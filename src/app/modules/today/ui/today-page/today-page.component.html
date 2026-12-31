@@ -16,46 +16,36 @@
 
   <app-priorities-card />
   <app-run-sheet-card />
-  <app-tracker-cards />
 
-  <section class="card habits-card" aria-labelledby="habits-title">
+  <section class="card" aria-labelledby="habits-title">
     <div class="card-title">
       <h2 id="habits-title">Habits</h2>
-      @if (habits().length > 0) {
-        <p class="muted small">{{ doneToday() }} of {{ habits().length }} done today</p>
+      @if (trackers().length > 0) {
+        <p class="muted small">{{ keptToday() }} of {{ trackers().length }} done today</p>
       }
     </div>
     <ul>
-      @for (habit of habits(); track habit.id) {
-        <li>
-          <button
-            type="button"
-            class="habit"
-            [attr.aria-pressed]="habit.done"
-            (click)="toggleHabit(habit.id)"
-          >
-            <span class="stamp" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+      @for (item of trackers(); track item.tracker.id) {
+        <li class="habit">
+          <div class="text">
+            <span class="name">{{ item.tracker.name }}</span>
+            <span class="muted small">
+              {{ item.progress.done }} of {{ item.progress.target }} this week
             </span>
-            <span class="text">
-              <span class="name">{{ habit.name }}</span>
-              <span class="muted small">
-                {{ habit.progress.done }} of {{ habit.progress.target }} this week
-              </span>
+          </div>
+          <div class="week" aria-hidden="true">
+            @for (day of item.week; track day.date) {
+              <app-day-box [done]="day.isKept" [today]="day.isToday" [future]="day.isFuture" />
+            }
+          </div>
+          <div class="run">
+            <span class="figure" aria-hidden="true">{{ item.streak.current }}</span>
+            <span class="muted small" aria-hidden="true">
+              {{ item.streak.unit }}{{ item.streak.current === 1 ? '' : 's' }}
             </span>
-            <span class="week" aria-hidden="true">
-              @for (day of habit.week; track day.date) {
-                <app-day-box [done]="day.done" [today]="day.isToday" [future]="day.isFuture" />
-              }
-            </span>
-            <span class="run">
-              <span class="figure" aria-hidden="true">{{ habit.streak.current }}</span>
-              <span class="muted small" aria-hidden="true">
-                {{ habit.streak.unit }}{{ habit.streak.current === 1 ? '' : 's' }}
-              </span>
-              <span class="visually-hidden">{{ habit.streakText }}</span>
-            </span>
-          </button>
+            <span class="visually-hidden">{{ item.streakText }}</span>
+          </div>
+          <app-tracker-log [tracker]="item.tracker" [day]="today()" />
         </li>
       } @empty {
         <li>No habits yet. <a routerLink="/habits">Add your first habit</a></li>

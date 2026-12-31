@@ -1,0 +1,108 @@
+import { aTracker, days, ticks } from '@tests/support/builders';
+import {
+  amountOn,
+  changeTracker,
+  isKeptOn,
+  keptDays,
+  scheduleOf,
+  setAmount,
+  Target,
+  toggleDay,
+  weekProgress,
+} from '@modules/trackers/domain/tracker';
+import { trackerGrid } from '@modules/trackers/domain/tracker-grid';
+import { localDate } from '@shared/domain/local-date';
+
+const today = localDate('2026-12-30');
+const yesterday = localDate('2026-12-29');
+const measured = (kind: 'atLeast' | 'atMost', amount: number): Target => ({
+  kind,
+  amount,
+  unit: 'min',
+  step: 5,
+});
+
+describe('Tracker', () => {
+  it('should treat seven times a week as daily', () => {
+    expect(scheduleOf(7)).toEqual({ kind: 'daily' });
+    expect(scheduleOf(4)).toEqual({ kind: 'weekly', timesPerWeek: 4 });
+    for (const times of [0, 8, 2.5]) expect(() => scheduleOf(times)).toThrow();
+  });
+
+  it('should toggle a day on and off, in order, but not a future one', () => {
+    const tracker = aTracker({ entries: ticks([today]) });
+    const added = toggleDay(tracker, localDate('2026-12-01'), today);
+    expect(keptDays(added)).toEqual(['2026-12-01', '2026-12-30']);
+    expect(keptDays(toggleDay(added, today, today))).toEqual(['2026-12-01']);
+    expect(toggleDay(tracker, localDate('2026-12-31'), today)).toBe(tracker);
+  });
+
+  it('should reach a minimum with all categories together', () => {
+    const categories = [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+    ];
+    const tracker = aTracker({ target: measured('atLeast', 25), categories });
+    const some = setAmount(tracker, today, 'a', 15, today);
+    expect(isKeptOn(some, today)).toBe(false);
+    const enough = setAmount(some, today, 'b', 10, today);
+    expect(amountOn(enough, today)).toBe(25);
+    expect(isKeptOn(enough, today)).toBe(true);
+  });
+
+  it('should stay under a limit only when something was logged, even zero', () => {
+    const tracker = aTracker({ target: measured('atMost', 180) });
+    expect(isKeptOn(tracker, today)).toBe(false);
+    const none = setAmount(tracker, today, null, 0, today);
+    expect(isKeptOn(none, today)).toBe(true);
+    expect(isKeptOn(setAmount(none, today, null, 181, today), today)).toBe(false);
+    expect(setAmount(none, today, null, null, today).entries).toEqual([]);
+  });
+
+  it('should not store zero for a minimum, nor lose cents', () => {
+    const tracker = aTracker({ target: measured('atLeast', 1) });
+    expect(setAmount(tracker, today, null, 0, today).entries).toEqual([]);
+    expect(amountOn(setAmount(tracker, today, null, 0.1 + 0.2, today), today)).toBe(0.3);
+  });
+
+  it('should keep what was logged for a category that is removed', () => {
+    const tracker = aTracker({
+      target: measured('atLeast', 20),
+      categories: [{ id: 'a', name: 'A' }],
+      entries: [
+        { date: yesterday, categoryId: 'a', amount: 15 },
+        { date: yesterday, categoryId: null, amount: 5 },
+      ],
+    });
+    const changed = changeTracker(tracker, { ...tracker, categories: [] });
+    expect(changed.entries).toEqual([{ date: yesterday, categoryId: null, amount: 20 }]);
+  });
+
+  it('should not turn logged ticks into amounts', () => {
+    const tracker = aTracker({ entries: ticks([today]) });
+    const target = measured('atLeast', 20);
+    expect(changeTracker(tracker, { ...tracker, target }).target).toEqual({ kind: 'check' });
+    expect(changeTracker(aTracker(), { ...tracker, target }).target).toEqual(target);
+  });
+
+  it('should count only the current week in its progress', () => {
+    const entries = ticks(days('2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04'));
+    const tracker = aTracker({ schedule: scheduleOf(3), entries });
+    expect(weekProgress(tracker, today)).toEqual({ done: 2, target: 3 });
+  });
+});
+
+describe('trackerGrid', () => {
+  it('should cover twelve whole weeks ending with the current one', () => {
+    const grid = trackerGrid(aTracker({ entries: ticks(days('2026-10-12')) }), today);
+    expect(grid).toHaveLength(12);
+    expect(grid[0]?.days[0]).toMatchObject({ date: '2026-10-12', isKept: true, amount: 1 });
+    expect(grid[11]?.days.at(-1)?.date).toBe('2027-01-03');
+  });
+
+  it('should mark today and the days after it', () => {
+    const week = trackerGrid(aTracker(), today)[11];
+    expect(week?.days.findIndex((day) => day.isToday)).toBe(2);
+    expect(week?.days.filter((day) => day.isFuture)).toHaveLength(4);
+  });
+});

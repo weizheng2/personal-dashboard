@@ -1,0 +1,141 @@
+<form class="card form" (submit)="submit($event)">
+  <div class="row">
+    <label class="field">
+      Habit
+      <input
+        #nameInput
+        name="name"
+        required
+        pattern=".*\S.*"
+        title="Give the habit a name"
+        maxlength="60"
+        autocomplete="off"
+        [value]="name()"
+        (input)="name.set(nameInput.value)"
+      />
+    </label>
+    <label class="field">
+      Why (optional)
+      <input
+        #whyInput
+        name="why"
+        maxlength="200"
+        autocomplete="off"
+        [value]="why()"
+        (input)="why.set(whyInput.value)"
+      />
+    </label>
+  </div>
+  <div class="row">
+    <label class="field">
+      What counts
+      <select #kindInput name="kind" (change)="kind.set(kinds()[kindInput.selectedIndex]!.value)">
+        @for (option of kinds(); track option.value) {
+          <option [value]="option.value" [selected]="option.value === kind()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      How often
+      <select #timesInput name="times" (change)="timesPerWeek.set(+timesInput.value)">
+        @for (option of times; track option.value) {
+          <option [value]="option.value" [selected]="option.value === timesPerWeek()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      Show on Today
+      <select
+        #statusInput
+        name="status"
+        (change)="status.set(statuses[statusInput.selectedIndex]!.value)"
+      >
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === status()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (kind() !== 'check') {
+    <div class="row">
+      <label class="field">
+        Amount
+        <input
+          #amountInput
+          name="amount"
+          type="number"
+          required
+          min="0"
+          [max]="maxAmount"
+          step="any"
+          [value]="amount()"
+          (input)="amount.set(+amountInput.value)"
+        />
+      </label>
+      <label class="field">
+        Unit
+        <input
+          #unitInput
+          name="unit"
+          required
+          pattern=".*\S.*"
+          title="Such as min, hours or glasses"
+          maxlength="12"
+          autocomplete="off"
+          [value]="unit()"
+          (input)="unit.set(unitInput.value)"
+        />
+      </label>
+      <label class="field">
+        Each click adds
+        <input
+          #stepInput
+          name="step"
+          type="number"
+          required
+          min="0.01"
+          [max]="maxAmount"
+          step="any"
+          [value]="step()"
+          (input)="step.set(+stepInput.value)"
+        />
+      </label>
+    </div>
+    <fieldset class="field categories">
+      <legend>Categories (optional)</legend>
+      @for (category of categories(); track $index; let index = $index) {
+        <div class="category">
+          <input
+            #categoryInput
+            maxlength="40"
+            autocomplete="off"
+            [attr.aria-label]="'Category ' + (index + 1)"
+            [value]="category.name"
+            (input)="renameCategory(index, categoryInput.value)"
+          />
+          <button
+            type="button"
+            class="button"
+            [attr.aria-label]="'Remove category ' + (index + 1)"
+            (click)="removeCategory(index)"
+          >
+            Remove
+          </button>
+        </div>
+      }
+      <div>
+        <button type="button" class="button" (click)="addCategory()">Add category</button>
+      </div>
+    </fieldset>
+  }
+  <div class="actions">
+    <button type="submit" class="button primary">Save habit</button>
+    <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

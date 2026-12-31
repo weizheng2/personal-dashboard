@@ -34,7 +34,7 @@ export class SettingsPage {
   protected readonly pendingText = computed(() => {
     const pending = this.pending();
     return pending
-      ? `${countOf(pending.habits.length, 'habit')} and ${countOf(pending.goals.length, 'goal')}`
+      ? `${countOf(pending.trackers.length, 'habit')} and ${countOf(pending.goals.length, 'goal')}`
       : '';
   });
   protected readonly message = signal('');

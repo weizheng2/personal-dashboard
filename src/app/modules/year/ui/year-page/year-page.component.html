@@ -30,13 +30,13 @@
   </section>
 
   <ul class="totals">
-    @for (habit of totals(); track habit.id) {
+    @for (item of totals(); track item.id) {
       <li class="card">
-        <h2>{{ habit.name }}</h2>
+        <h2>{{ item.name }}</h2>
         <p>
-          <span class="figure">{{ habit.days }}</span> {{ habit.days === 1 ? 'day' : 'days' }}
+          <span class="figure">{{ item.days }}</span> {{ item.days === 1 ? 'day' : 'days' }}
         </p>
-        <p class="muted small">Best run ever: {{ habit.best }}</p>
+        <p class="muted small">Best run ever: {{ item.best }}</p>
       </li>
     }
   </ul>

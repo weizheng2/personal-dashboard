@@ -1,5 +1,5 @@
 import { StorageService } from '@modules/dashboard/application/ports/storage.service';
-import { aDashboard, aHabit, days } from './builders';
+import { aDashboard, aTracker, days, ticks } from './builders';
 
 /** The behaviour every StorageService adapter must share. `create` returns an empty storage. */
 export function describeStorageContract(name: string, create: () => StorageService): void {
@@ -15,15 +15,17 @@ export function describeStorageContract(name: string, create: () => StorageServi
     });
 
     it('should return what was saved', async () => {
-      const dashboard = aDashboard({ habits: [aHabit({ completedDays: days('2026-12-30') })] });
+      const dashboard = aDashboard({
+        trackers: [aTracker({ entries: ticks(days('2026-12-30')) })],
+      });
       await storage.save(dashboard);
       expect(await storage.load()).toEqual(dashboard);
     });
 
     it('should keep only the last save', async () => {
       await storage.save(aDashboard());
-      await storage.save(aDashboard({ habits: [], theme: 'dark' }));
-      expect(await storage.load()).toEqual(aDashboard({ habits: [], theme: 'dark' }));
+      await storage.save(aDashboard({ trackers: [], theme: 'dark' }));
+      expect(await storage.load()).toEqual(aDashboard({ trackers: [], theme: 'dark' }));
     });
 
     it('should be empty after clearing', async () => {

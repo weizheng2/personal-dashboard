@@ -1,14 +1,12 @@
 import { localDate } from '@shared/domain/local-date';
-import { addTo, changeLog, changePriority, emptyDay } from '@modules/today/domain/day-log';
+import { changeLog, changePriority, emptyDay } from '@modules/today/domain/day-log';
 
 const TODAY = localDate('2026-12-30');
 
 describe('day logs', () => {
-  it('should create the day on the first change and stay within limits', () => {
-    const logs = changeLog([], TODAY, (log) => addTo(log, 'water', 2));
-    expect(logs).toEqual([{ ...emptyDay(TODAY), water: 2 }]);
-    expect(addTo(emptyDay(TODAY), 'water', -1).water).toBe(0);
-    expect(addTo(emptyDay(TODAY), 'sleepHours', 99).sleepHours).toBe(16);
+  it('should create the day on the first change', () => {
+    const logs = changeLog([], TODAY, (log) => changePriority(log, 0, { title: 'Rest' }));
+    expect(logs).toEqual([changePriority(emptyDay(TODAY), 0, { title: 'Rest' })]);
   });
 
   it('should not keep a tick on a priority without words', () => {

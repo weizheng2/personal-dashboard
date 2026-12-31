@@ -1,35 +1,53 @@
 import { CalendarEvent } from '@modules/week/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { DayLog, emptyDay } from '@modules/today/domain/day-log';
-import { scheduleOf } from '@modules/habits/domain/habit';
+import { Category, Entry, scheduleOf, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
 
 const HISTORY_DAYS = 300;
+const PRACTICE: readonly Category[] = [
+  { id: 'sample-guitar', name: 'Guitar' },
+  { id: 'sample-drawing', name: 'Drawing' },
+];
 
 /** Invented data for a first visit. Personal data belongs in a backup file, not here. */
 export function sampleDashboard(today: LocalDate): Dashboard {
   const monday = startOfWeek(today);
   return {
     ...EMPTY_DASHBOARD,
-    habits: [
-      {
-        id: 'sample-stretch',
-        name: 'Stretch',
-        schedule: scheduleOf(7),
-        completedDays: history(today, (ago) => ago > 0 && ago % 13 !== 9 && ago % 17 !== 12),
-      },
-      {
-        id: 'sample-sketch',
-        name: 'Sketch',
+    trackers: [
+      tracker('stretch', 'Stretch', {
+        why: 'A back that never complains',
+        status: 'focus',
+        entries: log(today, (ago) => (ago > 0 && ago % 13 !== 9 && ago % 17 !== 12 ? 1 : null)),
+      }),
+      tracker('practice', 'Practice', {
+        why: 'A little every day adds up',
+        target: { kind: 'atLeast', amount: 20, unit: 'min', step: 5 },
+        status: 'focus',
+        categories: PRACTICE,
+        entries: log(today, (ago) => (ago % 9 === 4 ? null : 10 + ((ago * 7) % 8) * 5), PRACTICE),
+      }),
+      tracker('coffee', 'Coffee', {
+        target: { kind: 'atMost', amount: 2, unit: 'cups', step: 1 },
+        entries: log(today, (ago) => (ago % 11 === 6 ? null : (ago * 3) % 4)),
+      }),
+      tracker('sketch', 'Sketch', {
         schedule: scheduleOf(3),
-        completedDays: history(today, (ago) => ago % 7 === 1 || ago % 7 === 3 || ago % 5 === 2),
-      },
-      {
-        id: 'sample-early-night',
-        name: 'Early night',
-        schedule: scheduleOf(5),
-        completedDays: history(today, (ago) => ago > 0 && ago % 7 !== 4 && ago % 9 !== 5),
-      },
+        entries: log(today, (ago) => (ago % 7 === 1 || ago % 7 === 3 || ago % 5 === 2 ? 1 : null)),
+      }),
+      tracker('water', 'Water', {
+        target: { kind: 'atLeast', amount: 8, unit: 'glasses', step: 1 },
+        entries: log(today, (ago) => (ago === 0 ? 3 : 6 + ((ago * 3) % 5))),
+      }),
+      tracker('sleep', 'Sleep', {
+        target: { kind: 'atLeast', amount: 7, unit: 'hours', step: 0.5 },
+        entries: log(today, (ago) => 6.5 + ((ago * 5) % 4) / 2),
+      }),
+      tracker('move', 'Move', {
+        target: { kind: 'atLeast', amount: 30, unit: 'min', step: 5 },
+        entries: log(today, (ago) => 15 + ((ago * 7) % 5) * 10),
+      }),
     ],
     goals: [
       {
@@ -75,7 +93,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       event('lunch', 'Lunch in the park', today, 13 * 60, 60, 'never'),
       event('film', 'Film night', addDays(monday, 4), 20 * 60, 150, 'never'),
     ],
-    days: Array.from({ length: 14 }, (_, index) => sampleDay(today, 13 - index)),
+    days: [sampleDay(today)],
     weeks: [
       {
         monday: addDays(monday, -7),
@@ -94,26 +112,28 @@ export function sampleDashboard(today: LocalDate): Dashboard {
   };
 }
 
-function sampleDay(today: LocalDate, daysAgo: number): DayLog {
-  const log = emptyDay(addDays(today, -daysAgo));
-  if (daysAgo > 0) {
-    return {
-      ...log,
-      water: 5 + ((daysAgo * 3) % 4),
-      sleepHours: 6.5 + ((daysAgo * 5) % 4) / 2,
-      moveMinutes: 15 + ((daysAgo * 7) % 5) * 8,
-    };
-  }
+function sampleDay(today: LocalDate): DayLog {
   return {
-    ...log,
-    water: 3,
-    sleepHours: 7.5,
-    moveMinutes: 20,
+    ...emptyDay(today),
     priorities: [
       { title: 'Order wood for the shelf', done: false },
       { title: 'Walk before breakfast', done: true },
       { title: 'Call the garden centre', done: false },
     ],
+  };
+}
+
+function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
+  return {
+    id: `sample-${id}`,
+    name,
+    why: '',
+    target: { kind: 'check' },
+    schedule: scheduleOf(7),
+    status: 'active',
+    categories: [],
+    entries: [],
+    ...details,
   };
 }
 
@@ -137,10 +157,19 @@ function event(
   };
 }
 
-function history(today: LocalDate, isDone: (daysAgo: number) => boolean): LocalDate[] {
-  return Array.from({ length: HISTORY_DAYS }, (_, index) => HISTORY_DAYS - 1 - index)
-    .filter(isDone)
-    .map((daysAgo) => addDays(today, -daysAgo));
+/** One entry a day, with the categories in turn. `null` leaves the day out. */
+function log(
+  today: LocalDate,
+  amountOf: (daysAgo: number) => number | null,
+  categories: readonly Category[] = [],
+): Entry[] {
+  return Array.from({ length: HISTORY_DAYS }, (_, index) => HISTORY_DAYS - 1 - index).flatMap(
+    (daysAgo) => {
+      const amount = amountOf(daysAgo);
+      const categoryId = categories[daysAgo % categories.length]?.id ?? null;
+      return amount === null ? [] : [{ date: addDays(today, -daysAgo), categoryId, amount }];
+    },
+  );
 }
 
 function steps(goalId: string, done: number, titles: readonly string[]) {

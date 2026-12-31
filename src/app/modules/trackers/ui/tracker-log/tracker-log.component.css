@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+}
+
+strong {
+  color: var(--ink);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(3.5rem, 1fr) auto;
+  gap: var(--space-1);
+}
+
+/* The buttons beside it do the same as the browser's own arrows. */
+input {
+  padding: 0;
+  appearance: textfield;
+  text-align: center;
+}
+
+input::-webkit-inner-spin-button {
+  appearance: none;
+}

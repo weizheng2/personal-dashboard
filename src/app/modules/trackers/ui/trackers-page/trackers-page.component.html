@@ -1,0 +1,106 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Habits</h1>
+    @if (editing() !== 'new') {
+      <button type="button" class="button primary add" (click)="editing.set('new')">
+        Add habit
+      </button>
+    }
+  </header>
+
+  @if (editing() === 'new') {
+    <app-tracker-form (saved)="add($event)" (cancelled)="close()" />
+  }
+
+  <ul>
+    @for (item of items(); track item.tracker.id; let isFirst = $first, isLast = $last) {
+      <li>
+        @if (editing() === item.tracker.id) {
+          <app-tracker-form
+            [tracker]="item.tracker"
+            (saved)="edit(item.tracker.id, $event)"
+            (cancelled)="close()"
+          />
+          <div class="actions more">
+            <button
+              type="button"
+              class="button up"
+              [disabled]="isFirst"
+              (click)="move(item.tracker.id, -1)"
+            >
+              Move up
+            </button>
+            <button
+              type="button"
+              class="button down"
+              [disabled]="isLast"
+              (click)="move(item.tracker.id, 1)"
+            >
+              Move down
+            </button>
+            <app-confirm-button
+              label="Delete habit"
+              question="Delete it and its history?"
+              confirmLabel="Delete"
+              (confirmed)="remove(item.tracker.id)"
+            />
+          </div>
+        } @else {
+          <article class="card">
+            <header>
+              <h2>
+                {{ item.tracker.name }}
+                @if (item.tag) {
+                  <span class="tag">{{ item.tag }}</span>
+                }
+              </h2>
+              <p class="muted small">{{ item.description }}</p>
+              @if (item.tracker.why) {
+                <p class="small why">{{ item.tracker.why }}</p>
+              }
+            </header>
+            <dl>
+              <div>
+                <dt>Streak</dt>
+                <dd>{{ item.current }}</dd>
+              </div>
+              <div>
+                <dt>Best</dt>
+                <dd>{{ item.best }}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{{ item.total }}</dd>
+              </div>
+            </dl>
+            <app-tracker-grid
+              [tracker]="item.tracker"
+              [today]="today()"
+              [chosen]="item.isMeasured ? item.day : null"
+              (dayChosen)="choose(item.tracker, $event)"
+            />
+            <div class="buttons">
+              <app-tracker-log [tracker]="item.tracker" [day]="item.day" />
+              <button
+                type="button"
+                class="button"
+                [attr.aria-label]="'Edit ' + item.tracker.name"
+                [attr.data-edit]="item.tracker.id"
+                (click)="editing.set(item.tracker.id)"
+              >
+                Edit
+              </button>
+            </div>
+          </article>
+        }
+      </li>
+    } @empty {
+      @if (editing() !== 'new') {
+        <li class="card">No habits yet. Add one to start its 12-week grid.</li>
+      }
+    }
+  </ul>
+  @if (items().length > 0) {
+    <p class="muted small">Forgot a day? Choose its box to correct it</p>
+  }
+</div>

@@ -1,9 +1,10 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { HabitsService } from '@modules/habits/application/habits.service';
+import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { YearService } from '../../application/year.service';
 import { localDate } from '@shared/domain/local-date';
-import { streakOf } from '@modules/habits/domain/streak';
+import { streakOf } from '@modules/trackers/domain/streak';
+import { keptDays } from '@modules/trackers/domain/tracker';
 import { countOf, formatLongMonth } from '@shared/ui/format';
 import { YearGrid } from '../year-grid/year-grid.component';
 
@@ -15,7 +16,7 @@ import { YearGrid } from '../year-grid/year-grid.component';
 })
 export class YearPage {
   private readonly service = inject(YearService);
-  private readonly habits = inject(HabitsService).habits;
+  private readonly trackers = inject(TrackersService).trackers;
   private readonly today = inject(TodayService).today;
 
   protected readonly shown = linkedSignal(() => this.service.currentYear());
@@ -32,10 +33,10 @@ export class YearPage {
   );
 
   protected readonly totals = computed(() =>
-    this.habits().map((habit) => {
-      const days = habit.completedDays.filter((day) => day.startsWith(`${this.shown()}-`)).length;
-      const { best, unit } = streakOf(habit, this.today());
-      return { id: habit.id, name: habit.name, days, best: countOf(best, unit) };
+    this.trackers().map((tracker) => {
+      const days = keptDays(tracker).filter((day) => day.startsWith(`${this.shown()}-`)).length;
+      const { best, unit } = streakOf(tracker, this.today());
+      return { id: tracker.id, name: tracker.name, days, best: countOf(best, unit) };
     }),
   );
 }

@@ -1,4 +1,4 @@
-import { aDashboard, aHabit, anEvent, daysFrom } from '@tests/support/builders';
+import { aDashboard, anEvent, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { changePriority, emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
 import {
@@ -13,31 +13,38 @@ const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
 
 describe('dayScorer', () => {
-  it('should count habits and written priorities, but not events', () => {
+  it('should count trackers and written priorities, but not events', () => {
     const log = changePriority(emptyDay(TODAY), 0, { title: 'Call home', done: true });
     const dashboard = aDashboard({
-      habits: [aHabit()],
+      trackers: [aTracker()],
       days: [log],
       events: [anEvent({ date: TODAY })],
     });
     expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 1, total: 2 });
   });
 
-  it('should not count a daily habit before the first day it was done', () => {
-    const habits = [
-      aHabit({ completedDays: daysFrom('2026-12-01', '2026-12-30') }),
-      aHabit({ id: 'new', completedDays: [TODAY] }),
+  it('should not count a daily tracker before the first day it was logged', () => {
+    const trackers = [
+      aTracker({ entries: ticks(daysFrom('2026-12-01', '2026-12-30')) }),
+      aTracker({ id: 'new', entries: ticks([TODAY]) }),
     ];
-    const scoreOf = dayScorer(aDashboard({ habits }), TODAY);
+    const scoreOf = dayScorer(aDashboard({ trackers }), TODAY);
     expect(scoreOf(YESTERDAY)).toEqual({ done: 1, total: 1 });
   });
 
-  it('should count a weekly habit only on the days it is done', () => {
-    const weekly = aHabit({
+  it('should count a paused tracker until the last day it was logged', () => {
+    const paused = aTracker({ status: 'paused', entries: ticks([YESTERDAY]) });
+    const scoreOf = dayScorer(aDashboard({ trackers: [paused] }), TODAY);
+    expect(scoreOf(YESTERDAY)).toEqual({ done: 1, total: 1 });
+    expect(scoreOf(TODAY)).toEqual({ done: 0, total: 0 });
+  });
+
+  it('should count a weekly tracker only on the days it is done', () => {
+    const weekly = aTracker({
       schedule: { kind: 'weekly', timesPerWeek: 3 },
-      completedDays: [YESTERDAY],
+      entries: ticks([YESTERDAY]),
     });
-    const scoreOf = dayScorer(aDashboard({ habits: [weekly] }), TODAY);
+    const scoreOf = dayScorer(aDashboard({ trackers: [weekly] }), TODAY);
     expect(scoreOf(YESTERDAY)).toEqual({ done: 1, total: 1 });
     expect(scoreOf(TODAY)).toEqual({ done: 0, total: 0 });
   });
@@ -54,16 +61,16 @@ describe('good days', () => {
   });
 
   it('should keep the streak alive until today is over', () => {
-    const habit = aHabit({ completedDays: daysFrom('2026-12-20', '2026-12-29') });
-    expect(goodDayStreak(aDashboard({ habits: [habit] }), TODAY)).toBe(10);
-    expect(goodDayStreak(aDashboard({ habits: [habit] }), localDate('2026-12-31'))).toBe(0);
+    const tracker = aTracker({ entries: ticks(daysFrom('2026-12-20', '2026-12-29')) });
+    expect(goodDayStreak(aDashboard({ trackers: [tracker] }), TODAY)).toBe(10);
+    expect(goodDayStreak(aDashboard({ trackers: [tracker] }), localDate('2026-12-31'))).toBe(0);
   });
 });
 
 describe('yearOf', () => {
   it('should have every day of the year in its month and nothing in the future', () => {
-    const habit = aHabit({ completedDays: daysFrom('2026-12-28', '2026-12-30') });
-    const year = yearOf(aDashboard({ habits: [habit] }), 2026, TODAY);
+    const tracker = aTracker({ entries: ticks(daysFrom('2026-12-28', '2026-12-30')) });
+    const year = yearOf(aDashboard({ trackers: [tracker] }), 2026, TODAY);
     expect(year.months.map((month) => month.length)).toEqual([
       31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
     ]);

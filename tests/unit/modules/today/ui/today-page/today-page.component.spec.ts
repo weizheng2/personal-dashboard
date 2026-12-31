@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
-import { aDashboard, anEvent } from '@tests/support/builders';
+import { aDashboard, anEvent, aTracker } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { TodayPage } from '@modules/today/ui/today-page/today-page.component';
 
@@ -19,12 +19,12 @@ describe('TodayPage', () => {
     const { page, fixture } = await open(aDashboard());
     expect(page.querySelector('h1')?.textContent).toBe('Wednesday');
 
-    const habit = page.querySelector<HTMLButtonElement>('.habit');
-    expect(habit?.getAttribute('aria-pressed')).toBe('false');
-    habit?.click();
+    const mark = page.querySelector<HTMLButtonElement>('.habit .mark');
+    expect(mark?.getAttribute('aria-pressed')).toBe('false');
+    mark?.click();
     await fixture.whenStable();
-    expect(habit?.getAttribute('aria-pressed')).toBe('true');
-    expect(habit?.textContent).toContain('1-day streak');
+    expect(mark?.getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelector('.habit')?.textContent).toContain('1-day streak');
   });
 
   it('should put the events of today on the run sheet', async () => {
@@ -49,15 +49,18 @@ describe('TodayPage', () => {
     expect(card?.querySelector('.figure')?.textContent).toBe('1/3');
   });
 
-  it('should count water and start sleep at a likely number', async () => {
-    const { page, fixture } = await open(aDashboard());
-    page.querySelector<HTMLButtonElement>('[aria-label="One glass more"]')?.click();
-    page.querySelector<HTMLButtonElement>('[aria-label="Half an hour more"]')?.click();
-    await fixture.whenStable();
-    page.querySelector<HTMLButtonElement>('[aria-label="Half an hour less"]')?.click();
-    await fixture.whenStable();
-    const figures = [...page.querySelectorAll('app-tracker-cards .figure')];
-    expect(figures.map((figure) => figure.textContent)).toEqual(['1', '6.5', '0']);
+  it('should ask for the focus first and leave out what is paused', async () => {
+    const { page } = await open(
+      aDashboard({
+        trackers: [
+          aTracker({ id: 'a', name: 'Read' }),
+          aTracker({ id: 'b', name: 'Rest', status: 'paused' }),
+          aTracker({ id: 'c', name: 'Study', status: 'focus' }),
+        ],
+      }),
+    );
+    const names = [...page.querySelectorAll('.habit .name')].map((name) => name.textContent);
+    expect(names).toEqual(['Study', 'Read']);
   });
 
   it('should move on to the next step with an empty box', async () => {
@@ -90,7 +93,7 @@ describe('TodayPage', () => {
   });
 
   it('should invite you to start when there is nothing yet', async () => {
-    const { page } = await open(aDashboard({ habits: [], goals: [] }));
+    const { page } = await open(aDashboard({ trackers: [], goals: [] }));
     expect(page.textContent).toContain('Add your first habit');
     expect(page.textContent).toContain('Add your first goal');
   });

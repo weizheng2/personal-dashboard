@@ -3,29 +3,16 @@
   align-content: space-between;
 }
 
-/* The rows share the height of the card beside it. */
-.habits-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.habits-card ul {
-  display: grid;
-  flex: 1;
-}
-
 .habit {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
-  width: 100%;
-  height: 100%;
-  min-height: 4rem;
-  padding: var(--space-2) 0;
-  border: 0;
-  background: none;
-  text-align: left;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) 0;
+}
+
+.habit app-tracker-log {
+  grid-column: 1 / -1;
 }
 
 li + li {
@@ -40,33 +27,6 @@ li + li {
 .name {
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.stamp {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1.5px solid var(--control);
-  border-radius: 50%;
-}
-
-.stamp svg {
-  width: 1.25rem;
-  fill: none;
-  stroke: var(--on-accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-}
-
-[aria-pressed='true'] .stamp {
-  background: var(--accent);
-}
-
-[aria-pressed='true'] .stamp svg {
-  opacity: 1;
 }
 
 .week {
@@ -116,9 +76,17 @@ a {
   text-underline-offset: 4px;
 }
 
-@media (min-width: 30rem) {
+@media (min-width: 40rem) {
   .week {
     display: flex;
+  }
+
+  .habit {
+    grid-template-columns: minmax(0, 1fr) auto auto 13rem;
+  }
+
+  .habit app-tracker-log {
+    grid-column: auto;
   }
 }
 
@@ -140,13 +108,11 @@ a {
 }
 
 @media (min-width: 72rem) {
-  .page > app-priorities-card,
-  .page > .steps-card {
+  .page > app-priorities-card {
     grid-column: span 5;
   }
 
-  .page > app-run-sheet-card,
-  .page > .habits-card {
+  .page > app-run-sheet-card {
     grid-column: span 7;
   }
 }

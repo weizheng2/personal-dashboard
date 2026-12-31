@@ -1,0 +1,58 @@
+@if (measure(); as measure) {
+  <p class="muted small">
+    {{ dayName() }}: <strong>{{ total() }}</strong>
+  </p>
+  @if (categories().length > 0) {
+    <select
+      #categoryInput
+      class="input"
+      [attr.aria-label]="'Category, ' + tracker().name"
+      (change)="category.set(categoryInput.value || null)"
+    >
+      @for (option of categories(); track option.id) {
+        <option [value]="option.id" [selected]="option.id === category()">{{ option.name }}</option>
+      }
+      <option value="" [selected]="category() === null">Other</option>
+    </select>
+  }
+  <div class="stepper">
+    <button
+      type="button"
+      class="button square less"
+      [attr.aria-label]="measure.less"
+      (click)="add(-measure.step)"
+    >
+      −
+    </button>
+    <input
+      #amountInput
+      class="input"
+      type="number"
+      min="0"
+      step="any"
+      placeholder="–"
+      [attr.aria-label]="measure.label"
+      [value]="amount() ?? ''"
+      (change)="set(amountInput.value)"
+    />
+    <button
+      type="button"
+      class="button square more"
+      [attr.aria-label]="measure.more"
+      (click)="add(measure.step)"
+    >
+      +
+    </button>
+  </div>
+} @else {
+  <button
+    type="button"
+    class="button mark"
+    [class.primary]="isKept()"
+    [attr.aria-pressed]="isKept()"
+    (click)="toggle()"
+  >
+    {{ isKept() ? 'Done today' : 'Mark today' }}
+    <span class="visually-hidden">: {{ tracker().name }}</span>
+  </button>
+}

@@ -1,6 +1,6 @@
 # 008: Events don't count towards a good day
 
-Status: accepted, 2026-12-31. Replaces [ADR-005](005-what-makes-a-good-day.md).
+Status: replaced by [ADR-010](010-trackers.md), 2026-12-31
 
 ## Context
 

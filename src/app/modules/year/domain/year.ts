@@ -1,6 +1,7 @@
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { addDays, daysBetween, localDate, LocalDate } from '@shared/domain/local-date';
-import { countRuns } from '@modules/habits/domain/streak';
+import { countRuns } from '@modules/trackers/domain/streak';
+import { keptDays } from '@modules/trackers/domain/tracker';
 
 export interface DayScore {
   readonly done: number;
@@ -22,21 +23,25 @@ export interface Year {
 }
 
 /**
- * Counts habits and priorities (ADR-008). A daily habit counts from the first day it was
- * done, so a new one doesn't spoil the past. A weekly habit only counts on the days it is done.
+ * Counts trackers and priorities (ADR-010). A daily tracker counts from the first day it was logged,
+ * so a new one doesn't spoil the past, and a paused one until the last. A weekly tracker only counts
+ * on the days it is kept.
  */
 export function dayScorer(dashboard: Dashboard, today: LocalDate): (day: LocalDate) => DayScore {
-  const habits = dashboard.habits.map((habit) => ({
-    isDaily: habit.schedule.kind === 'daily',
-    since: habit.completedDays[0] ?? today,
-    done: new Set(habit.completedDays),
-  }));
+  const trackers = dashboard.trackers.map((tracker) => {
+    const kept = new Set(keptDays(tracker));
+    const first = tracker.entries[0]?.date ?? today;
+    const last = tracker.status === 'paused' ? (tracker.entries.at(-1)?.date ?? '') : today;
+    const isDaily = tracker.schedule.kind === 'daily';
+    return {
+      isKept: (day: LocalDate) => kept.has(day),
+      counts: (day: LocalDate) => kept.has(day) || (isDaily && day >= first && day <= last),
+    };
+  });
   const logs = new Map(dashboard.days.map((log) => [log.date, log]));
   return (day) => {
     const results = [
-      ...habits
-        .filter((habit) => habit.done.has(day) || (habit.isDaily && day >= habit.since))
-        .map((habit) => habit.done.has(day)),
+      ...trackers.filter((tracker) => tracker.counts(day)).map((tracker) => tracker.isKept(day)),
       ...(logs.get(day)?.priorities ?? [])
         .filter((priority) => priority.title.trim())
         .map((priority) => priority.done),

@@ -6,8 +6,8 @@ A dashboard and tracker for your days, habits and goals, built with Angular. It 
 
 ## Pages
 
-- **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
-- **Habits:** daily or weekly targets, streaks and 12 weeks of boxes you can correct.
+- **Today:** what is next, three priorities, the run sheet, habits and the next step of each goal.
+- **Habits:** a tick, a minimum or a limit, every day or some days a week, with categories, streaks and 12 weeks of boxes you can correct.
 - **Week:** a review of eight parts of life, and a timetable where you drag to add, move or resize an event.
 - **Goals:** a picture that fills with colour as you finish steps.
 - **Year:** a box for every day, stronger the more you did.

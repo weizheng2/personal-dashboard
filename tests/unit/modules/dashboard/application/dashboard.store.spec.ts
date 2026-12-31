@@ -7,7 +7,7 @@ describe('DashboardStore', () => {
   it('should start with valid sample data and save it', async () => {
     const { store, storage } = await setupApplication(null);
     expect(store.status()).toBe('ready');
-    expect(store.dashboard().habits.length).toBeGreaterThan(0);
+    expect(store.dashboard().trackers.length).toBeGreaterThan(0);
     expect(await storage.load()).toEqual(store.dashboard());
     expect(parseDashboard(store.dashboard())).toEqual(store.dashboard());
   });
