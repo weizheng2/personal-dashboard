@@ -138,13 +138,34 @@ describe('TodayPage', () => {
         ],
       }),
     );
-    const rows = [...page.querySelectorAll('app-day-list li')].map((row) =>
+    const rows = [...page.querySelectorAll('app-day-list button')].map((row) =>
       [...row.children].map((cell) => cell.textContent),
     );
-    expect(rows).toEqual([
-      ['–', 'Yesterday', 'Sun'],
-      ['6.5', '20 Dec', 'Rain'],
-    ]);
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toEqual(['–', 'Yesterday', 'Sun']);
+    expect(rows[1]).toEqual(['–', '28 Dec', 'Nothing written yet']);
+  });
+
+  it('should change the score of yesterday and go back to today', async () => {
+    const { page, fixture } = await open(aDashboard());
+    document.body.append(page);
+    page.querySelector<HTMLButtonElement>('app-day-list button')?.click();
+    await fixture.whenStable();
+    const title = () => page.querySelector('app-day-card h2')?.textContent;
+    const score = page.querySelector<HTMLInputElement>('.score input');
+    if (!score) throw new Error('The score is missing');
+    expect(title()).toBe('How was yesterday?');
+    expect(document.activeElement).toBe(score);
+    score.value = '6';
+    score.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(page.querySelector('app-day-list .score')?.textContent).toBe('6');
+
+    [...page.querySelectorAll<HTMLButtonElement>('app-day-card button')].at(-1)?.click();
+    await fixture.whenStable();
+    expect(title()).toBe('How was today?');
+    expect(score.value).toBe('');
+    page.remove();
   });
 
   it('should invite you to start when there is nothing yet', async () => {

@@ -37,14 +37,21 @@ export class TrackersService {
   readonly current = computed(() =>
     this.ordered().filter((tracker) => tracker.status !== 'paused'),
   );
-  readonly progress = computed(() => {
-    const due = this.current().filter((tracker) => isDueOn(tracker, this.today()));
+  readonly progress = computed(() => this.progressOn(this.today()));
+
+  /** A past day only asks for what was already being logged. */
+  progressOn(day: LocalDate): { done: number; total: number; open: Tracker[] } {
+    const today = this.today();
+    const due = this.current().filter(
+      (tracker) =>
+        (day === today || (tracker.entries[0]?.date ?? today) <= day) && isDueOn(tracker, day),
+    );
     return {
-      done: due.filter((tracker) => isKeptOn(tracker, this.today())).length,
+      done: due.filter((tracker) => isKeptOn(tracker, day)).length,
       total: due.length,
-      open: due.filter((tracker) => isOpenOn(tracker, this.today())),
+      open: due.filter((tracker) => isOpenOn(tracker, day)),
     };
-  });
+  }
 
   async toggle(id: string, day: LocalDate): Promise<void> {
     await this.changeOne(id, (tracker) => toggleDay(tracker, day, this.today()));

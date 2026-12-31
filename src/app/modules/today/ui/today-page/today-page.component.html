@@ -33,13 +33,22 @@
           <h2 id="earlier-title">Earlier days</h2>
           <a class="small" routerLink="/year">All days</a>
         </div>
-        <app-day-list [logs]="lastDays()" [short]="true" />
+        <app-day-list
+          [logs]="lastDays()"
+          [short]="true"
+          [chosen]="day()"
+          (dayChosen)="choose($event)"
+        />
       </section>
     </div>
   </div>
 
   <aside aria-label="The day">
-    <app-day-card />
+    <app-day-card
+      [day]="day()"
+      [closeLabel]="day() ? 'Back to today' : ''"
+      (closed)="choose(null)"
+    />
     <app-calendar-card />
 
     <section class="card" aria-labelledby="steps-title">

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { daysBetween, startOfWeek } from '@shared/domain/local-date';
+import { scoreLevel } from '@modules/today/domain/day-log';
+import { daysBetween, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Year, YearDay } from '../../domain/year';
 import { formatMonth, formatShortDay } from '@shared/ui/format';
 
@@ -15,6 +16,8 @@ const HALF = 27;
 })
 export class YearGrid {
   readonly year = input.required<Year>();
+  /** Shows how each day felt instead of what got done. */
+  readonly scores = input<ReadonlyMap<LocalDate, number> | null>(null);
   readonly hasLegend = input(true);
 
   protected readonly levels = [0, 1, 2, 3, 4];
@@ -24,16 +27,18 @@ export class YearGrid {
     const [first] = days;
     if (!first) return [];
     const monday = startOfWeek(first.date);
+    const scores = this.scores();
     return days.map((day) => {
       const index = daysBetween(monday, day.date);
       const week = Math.floor(index / 7);
       const isSecondHalf = week >= HALF;
+      const score = scores?.get(day.date) ?? null;
       return {
         ...day,
-        level: levelOf(day),
+        level: scores ? scoreLevel(score) : levelOf(day),
         title: day.isFuture
           ? ''
-          : `${formatShortDay(day.date)}: ${Math.round(day.ratio * 100)}% done`,
+          : `${formatShortDay(day.date)}: ${scores ? (score ?? 'no score') : `${Math.round(day.ratio * 100)}% done`}`,
         month: day.date.endsWith('-01') ? formatMonth(day.date) : '',
         column: week + 1,
         row: (index % 7) + 2,

@@ -1,11 +1,17 @@
 <ul>
   @for (day of days(); track day.date) {
     <li>
-      <span class="score">{{ day.score ?? '–' }}</span>
-      <span class="date small">{{ day.name }}</span>
-      <span class="recap small muted" [class.short]="short()">{{ day.recap }}</span>
+      <button
+        type="button"
+        [attr.aria-pressed]="day.date === chosen()"
+        (click)="dayChosen.emit(day.date)"
+      >
+        <span class="score">{{ day.score ?? '–' }}</span>
+        <span class="date small">{{ day.name }}</span>
+        <span class="recap small muted" [class.short]="short()">{{ day.text }}</span>
+      </button>
     </li>
   } @empty {
-    <li class="muted small empty">The scores and recaps of your days show up here</li>
+    <li class="muted small">The scores and recaps of your days show up here</li>
   }
 </ul>

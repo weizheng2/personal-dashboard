@@ -34,3 +34,11 @@ export function changeLog(
     (a, b) => (a.date < b.date ? -1 : 1),
   );
 }
+
+/** From 0 without a score to 4 for the best days. */
+export function scoreLevel(score: number | null): number {
+  if (score === null) return 0;
+  if (score < 4) return 1;
+  if (score < 6) return 2;
+  return score < 8 ? 3 : 4;
+}

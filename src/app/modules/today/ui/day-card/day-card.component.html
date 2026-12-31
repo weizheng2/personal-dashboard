@@ -1,5 +1,5 @@
 <label>
-  <h2>How was today?</h2>
+  <h2>How was {{ name() }}?</h2>
   <span class="score">
     <input
       #score
@@ -8,7 +8,7 @@
       step="0.1"
       inputmode="decimal"
       placeholder="–"
-      aria-label="Score of today, from 1 to 10"
+      [attr.aria-label]="'Score of ' + name() + ', from 1 to 10'"
       [min]="minScore"
       [max]="maxScore"
       [value]="log().score ?? ''"
@@ -21,7 +21,7 @@
   #recap
   class="input"
   rows="2"
-  aria-label="Recap of today"
+  [attr.aria-label]="'Recap of ' + name()"
   placeholder="What went well, what didn't"
   [maxLength]="maxRecap"
   [value]="log().recap"
@@ -29,5 +29,8 @@
 ></textarea>
 <div class="actions">
   <button type="button" class="button copy" (click)="copy()">Copy</button>
+  @if (closeLabel()) {
+    <button type="button" class="button" (click)="closed.emit()">{{ closeLabel() }}</button>
+  }
   <span class="muted small" role="status">{{ message() }}</span>
 </div>

@@ -8,3 +8,14 @@
   display: inline-block;
   margin: var(--space-2) var(--space-1) 0 0;
 }
+
+.switch {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border-color: transparent;
+  font-size: var(--text-small);
+}
+
+.switch[aria-pressed='true'] {
+  background: var(--soft);
+}
