@@ -1,11 +1,17 @@
-<section class="card" aria-label="Timetable" [style.--hours]="hours().length">
+<section
+  class="card"
+  aria-label="Timetable"
+  [class.dragging]="isDragging()"
+  [style.--hours]="hours.length"
+>
   <div class="hours muted" aria-hidden="true">
-    @for (hour of hours(); track hour.hour) {
+    @for (hour of hours; track hour.hour) {
       <span>{{ hour.label }}</span>
     }
+    <span>{{ midnight }}</span>
   </div>
   @for (day of days(); track day.date; let index = $index) {
-    <section class="day" [class.today]="day.date === today()">
+    <section class="day" [class.today]="day.date === today()" [class.covered]="day.isCovered">
       <header>
         <h2>
           {{ day.weekday }} <span class="number">{{ day.dayOfMonth }}</span>
@@ -20,20 +26,47 @@
           +
         </button>
       </header>
+      @if (day.allDay; as event) {
+        <button
+          type="button"
+          class="fill"
+          tabindex="-1"
+          aria-hidden="true"
+          [class.preview]="day.isAllDayPreview"
+          (click)="edit(event, day.date)"
+          (pointerdown)="dragEvent($event, event, day.date)"
+        ></button>
+      } @else if (day.isCovered) {
+        <div class="fill draft" aria-hidden="true" (pointerdown)="dragDraft($event)"></div>
+      }
       <ul class="loose">
-        @for (event of day.allDay; track event.id) {
+        @for (item of day.loose; track item.event.id) {
           <li>
             <button
               type="button"
               class="event"
-              [attr.data-event]="event.id"
+              [attr.data-event]="item.event.id"
               [attr.data-day]="day.date"
-              [class.done]="event.doneDays.includes(day.date)"
-              (click)="edit(event, day.date)"
+              [class.joined]="item.event.id === day.allDay?.id"
+              [class.preview]="item.isPreview"
+              (click)="edit(item.event, day.date)"
+              (pointerdown)="dragEvent($event, item.event, day.date)"
             >
-              {{ event.title }}
+              <span class="name">{{ item.event.title }}</span>
+              @if (item.time) {
+                <span class="time">{{ item.time }}</span>
+              }
             </button>
           </li>
+        }
+        @if (draft(); as draft) {
+          @if (draft.isLoose && draft.date === day.date) {
+            <li class="draft" aria-hidden="true">
+              <div class="event" [class.joined]="!day.allDay" (pointerdown)="dragDraft($event)">
+                <span class="name">{{ draft.title }}</span>
+              </div>
+            </li>
+          }
         }
         @for (task of day.due; track task.id) {
           <li class="due" [class.done]="task.status === 'done'">Due: {{ task.title }}</li>
@@ -48,6 +81,7 @@
               [attr.data-slot]="slot.id"
               [tabindex]="slot.id === tabStop() ? 0 : -1"
               (click)="addAt($event, day.date, slot.hour)"
+              (pointerdown)="dragNew($event, day.date)"
               (focus)="focusSlot(day.date, slot.hour)"
               (keydown)="moveSlot($event, day.date, slot.hour)"
             ></button>
@@ -67,28 +101,37 @@
                 [title]="item.event.title + ', ' + item.time"
                 [attr.data-event]="item.event.id"
                 [attr.data-day]="day.date"
-                [class.repeats]="item.event.repeat !== 'never'"
-                [class.done]="item.done"
+                [class.preview]="item.isPreview"
                 [class.tight]="item.height < 1.5"
                 [class.short]="item.height < 1"
                 (click)="edit(item.event, day.date)"
+                (pointerdown)="dragEvent($event, item.event, day.date)"
               >
                 <span class="name">{{ item.event.title }}</span>
                 <span class="time">{{ item.time }}</span>
-                @if (item.done) {
-                  <span class="visually-hidden">, done</span>
-                }
+                <span class="edge" aria-hidden="true"></span>
               </button>
             </li>
           }
-          @if (editor(); as editor) {
-            @if (editor.id === null && editor.date === day.date) {
+          @if (draft(); as draft) {
+            @if (!draft.isLoose && draft.date === day.date) {
               <li
                 class="draft"
                 aria-hidden="true"
-                [style.--top]="editor.top"
-                [style.--height]="1"
-              ></li>
+                [style.--top]="draft.top"
+                [style.--height]="draft.height"
+              >
+                <div
+                  class="event"
+                  [class.tight]="draft.height < 1.5"
+                  [class.short]="draft.height < 1"
+                  (pointerdown)="dragDraft($event)"
+                >
+                  <span class="name">{{ draft.title }}</span>
+                  <span class="time">{{ draft.time }}</span>
+                  <span class="edge"></span>
+                </div>
+              </li>
             }
           }
           @if (day.date === today() && nowHours() !== null) {
@@ -101,38 +144,55 @@
               class="editor card"
               role="group"
               [attr.aria-label]="
-                (editor.id === null ? 'New event on ' : 'Edit event on ') + editor.day
+                (editor.id === null ? 'New event on ' : 'Edit event on ') + editor.dayName
               "
               [class.before]="index > 3"
+              [class.question]="!editor.hasForm"
               [style.--top]="editor.top"
               (keydown.escape)="close(editor)"
             >
-              <p class="muted small">{{ editor.day }}</p>
-              <app-event-form
-                [event]="editor.draft"
-                [short]="editor.id === null"
-                (saved)="save(editor, $event)"
-                (cancelled)="close(editor)"
-              />
-              @if (editor.id; as id) {
-                <div class="actions">
-                  <button
-                    type="button"
-                    class="button"
-                    [attr.aria-pressed]="editor.done"
-                    (click)="toggle(id, editor.date)"
-                  >
-                    {{ editor.done ? 'Done' : 'Mark as done' }}
-                  </button>
-                  <app-confirm-button
-                    label="Delete"
-                    [question]="
-                      editor.repeats ? 'Delete it from every week?' : 'Delete this event?'
-                    "
-                    confirmLabel="Delete it"
-                    (confirmed)="remove(id, editor.date)"
-                  />
-                </div>
+              @if (editor.hasForm) {
+                <app-event-form
+                  [event]="editor.draft"
+                  [isConfirming]="isDeleting() || editor.question !== null"
+                  (changed)="type($event)"
+                  (saved)="save(editor, $event)"
+                  (cancelled)="close(editor)"
+                >
+                  @if (editor.question; as question) {
+                    <app-repeat-choice
+                      [question]="question"
+                      (chosen)="answer(editor, $event)"
+                      (cancelled)="cancelQuestion(editor)"
+                    />
+                  } @else if (editor.repeats) {
+                    <button
+                      type="button"
+                      class="button square bin"
+                      aria-label="Delete"
+                      title="Delete"
+                      (click)="askDelete()"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="bin" /></svg>
+                    </button>
+                  } @else if (editor.id !== null) {
+                    <app-confirm-button
+                      [class.asking]="isDeleting()"
+                      label="Delete"
+                      [icon]="bin"
+                      question="Delete this event?"
+                      confirmLabel="Delete it"
+                      [(asking)]="isDeleting"
+                      (confirmed)="remove(editor, 'all')"
+                    />
+                  }
+                </app-event-form>
+              } @else if (editor.question; as question) {
+                <app-repeat-choice
+                  [question]="question"
+                  (chosen)="answer(editor, $event)"
+                  (cancelled)="cancelQuestion(editor)"
+                />
               }
             </div>
           }
@@ -141,4 +201,7 @@
     </section>
   }
 </section>
-<p class="tip muted small">Choose an empty time to add an event, or an event to change it</p>
+<p class="tip muted small">
+  Choose or drag over an empty time to add an event. Drag an event to move it, or its lower edge to
+  change when it ends
+</p>

@@ -23,7 +23,32 @@ async function open(dashboard: Dashboard) {
   };
   const day = (index: number) => page.querySelectorAll('.day')[index]?.textContent;
   const slot = (id: string) => page.querySelector<HTMLElement>(`[data-slot="${id}"]`);
-  return { page, press, openEvent, slot, day, fixture, store };
+  /** Lays out the days as columns of 100 by 576 pixels, so an hour is 32 pixels. */
+  const drag = async (target: Element | null | undefined, from: number[], to: number[]) => {
+    page.querySelectorAll('.slots').forEach((column, index) => {
+      column.getBoundingClientRect = () => new DOMRect(index * 100, 0, 100, 576);
+    });
+    const send = (type: string, [clientX, clientY]: number[], on: EventTarget = document) =>
+      on.dispatchEvent(new MouseEvent(type, { clientX, clientY, bubbles: true }));
+    if (!target) throw new Error('There is nothing to drag');
+    send('pointerdown', from, target);
+    send('pointermove', to);
+    await fixture.whenStable();
+    send('pointerup', to);
+    // As a browser does, on what the press and the release have in common.
+    send('click', to, page.querySelector('.times') ?? page);
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+  };
+  const fill = async (name: string, value: string, type = 'change') => {
+    const field = page.querySelector<HTMLInputElement>(`[name=${name}]`);
+    if (!field) throw new Error(`There is no ${name}`);
+    field.value = value;
+    field.dispatchEvent(new Event(type));
+    await fixture.whenStable();
+  };
+  const value = (name: string) => page.querySelector<HTMLInputElement>(`[name=${name}]`)?.value;
+  return { page, press, openEvent, slot, day, drag, fill, value, fixture, store };
 }
 
 describe('WeekPage', () => {
@@ -44,29 +69,28 @@ describe('WeekPage', () => {
     expect(page.querySelector('h1')?.textContent).toBe('28 Dec to 3 Jan');
   });
 
-  it('should add hours when something falls outside the usual day', async () => {
-    const early = await open(aDashboard({ events: [anEvent({ start: 5 * 60 + 30 })] }));
-    expect(early.page.querySelector('.hours span')?.textContent).toBe('05:00');
-    expect(
-      early.page.querySelector<HTMLElement>('.times li')?.style.getPropertyValue('--top'),
-    ).toBe('0.5');
+  it('should show 6:00 to midnight, and earlier events above', async () => {
+    const { page, drag, store } = await open(
+      aDashboard({ events: [anEvent({ start: 5 * 60 }), anEvent({ id: 'late', start: 6 * 60 })] }),
+    );
+    const hours = [...page.querySelectorAll('.hours span')].map((hour) => hour.textContent);
+    expect([hours[0], hours.at(-1), hours.length]).toEqual(['06:00', '00:00', 19]);
+    expect(page.querySelector('.loose .event')?.textContent).toContain('05:00');
+    expect(page.querySelector<HTMLElement>('.times li')?.style.getPropertyValue('--top')).toBe('0');
+    await drag(page.querySelector('.loose .event'), [250, -10], [350, -10]);
+    expect(store.dashboard().events[0]).toMatchObject({ date: '2026-12-31', start: 5 * 60 });
   });
 
   it('should edit an event and give focus back to it', async () => {
-    const { page, press, openEvent, fixture, store } = await open(
+    const { page, press, openEvent, fill, value, fixture, store } = await open(
       aDashboard({ events: [anEvent()] }),
     );
     await openEvent();
-    const time = page.querySelector<HTMLInputElement>('input[name=time]');
-    if (!time) throw new Error('The form is missing');
-    time.value = '18:45';
-    time.dispatchEvent(new Event('change'));
-    await press('Mark as done');
+    await fill('start', String(18 * 60 + 45));
+    expect(value('end')).toBe(String(19 * 60 + 45));
     await press('Save');
     await fixture.whenStable();
-    expect(store.dashboard().events).toEqual([
-      anEvent({ start: 18 * 60 + 45, doneDays: [localDate('2026-12-30')] }),
-    ]);
+    expect(store.dashboard().events).toEqual([anEvent({ start: 18 * 60 + 45 })]);
     expect(document.activeElement).toBe(page.querySelector('[data-event]'));
   });
 
@@ -82,12 +106,84 @@ describe('WeekPage', () => {
   });
 
   it('should keep focus on the page when an event is deleted', async () => {
-    const { press, openEvent, slot, store } = await open(aDashboard({ events: [anEvent()] }));
+    const { page, press, openEvent, slot, store } = await open(aDashboard({ events: [anEvent()] }));
     await openEvent();
     await press('Delete');
+    expect(page.querySelector('[type=submit]')).toBeNull();
     await press('Delete it');
     expect(store.dashboard().events).toEqual([]);
     expect(document.activeElement).toBe(slot('2026-12-30 9'));
+  });
+
+  it('should delete one day of a repeating event, the later ones or all', async () => {
+    const { page, press, fixture } = await open(
+      aDashboard({ events: [anEvent({ repeat: 'daily' })] }),
+    );
+    const shown = () =>
+      [...page.querySelectorAll<HTMLElement>('[data-event]')].map((event) => event.dataset['day']);
+    const remove = async (day: string, answer: string) => {
+      page.querySelector<HTMLElement>(`[data-event][data-day="${day}"]`)?.click();
+      await fixture.whenStable();
+      await press('Delete');
+      expect(document.activeElement?.textContent.trim()).toBe('Keep');
+      await press(answer);
+    };
+    await remove('2026-12-31', 'This');
+    expect(shown()).toEqual(['2026-12-30', '2027-01-01', '2027-01-02', '2027-01-03']);
+    await remove('2027-01-02', 'This and later');
+    expect(shown()).toEqual(['2026-12-30', '2027-01-01']);
+    await remove('2027-01-01', 'All');
+    expect(shown()).toEqual([]);
+  });
+
+  it('should ask which days to change, but not when nothing changed', async () => {
+    const { page, press, openEvent, fill, value, store } = await open(
+      aDashboard({ events: [anEvent({ repeat: 'weekly' })] }),
+    );
+    await openEvent();
+    await press('Save');
+    expect(page.querySelector('.editor')).toBeNull();
+    await openEvent();
+    await fill('start', '600');
+    await press('Save');
+    page.querySelector<HTMLElement>('.keep')?.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(value('start')).toBe('600');
+    await press('Save');
+    await press('This');
+    expect(store.dashboard().events).toMatchObject([
+      { start: 540, skippedDays: ['2026-12-30'] },
+      { start: 600, date: '2026-12-30', repeat: 'never' },
+    ]);
+  });
+
+  it('should ask after dragging a weekly event, and put it back when cancelled', async () => {
+    const events = [anEvent({ repeat: 'weekly' })];
+    const { page, press, drag, fixture, store } = await open(aDashboard({ events }));
+    const day = () => page.querySelector<HTMLElement>('[data-event]')?.dataset['day'];
+    await drag(page.querySelector('[data-event]'), [250, 70], [450, 102]);
+    expect(day()).toBe('2027-01-01');
+    expect(store.dashboard().events).toEqual(events);
+    page.querySelector<HTMLElement>('.keep')?.click();
+    await fixture.whenStable();
+    expect(day()).toBe('2026-12-30');
+    await drag(page.querySelector('[data-event]'), [250, 70], [450, 102]);
+    await press('All');
+    expect(store.dashboard().events).toEqual([
+      anEvent({ repeat: 'weekly', date: localDate('2027-01-01'), start: 600 }),
+    ]);
+  });
+
+  it('should move one day of a daily event to another day without asking', async () => {
+    const { page, drag, store } = await open(
+      aDashboard({ events: [anEvent({ repeat: 'daily' })] }),
+    );
+    await drag(page.querySelector('[data-event]'), [250, 70], [350, 102]);
+    expect(page.querySelector('.editor')).toBeNull();
+    expect(store.dashboard().events).toMatchObject([
+      { repeat: 'daily', skippedDays: ['2026-12-30'] },
+      { repeat: 'never', date: '2026-12-31', start: 600 },
+    ]);
   });
 
   it('should add an event at the time that was chosen', async () => {
@@ -121,16 +217,95 @@ describe('WeekPage', () => {
     Object.defineProperty(click, 'offsetY', { value: 20 });
     target.dispatchEvent(click);
     await fixture.whenStable();
-    expect(page.querySelector<HTMLInputElement>('input[name=time]')?.value).toBe('18:30');
+    expect(page.querySelector<HTMLSelectElement>('[name=start]')?.value).toBe(String(18 * 60 + 30));
   });
 
-  it('should show the day and repetition of a new event only when asked', async () => {
-    const { page, press, slot, fixture } = await open(aDashboard());
+  it('should set the day, both times and the repetition of a new event', async () => {
+    const { page, press, slot, fill, value, fixture, store } = await open(aDashboard());
     slot('2026-12-30 10')?.click();
     await fixture.whenStable();
-    expect(page.querySelector('input[name=date]')).toBeNull();
-    await press('More options');
-    expect(document.activeElement).toBe(page.querySelector('input[name=date]'));
+    expect([value('date'), value('start'), value('end')]).toEqual(['2026-12-30', '600', '660']);
+    await fill('title', 'Choir', 'input');
+    await fill('end', '1440');
+    await fill('date', '2026-12-31');
+    await fill('repeat', 'weekly');
+    expect(page.querySelector('.draft')?.textContent).toContain('Choir');
+    await press('Save');
+    expect(store.dashboard().events).toMatchObject([
+      { title: 'Choir', date: '2026-12-31', start: 600, minutes: 840, repeat: 'weekly' },
+    ]);
+  });
+
+  it('should offer ends by the quarter for an hour, then by the half hour', async () => {
+    const { page, openEvent } = await open(aDashboard({ events: [anEvent({ minutes: 80 })] }));
+    await openEvent();
+    const ends = [...page.querySelectorAll('[name=end] option')].map((o) => o.textContent.trim());
+    expect(ends.slice(0, 8)).toEqual([
+      '09:15 (15 min)',
+      '09:30 (30 min)',
+      '09:45 (45 min)',
+      '10:00 (1 h)',
+      '10:20 (1:20)',
+      '10:30 (1.5 h)',
+      '11:00 (2 h)',
+      '11:30 (2.5 h)',
+    ]);
+    expect(ends.at(-1)).toBe('00:00 (15 h)');
+  });
+
+  it('should fill the day of an all-day event and move it to another day', async () => {
+    const { page, drag, value, fixture, store } = await open(
+      aDashboard({ events: [anEvent({ start: null })] }),
+    );
+    const covered = () => [...page.querySelectorAll('.day')].map((d) => d.matches('.covered'));
+    expect(covered().indexOf(true)).toBe(2);
+    await drag(page.querySelector('[data-event]'), [250, -10], [450, 60]);
+    expect(store.dashboard().events).toEqual([
+      anEvent({ start: null, date: localDate('2027-01-01') }),
+    ]);
+    expect(covered().indexOf(true)).toBe(4);
+    await drag(page.querySelector('.fill'), [450, 300], [350, 300]);
+    expect(covered().indexOf(true)).toBe(3);
+    page.querySelector<HTMLElement>('.fill')?.click();
+    await fixture.whenStable();
+    expect(value('title')).toBe(anEvent().title);
+  });
+
+  it('should keep the times while an event lasts all day', async () => {
+    const { page, openEvent, value, fixture } = await open(aDashboard({ events: [anEvent()] }));
+    await openEvent();
+    const allDay = page.querySelector<HTMLInputElement>('[name=all-day]');
+    allDay?.click();
+    await fixture.whenStable();
+    expect(value('start')).toBeUndefined();
+    allDay?.click();
+    await fixture.whenStable();
+    expect([value('start'), value('end')]).toEqual(['540', '600']);
+  });
+
+  it('should add an event by dragging, and drag it again before saving', async () => {
+    const { page, press, slot, drag, fill, value, store } = await open(aDashboard());
+    await drag(slot('2026-12-30 10'), [250, 128], [250, 176]);
+    expect([value('start'), value('end')]).toEqual(['600', '690']);
+    await fill('title', 'Film', 'input');
+    await drag(page.querySelector('.draft .event'), [250, 100], [350, 132]);
+    expect([value('title'), value('date')]).toEqual(['Film', '2026-12-31']);
+    await press('Save');
+    expect(store.dashboard().events).toMatchObject([
+      { title: 'Film', date: '2026-12-31', start: 660, minutes: 90 },
+    ]);
+  });
+
+  it('should move an event by dragging it, and change its end by the lower edge', async () => {
+    const { page, drag, store } = await open(aDashboard({ events: [anEvent()] }));
+    await drag(page.querySelector('[data-event]'), [250, 70], [450, 102]);
+    expect(store.dashboard().events).toEqual([
+      anEvent({ date: localDate('2027-01-01'), start: 600 }),
+    ]);
+    expect(document.activeElement).toBe(page.querySelector('[data-event]'));
+    await drag(page.querySelector('[data-event] .edge'), [450, 127], [450, 143]);
+    expect(store.dashboard().events).toMatchObject([{ start: 600, minutes: 90 }]);
+    expect(page.querySelector('.editor')).toBeNull();
   });
 
   it('should close with Escape and give focus back to the chosen time', async () => {
@@ -144,6 +319,26 @@ describe('WeekPage', () => {
     expect(page.querySelector('.editor')).toBeNull();
     expect(document.activeElement).toBe(slot('2026-12-30 10'));
     expect(store.dashboard().events).toEqual([]);
+  });
+
+  it('should close when something outside is clicked, and open another event', async () => {
+    const { page, openEvent, slot, fixture } = await open(aDashboard({ events: [anEvent()] }));
+    const click = async (id: string) => {
+      slot(id)?.click();
+      await fixture.whenStable();
+    };
+    await click('2026-12-30 14');
+    page.querySelector<HTMLElement>('.editor [name=title]')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.editor')).not.toBeNull();
+    await click('2026-12-31 14');
+    expect(page.querySelector('.editor')).toBeNull();
+    await click('2026-12-31 14');
+    await openEvent();
+    expect(page.querySelector<HTMLInputElement>('[name=title]')?.value).toBe(anEvent().title);
+    page.querySelector('h1')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.editor')).toBeNull();
   });
 
   it('should have one tab stop among the empty times and move with the arrow keys', async () => {

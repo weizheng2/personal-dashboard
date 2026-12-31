@@ -8,13 +8,3 @@
   width: 2.25rem;
   padding: 0;
 }
-
-svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}

@@ -8,7 +8,7 @@ A dashboard and tracker for your days, habits, tasks and goals, built with Angul
 
 - **Today:** what is next, three priorities, the run sheet, water, sleep, exercise, habits and the next step of each goal.
 - **Habits:** daily or weekly targets, streaks and 12 weeks of boxes you can correct.
-- **Week:** a review of eight parts of life, and a timetable where you choose an empty time to add an event.
+- **Week:** a review of eight parts of life, and a timetable where you drag to add, move or resize an event.
 - **Tasks:** a board with projects and dates.
 - **Goals:** a picture that fills with colour as you finish steps.
 - **Year:** a box for every day, stronger the more you did.

@@ -1,4 +1,3 @@
-import { occursOn } from '@modules/week/domain/calendar-event';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { addDays, daysBetween, localDate, LocalDate } from '@shared/domain/local-date';
 import { countRuns } from '@modules/habits/domain/streak';
@@ -23,7 +22,7 @@ export interface Year {
 }
 
 /**
- * Counts habits, priorities and events (ADR-005). A daily habit counts from the first day it was
+ * Counts habits and priorities (ADR-008). A daily habit counts from the first day it was
  * done, so a new one doesn't spoil the past. A weekly habit only counts on the days it is done.
  */
 export function dayScorer(dashboard: Dashboard, today: LocalDate): (day: LocalDate) => DayScore {
@@ -41,9 +40,6 @@ export function dayScorer(dashboard: Dashboard, today: LocalDate): (day: LocalDa
       ...(logs.get(day)?.priorities ?? [])
         .filter((priority) => priority.title.trim())
         .map((priority) => priority.done),
-      ...dashboard.events
-        .filter((event) => occursOn(event, day))
-        .map((event) => event.doneDays.includes(day)),
     ];
     return { done: results.filter(Boolean).length, total: results.length };
   };

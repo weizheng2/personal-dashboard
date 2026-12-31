@@ -155,7 +155,16 @@ function event(
   minutes: number,
   repeat: CalendarEvent['repeat'],
 ): CalendarEvent {
-  return { id: `sample-event-${id}`, title, date, start, minutes, repeat, doneDays: [] };
+  return {
+    id: `sample-event-${id}`,
+    title,
+    date,
+    start,
+    minutes,
+    repeat,
+    skippedDays: [],
+    until: null,
+  };
 }
 
 function history(today: LocalDate, isDone: (daysAgo: number) => boolean): LocalDate[] {

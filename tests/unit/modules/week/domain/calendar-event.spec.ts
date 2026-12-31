@@ -1,10 +1,13 @@
 import { anEvent, days } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import {
+  changeFrom,
   endOf,
+  EventDraft,
   eventsOn,
   placeEvents,
-  toggleEvent,
+  removeFrom,
+  Scope,
   weekDays,
 } from '@modules/week/domain/calendar-event';
 
@@ -22,10 +25,60 @@ describe('calendar events', () => {
     expect(ids(NEXT_WEEK)).toEqual(['daily', 'weekly']);
   });
 
-  it('should tick only one day of a repeating event', () => {
-    const event = toggleEvent(anEvent({ repeat: 'weekly' }), TODAY);
-    expect(event.doneDays).toEqual([TODAY]);
-    expect(toggleEvent(event, TODAY).doneDays).toEqual([]);
+  it('should delete one day, the later ones or all of them', () => {
+    const event = anEvent({ date: TODAY, repeat: 'weekly' });
+    const [one] = removeFrom(event, TODAY, 'this');
+    expect(one && eventsOn([one], TODAY)).toEqual([]);
+    expect(one && eventsOn([one], NEXT_WEEK)).toEqual([one]);
+    const [ended] = removeFrom(event, NEXT_WEEK, 'following');
+    expect(ended && eventsOn([ended], TODAY)).toEqual([ended]);
+    expect(ended && eventsOn([ended], NEXT_WEEK)).toEqual([]);
+    expect(removeFrom(event, NEXT_WEEK, 'all')).toEqual([]);
+  });
+
+  it('should leave nothing behind when no day is left', () => {
+    const event = anEvent({ date: TODAY, repeat: 'weekly' });
+    expect(removeFrom(event, TODAY, 'following')).toEqual([]);
+    const [first] = removeFrom(event, TODAY, 'this');
+    expect(first && removeFrom(first, NEXT_WEEK, 'following')).toEqual([]);
+  });
+
+  describe('changing a weekly event', () => {
+    const later = localDate('2027-01-13');
+    const weekly = anEvent({ date: TODAY, repeat: 'weekly', skippedDays: [later] });
+    const change = (scope: Scope, draft: Partial<EventDraft> = {}) => {
+      const { title, start, minutes, repeat } = weekly;
+      const moved = { title, start, minutes, repeat, date: localDate('2027-01-07'), ...draft };
+      return changeFrom(weekly, NEXT_WEEK, moved, scope, 'new');
+    };
+
+    it('should move only one day', () => {
+      expect(change('this')).toEqual([
+        { ...weekly, skippedDays: [NEXT_WEEK, later] },
+        anEvent({ id: 'new', date: localDate('2027-01-07') }),
+      ]);
+    });
+
+    it('should move the later days, with the deleted ones', () => {
+      const skippedDays = days('2027-01-14');
+      expect(change('following')).toEqual([
+        { ...weekly, until: localDate('2027-01-05') },
+        { ...weekly, id: 'new', date: '2027-01-07', skippedDays },
+      ]);
+    });
+
+    it('should move every day, with the deleted ones', () => {
+      expect(change('all')).toEqual([
+        { ...weekly, date: TOMORROW, skippedDays: days('2027-01-14') },
+      ]);
+    });
+
+    it('should keep the days before when it repeats in another way', () => {
+      expect(change('all', { repeat: 'never', date: NEXT_WEEK })).toEqual([
+        { ...weekly, until: localDate('2027-01-05') },
+        anEvent({ id: 'new', date: NEXT_WEEK }),
+      ]);
+    });
   });
 
   it('should put overlapping events side by side and reuse the full width afterwards', () => {

@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { injectFocus } from '../inject-focus';
 
 /** Asks once more, in place, before doing something that can't be undone. */
@@ -9,11 +9,14 @@ import { injectFocus } from '../inject-focus';
 })
 export class ConfirmButton {
   readonly label = input.required<string>();
+  /** The path of an icon to show instead of the label. */
+  readonly icon = input<string>();
   readonly question = input.required<string>();
   readonly confirmLabel = input.required<string>();
   readonly confirmed = output();
 
-  protected readonly asking = signal(false);
+  /** Lets the page make room for the question. */
+  readonly asking = model(false);
   private readonly focus = injectFocus();
 
   protected ask(): void {
@@ -26,7 +29,9 @@ export class ConfirmButton {
     this.focus('button');
   }
 
-  protected confirm(): void {
+  /** The question may open under the pointer, so the rest of a double click doesn't count. */
+  protected confirm(click: MouseEvent): void {
+    if (click.detail > 1) return;
     this.close();
     this.confirmed.emit();
   }

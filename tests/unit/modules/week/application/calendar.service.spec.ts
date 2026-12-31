@@ -14,14 +14,16 @@ describe('CalendarService', () => {
     expect(service.events()).toEqual([anEvent({ id: id ?? '' })]);
   });
 
-  it('should tick one day, edit and remove an event', async () => {
+  it('should delete one day, edit and remove an event', async () => {
     await setupApplication(aDashboard({ events: [anEvent({ repeat: 'daily' })] }));
     const service = TestBed.inject(CalendarService);
-    await service.toggle('event-1', localDate('2026-12-30'));
-    const { date, start, minutes } = anEvent();
-    await service.edit('event-1', { title: ' Row ', date, start, minutes, repeat: 'daily' });
-    expect(service.events()).toMatchObject([{ title: 'Row', doneDays: ['2026-12-30'] }]);
-    await service.remove('event-1');
+    const day = localDate('2026-12-30');
+    await service.remove('event-1', day, 'this');
+    const { start, minutes } = anEvent();
+    const draft = { title: ' Row ', date: day, start, minutes, repeat: 'daily' as const };
+    expect(await service.edit('event-1', day, draft, 'all')).toBe('event-1');
+    expect(service.events()).toMatchObject([{ title: 'Row', skippedDays: ['2026-12-30'] }]);
+    await service.remove('event-1', day, 'all');
     expect(service.events()).toEqual([]);
   });
 });

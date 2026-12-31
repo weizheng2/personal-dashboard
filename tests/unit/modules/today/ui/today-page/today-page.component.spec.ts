@@ -29,7 +29,7 @@ describe('TodayPage', () => {
     expect(habit?.textContent).toContain('1-day streak');
   });
 
-  it('should put events and due tasks on the run sheet and tick them', async () => {
+  it('should put events and due tasks on the run sheet and only tick the tasks', async () => {
     const today = localDate('2026-12-30');
     const { page, fixture } = await open(
       aDashboard({
@@ -43,12 +43,11 @@ describe('TodayPage', () => {
     expect(rows()[1]?.querySelector('.late')?.textContent).toBe('28 Dec');
     expect(page.querySelector('.next')?.textContent).toContain('in 40 min');
 
-    rows()[0]?.querySelector('input')?.click();
+    expect(rows()[0]?.querySelector('input')).toBeNull();
     rows()[1]?.querySelector('input')?.click();
     await fixture.whenStable();
-    expect(sheet?.querySelector('.card-title p')?.textContent).toBe('2 of 2 done');
-    const { events, tasks } = TestBed.inject(DashboardStore).dashboard();
-    expect(events[0]?.doneDays).toEqual([today]);
+    expect(sheet?.querySelector('.card-title p')?.textContent).toBe('1 of 1 tasks done');
+    const { tasks } = TestBed.inject(DashboardStore).dashboard();
     expect(tasks[0]).toMatchObject({ status: 'done', doneOn: today });
   });
 

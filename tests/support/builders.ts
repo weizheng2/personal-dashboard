@@ -55,7 +55,8 @@ export function anEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     start: 540,
     minutes: 60,
     repeat: 'never',
-    doneDays: [],
+    skippedDays: [],
+    until: null,
     ...overrides,
   };
 }

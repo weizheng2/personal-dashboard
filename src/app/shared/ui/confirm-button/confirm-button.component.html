@@ -1,7 +1,21 @@
 @if (asking()) {
   <span role="alert">{{ question() }}</span>
-  <button type="button" class="button danger" (click)="confirm()">{{ confirmLabel() }}</button>
   <button type="button" class="button keep" (click)="close()">Keep</button>
+  <button type="button" class="button danger" (click)="confirm($event)">
+    {{ confirmLabel() }}
+  </button>
 } @else {
-  <button type="button" class="button" (click)="ask()">{{ label() }}</button>
+  @if (icon(); as icon) {
+    <button
+      type="button"
+      class="button square"
+      [attr.aria-label]="label()"
+      [title]="label()"
+      (click)="ask()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icon" /></svg>
+    </button>
+  } @else {
+    <button type="button" class="button" (click)="ask()">{{ label() }}</button>
+  }
 }

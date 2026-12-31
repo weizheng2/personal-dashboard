@@ -13,14 +13,14 @@ const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
 
 describe('dayScorer', () => {
-  it('should count habits, written priorities and events', () => {
+  it('should count habits and written priorities, but not events', () => {
     const log = changePriority(emptyDay(TODAY), 0, { title: 'Call home', done: true });
     const dashboard = aDashboard({
       habits: [aHabit()],
       days: [log],
-      events: [anEvent({ date: TODAY, doneDays: [TODAY] })],
+      events: [anEvent({ date: TODAY })],
     });
-    expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 2, total: 3 });
+    expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 1, total: 2 });
   });
 
   it('should not count a daily habit before the first day it was done', () => {

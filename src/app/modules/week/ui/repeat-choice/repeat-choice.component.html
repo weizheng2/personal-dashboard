@@ -1,0 +1,14 @@
+<span role="alert">{{ isDelete() ? 'Delete which?' : 'Change which?' }}</span>
+<button type="button" class="button keep" (click)="cancelled.emit()">
+  {{ isDelete() ? 'Keep' : 'Cancel' }}
+</button>
+@for (scope of scopes; track scope.value) {
+  <button
+    type="button"
+    class="button"
+    [class.danger]="isDelete()"
+    (click)="choose($event, scope.value)"
+  >
+    {{ scope.label }}
+  </button>
+}

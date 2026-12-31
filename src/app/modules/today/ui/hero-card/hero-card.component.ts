@@ -40,7 +40,7 @@ export class HeroCard {
   protected readonly next = computed(() => {
     const minute = this.todayService.minute();
     const event = eventsOn(this.events(), this.today()).find(
-      ({ start, doneDays }) => (start ?? -1) >= minute && !doneDays.includes(this.today()),
+      ({ start }) => (start ?? -1) >= minute,
     );
     if (!event) return null;
     const wait = (event.start ?? 0) - minute;

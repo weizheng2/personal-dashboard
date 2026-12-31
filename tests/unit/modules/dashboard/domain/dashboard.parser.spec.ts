@@ -79,6 +79,25 @@ describe('parseDashboard', () => {
     );
   });
 
+  it('should upgrade version 5, where events were ticked', () => {
+    const { skippedDays, until, ...event } = anEvent({ repeat: 'daily' });
+    const stored = {
+      ...aDashboard(),
+      version: 5,
+      events: [{ ...event, doneDays: ['2026-12-30'] }],
+    };
+    expect([skippedDays, until]).toEqual([[], null]);
+    expect(parseDashboard(stored)).toEqual(aDashboard({ events: [anEvent({ repeat: 'daily' })] }));
+  });
+
+  it('should upgrade version 6, where events had no last day', () => {
+    const { until, ...event } = anEvent({ skippedDays: days('2026-12-30') });
+    expect(until).toBeNull();
+    expect(parseDashboard({ ...aDashboard(), version: 6, events: [event] })).toEqual(
+      aDashboard({ events: [anEvent({ skippedDays: days('2026-12-30') })] }),
+    );
+  });
+
   it('should sort days, remove repeated ones and drop unknown properties', () => {
     const habit = {
       ...aHabit(),

@@ -1,7 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { CalendarEvent, toggleEvent } from '../domain/calendar-event';
+import { CalendarEvent, changeFrom, EventDraft, removeFrom, Scope } from '../domain/calendar-event';
 import { LocalDate } from '@shared/domain/local-date';
-import { EventDraft } from '@modules/quick-add/domain/quick-add';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { newId } from '@shared/application/new-id';
 
@@ -16,26 +15,32 @@ export class CalendarService {
     const title = draft.title.trim();
     if (!title) return null;
     const id = newId();
-    await this.change((events) => [...events, { ...draft, id, title, doneDays: [] }]);
+    await this.change((events) => [
+      ...events,
+      { ...draft, id, title, skippedDays: [], until: null },
+    ]);
     return id;
   }
 
-  async edit(id: string, draft: EventDraft): Promise<void> {
-    const title = draft.title.trim();
-    if (!title) return;
+  /** Changes an event opened on one of its days. Returns the id of what changed. */
+  async edit(id: string, day: LocalDate, draft: EventDraft, scope: Scope): Promise<string> {
+    let changedId = id;
     await this.change((events) =>
-      events.map((event) => (event.id === id ? { ...event, ...draft, title } : event)),
+      events.flatMap((event) => {
+        if (event.id !== id) return [event];
+        const title = draft.title.trim() || event.title;
+        const result = changeFrom(event, day, { ...draft, title }, scope, newId());
+        changedId = result.at(-1)?.id ?? id;
+        return result;
+      }),
     );
+    return changedId;
   }
 
-  async toggle(id: string, day: LocalDate): Promise<void> {
+  async remove(id: string, day: LocalDate, scope: Scope): Promise<void> {
     await this.change((events) =>
-      events.map((event) => (event.id === id ? toggleEvent(event, day) : event)),
+      events.flatMap((event) => (event.id === id ? removeFrom(event, day, scope) : [event])),
     );
-  }
-
-  async remove(id: string): Promise<void> {
-    await this.change((events) => events.filter((event) => event.id !== id));
   }
 
   private change(

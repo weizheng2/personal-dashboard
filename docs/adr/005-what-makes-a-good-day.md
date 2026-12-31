@@ -1,6 +1,6 @@
 # 005: What makes a good day
 
-Status: accepted, 2026-12-30
+Status: replaced by [ADR-008](008-events-do-not-count.md), 2026-12-31
 
 ## Context
 

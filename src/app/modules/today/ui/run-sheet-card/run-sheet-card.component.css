@@ -5,7 +5,7 @@ li {
   min-height: 3.25rem;
 }
 
-li:has(label) + li {
+li + li {
   border-top: 1px solid var(--line);
 }
 
@@ -17,11 +17,14 @@ li.muted {
   color: var(--muted);
 }
 
-label {
+.row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-height: 3.25rem;
+}
+
+label {
   cursor: pointer;
 }
 

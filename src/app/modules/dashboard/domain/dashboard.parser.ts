@@ -32,19 +32,33 @@ export function parseDashboard(value: unknown): Dashboard {
 /**
  * Brings older data up to date (ADR-006). Version 1 only had habits and goals. Version 2 also had a
  * focus for each week, and versions 2 and 3 had notes. Both are dropped with every other unknown
- * property. Versions 2 to 4 rated other parts of life.
+ * property. Versions 2 to 4 rated other parts of life. Up to version 5 events were ticked, and no
+ * single day of them could be deleted. Version 6 had no last day for them.
  */
 function upgrade(source: Source): Source {
   const { version } = source;
   if (version === DASHBOARD_VERSION) return source;
-  if (version === 2 || version === 3 || version === 4) {
-    return { ...source, weeks: each(source['weeks'], 'weeks', upgradeWeek) };
+  if (version === 2 || version === 3 || version === 4 || version === 5) {
+    const events = each(source['events'], 'events', upgradeEvent);
+    if (version === 5) return { ...source, events };
+    return { ...source, events, weeks: each(source['weeks'], 'weeks', upgradeWeek) };
+  }
+  if (version === 6) {
+    return { ...source, events: each(source['events'], 'events', addUntil) };
   }
   if (version !== 1) {
     throw new InvalidDashboardError(`Only versions up to ${DASHBOARD_VERSION} are supported.`);
   }
   const { theme, habits, goals } = source;
   return { ...EMPTY_DASHBOARD, theme, habits, goals };
+}
+
+function upgradeEvent(value: unknown, path: string): Source {
+  return { ...object(value, path), skippedDays: [], until: null };
+}
+
+function addUntil(value: unknown, path: string): Source {
+  return { ...object(value, path), until: null };
 }
 
 /** Keeps the ratings that have a close match. Mind and home have none. */
@@ -133,7 +147,8 @@ function parseEvent(value: unknown, path: string): CalendarEvent {
     start: start === null ? null : number(start, `${path}.start`, 0, MINUTES_PER_DAY - 1),
     minutes: number(source['minutes'], `${path}.minutes`, 1, MINUTES_PER_DAY),
     repeat: oneOf(REPEATS, source['repeat'], `${path}.repeat`),
-    doneDays: parseDays(source['doneDays'], `${path}.doneDays`),
+    skippedDays: parseDays(source['skippedDays'], `${path}.skippedDays`),
+    until: source['until'] === null ? null : day(source['until'], `${path}.until`),
   };
 }
 

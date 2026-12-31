@@ -1,86 +1,101 @@
 <form class="form" (submit)="submit($event)">
-  <label class="field wide">
-    Event
+  <div class="top">
     <input
       #titleInput
+      class="input"
       name="title"
+      aria-label="Event"
       required
       pattern=".*\S.*"
       title="Give the event a name"
       maxlength="100"
       autocomplete="off"
-      placeholder="Lunch with Sam"
+      placeholder="Add a title"
       [value]="title()"
-      (input)="title.set(titleInput.value)"
+      (input)="title.set(titleInput.value); notify()"
     />
-  </label>
-  @if (!allDay()) {
-    <label class="field">
-      Starts
-      <input
-        #timeInput
-        name="time"
-        type="time"
-        required
-        [value]="time()"
-        (change)="time.set(timeInput.value)"
-      />
-    </label>
-    <label class="field">
-      Minutes
-      <input
-        #minutesInput
-        name="minutes"
-        type="number"
-        min="5"
-        max="1440"
-        required
-        [value]="minutes()"
-        (change)="minutes.set(minutesInput.valueAsNumber)"
-      />
-    </label>
-  }
-  @if (isFull()) {
-    <label class="field">
-      {{ repeat() === 'never' ? 'Day' : 'First day' }}
-      <input
-        #dateInput
-        name="date"
-        type="date"
-        required
-        [value]="date()"
-        (change)="date.set(dateInput.value)"
-      />
-    </label>
-    <label class="field">
-      Repeats
-      <select
-        #repeatInput
-        name="repeat"
-        (change)="repeat.set(repeats[repeatInput.selectedIndex]!.value)"
-      >
-        @for (option of repeats; track option.value) {
-          <option [value]="option.value" [selected]="option.value === repeat()">
-            {{ option.label }}
-          </option>
-        }
-      </select>
-    </label>
-    <label class="check wide">
+    <button
+      type="button"
+      class="button square close"
+      aria-label="Cancel"
+      title="Cancel"
+      (click)="cancelled.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <div class="when">
+    <input
+      #dateInput
+      class="input"
+      name="date"
+      type="date"
+      required
+      aria-label="Day"
+      [value]="date()"
+      (change)="date.set(dateInput.value); notify()"
+    />
+    @if (!allDay()) {
+      <div class="times">
+        <select
+          #startInput
+          class="input"
+          name="start"
+          aria-label="Starts"
+          (change)="changeStart(+startInput.value)"
+        >
+          @for (option of starts(); track option.minute) {
+            <option [value]="option.minute" [selected]="option.minute === start()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+        <span aria-hidden="true">–</span>
+        <select
+          #endInput
+          class="input end"
+          name="end"
+          aria-label="Ends"
+          (change)="end.set(+endInput.value); notify()"
+        >
+          @for (option of ends(); track option.minute) {
+            <option [value]="option.minute" [selected]="option.minute === end()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+  <div class="options">
+    <label class="check">
       <input
         #allDayInput
+        name="all-day"
         type="checkbox"
         [checked]="allDay()"
-        (change)="allDay.set(allDayInput.checked)"
+        (change)="allDay.set(allDayInput.checked); notify()"
       />
       All day
     </label>
-  }
-  <div class="actions wide">
-    <button type="submit" class="button primary">Save</button>
-    <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
-    @if (!isFull()) {
-      <button type="button" class="link more" (click)="expand()">More options</button>
+    <select
+      #repeatInput
+      class="input"
+      name="repeat"
+      aria-label="Repeats"
+      (change)="repeat.set(repeats[repeatInput.selectedIndex]!.value); notify()"
+    >
+      @for (option of repeats; track option.value) {
+        <option [value]="option.value" [selected]="option.value === repeat()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="actions last">
+    <ng-content />
+    @if (!isConfirming()) {
+      <button type="submit" class="button primary">Save</button>
     }
   </div>
 </form>

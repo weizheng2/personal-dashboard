@@ -1,9 +1,8 @@
-import { CalendarEvent, MINUTES_PER_DAY } from '@modules/week/domain/calendar-event';
+import { EventDraft, MINUTES_PER_DAY } from '@modules/week/domain/calendar-event';
 import { addDays, isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Task } from '@modules/tasks/domain/task';
 
 export type TaskDraft = Pick<Task, 'title' | 'project' | 'due' | 'important'>;
-export type EventDraft = Pick<CalendarEvent, 'title' | 'date' | 'start' | 'minutes' | 'repeat'>;
 export type QuickAddItem =
   | { readonly kind: 'task'; readonly draft: TaskDraft }
   | { readonly kind: 'event'; readonly draft: EventDraft };

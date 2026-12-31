@@ -24,7 +24,7 @@ export class QuickAddService {
         : [],
     );
     const events = items.flatMap((item) =>
-      item.kind === 'event' ? [{ id: newId(), doneDays: [], ...item.draft }] : [],
+      item.kind === 'event' ? [{ id: newId(), skippedDays: [], until: null, ...item.draft }] : [],
     );
     await this.store.update((dashboard) => ({
       ...dashboard,
