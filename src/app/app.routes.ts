@@ -34,15 +34,6 @@ export const routes: Routes = [
   },
   { path: 'progress', pathMatch: 'full', redirectTo: 'progress/week' },
   {
-    path: 'progress/habits',
-    canActivate: [readableDataGuard],
-    title: 'Habits · My dashboard',
-    loadComponent: () =>
-      import('@modules/trackers/ui/trackers-page/trackers-page.component').then(
-        (m) => m.TrackersPage,
-      ),
-  },
-  {
     path: 'progress/:kind',
     canMatch: [isPeriod],
     canActivate: [readableDataGuard],

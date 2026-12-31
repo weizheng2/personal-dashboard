@@ -1,5 +1,3 @@
-import { DragKind } from '../../domain/drag';
-
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_DISTANCE = 4;
 
@@ -58,10 +56,6 @@ export function trackDrag(down: PointerEvent, handlers: DragHandlers): AbortCont
     { signal, capture: true },
   );
   return listeners;
-}
-
-export function grabbedPart(pointer: PointerEvent): DragKind {
-  return (pointer.target as Element).closest('.edge') ? 'resize' : 'move';
 }
 
 /** The browser sends a click right after a drag. The window hears it before the document does. */

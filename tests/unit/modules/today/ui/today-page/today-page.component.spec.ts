@@ -104,7 +104,7 @@ describe('TodayPage', () => {
     const base = aDashboard();
     const { page, fixture } = await open({
       ...base,
-      goals: base.goals.map((goal) => ({ ...goal, steps })),
+      goals: base.goals.map((goal) => ({ ...goal, measure: { kind: 'steps' as const, steps } })),
     });
     page.querySelector<HTMLInputElement>('.step input')?.click();
     await fixture.whenStable();

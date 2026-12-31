@@ -23,13 +23,13 @@
           />
           <app-confirm-button
             label="Delete goal"
-            question="Delete it and its steps?"
+            question="Delete this goal?"
             confirmLabel="Delete"
             (confirmed)="remove(item.goal.id)"
           />
         } @else {
           <article class="card" [attr.data-goal]="item.goal.id">
-            <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
+            <app-goal-picture [picture]="item.goal.picture" [ratio]="item.percent / 100" />
             <header>
               <div>
                 <h2>{{ item.goal.title }}</h2>
@@ -47,22 +47,23 @@
                 Edit
               </button>
             </header>
-            <div class="figures">
-              <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+            @if (item.isOnce) {
               @if (item.due) {
-                <p class="muted small">{{ item.due }}</p>
+                <p class="due muted small">{{ item.due }}</p>
               }
-            </div>
-            <span class="track"><span [style.--done.%]="item.percent"></span></span>
-            <p class="progress">
-              @if (item.progress.total === 0) {
-                No steps yet
-              } @else if (item.progress.ratio === 1) {
-                Finished, all {{ item.progress.total }} steps done
-              } @else {
-                {{ item.progress.done }} of {{ item.progress.total }} steps done
+            } @else {
+              <div class="figures">
+                <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+                @if (item.due) {
+                  <p class="muted small">{{ item.due }}</p>
+                }
+              </div>
+              <span class="track"><span [style.--done.%]="item.percent"></span></span>
+              <p class="progress">{{ item.text }}</p>
+              @if (item.hint) {
+                <p class="muted small">{{ item.hint }}</p>
               }
-            </p>
+            }
             <ul>
               @for (step of item.steps; track step.id) {
                 <li>
@@ -72,7 +73,7 @@
                       [checked]="step.done"
                       (change)="toggleStep(item.goal.id, step.id)"
                     />
-                    <span>{{ step.title }}</span>
+                    <span>{{ item.isOnce ? 'Done' : step.title }}</span>
                   </label>
                 </li>
               }
@@ -87,7 +88,7 @@
                 {{
                   item.isExpanded
                     ? 'Show only the next step'
-                    : 'Show all ' + item.progress.total + ' steps'
+                    : 'Show all ' + item.stepCount + ' steps'
                 }}
                 <span class="visually-hidden">of {{ item.goal.title }}</span>
               </button>
@@ -97,7 +98,9 @@
       </li>
     } @empty {
       @if (editing() !== 'new') {
-        <li class="card">No goals yet. Add one and split it into small steps.</li>
+        <li class="card">
+          No goals yet. Add steps to finish, a total for your habits, or one thing to do.
+        </li>
       }
     }
   </ul>

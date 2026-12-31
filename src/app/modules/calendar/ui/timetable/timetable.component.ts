@@ -26,9 +26,9 @@ import { addDays, LocalDate } from '@shared/domain/local-date';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
 import { formatShortDay, formatTime } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
+import { trackDrag } from '@shared/ui/track-drag';
 import { EventForm } from '../event-form/event-form.component';
 import { RepeatChoice, RepeatQuestion } from '../repeat-choice/repeat-choice.component';
-import { grabbedPart, trackDrag } from './track-drag';
 
 const BIN = 'M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5';
 const NINE = 9;
@@ -460,4 +460,8 @@ function isSameSpan(a: Span, b: Span | undefined): boolean {
 
 function slotId(date: LocalDate, hour: number): string {
   return `${date} ${hour}`;
+}
+
+function grabbedPart(pointer: PointerEvent): DragKind {
+  return (pointer.target as Element).closest('.edge') ? 'resize' : 'move';
 }

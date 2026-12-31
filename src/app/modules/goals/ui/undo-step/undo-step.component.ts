@@ -1,5 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { GoalsService } from '../../application/goals.service';
+import { stepsOf } from '../../domain/goal';
 
 /** Offers to undo a step that left the screen when it was ticked. It stays until it is used or closed. */
 @Component({
@@ -17,10 +18,8 @@ export class UndoStep {
   private readonly last = signal<{ goalId: string; stepId: string } | null>(null);
   protected readonly step = computed(() => {
     const last = this.last();
-    return this.service
-      .goals()
-      .find((goal) => goal.id === last?.goalId)
-      ?.steps.find((step) => step.id === last?.stepId && step.done);
+    const goal = this.service.goals().find(({ id }) => id === last?.goalId);
+    return goal && stepsOf(goal).find((step) => step.id === last?.stepId && step.done);
   });
 
   offer(goalId: string, stepId: string): void {

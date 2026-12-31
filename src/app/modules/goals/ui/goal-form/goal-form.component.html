@@ -14,6 +14,93 @@
     />
   </label>
   <label class="field">
+    How to measure it
+    <select #kindInput name="kind" (change)="kind.set(kinds[kindInput.selectedIndex]!.value)">
+      @for (option of kinds; track option.value) {
+        <option [value]="option.value" [selected]="option.value === kind()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </label>
+  @if (kind() === 'steps') {
+    <fieldset class="field steps">
+      <legend>Steps</legend>
+      @for (step of steps(); track $index; let index = $index) {
+        <div class="step">
+          <input
+            #stepInput
+            maxlength="120"
+            autocomplete="off"
+            [attr.aria-label]="'Step ' + (index + 1)"
+            [value]="step.title"
+            (input)="renameStep(index, stepInput.value)"
+          />
+          <button
+            type="button"
+            class="button"
+            [attr.aria-label]="'Remove step ' + (index + 1)"
+            (click)="removeStep(index)"
+          >
+            Remove
+          </button>
+        </div>
+      }
+      <div><button type="button" class="button" (click)="addStep()">Add step</button></div>
+    </fieldset>
+  }
+  @if (kind() === 'habits') {
+    <fieldset class="field habits">
+      <legend>Habits</legend>
+      <div class="choices">
+        @for (tracker of trackers(); track tracker.id) {
+          <label>
+            <input
+              type="checkbox"
+              name="habit"
+              [checked]="trackerIds().includes(tracker.id)"
+              (change)="toggleTracker(tracker.id)"
+            />
+            {{ tracker.name }}
+          </label>
+        } @empty {
+          <p class="muted small">Add a habit in Progress first</p>
+        }
+      </div>
+      @if (trackerIds().length === 0) {
+        <p class="muted small">Choose at least one</p>
+      }
+    </fieldset>
+    <label class="field">
+      {{ amountLabel() }}
+      <input
+        #amountInput
+        name="amount"
+        type="number"
+        required
+        min="0.01"
+        [max]="maxAmount"
+        step="any"
+        [value]="amount() || ''"
+        (input)="amount.set(+amountInput.value)"
+      />
+      @if (amountHint()) {
+        <span class="muted small">{{ amountHint() }}</span>
+      }
+    </label>
+    <label class="field">
+      Count from
+      <input
+        #fromInput
+        name="from"
+        type="date"
+        required
+        [value]="from()"
+        (change)="setFrom(fromInput.value)"
+      />
+    </label>
+  }
+  <label class="field">
     Note (optional)
     <input
       #noteInput
@@ -52,30 +139,6 @@
         </label>
       }
     </div>
-  </fieldset>
-  <fieldset class="field steps">
-    <legend>Steps</legend>
-    @for (step of steps(); track $index; let index = $index) {
-      <div class="step">
-        <input
-          #stepInput
-          maxlength="120"
-          autocomplete="off"
-          [attr.aria-label]="'Step ' + (index + 1)"
-          [value]="step.title"
-          (input)="renameStep(index, stepInput.value)"
-        />
-        <button
-          type="button"
-          class="button"
-          [attr.aria-label]="'Remove step ' + (index + 1)"
-          (click)="removeStep(index)"
-        >
-          Remove
-        </button>
-      </div>
-    }
-    <div><button type="button" class="button" (click)="addStep()">Add step</button></div>
   </fieldset>
   <div class="actions">
     <button type="submit" class="button primary">Save goal</button>

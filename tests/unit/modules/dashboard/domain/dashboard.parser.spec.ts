@@ -26,8 +26,14 @@ describe('parseDashboard', () => {
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
   });
 
-  it('should drop the priorities of version 9 and keep the rest', () => {
-    const old = { ...aDashboard(), version: 9, days: [{ date: '2026-12-30', priorities: [] }] };
+  it('should drop the priorities of version 9, measure goals by their steps and keep the rest', () => {
+    const { measure, ...goal } = aGoal();
+    const old = {
+      ...aDashboard(),
+      version: 9,
+      days: [{ date: '2026-12-30', priorities: [] }],
+      goals: [{ ...goal, steps: measure.kind === 'steps' ? measure.steps : [] }],
+    };
     expect(parseDashboard(old)).toEqual(aDashboard());
   });
 

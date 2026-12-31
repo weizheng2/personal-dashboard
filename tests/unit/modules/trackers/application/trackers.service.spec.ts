@@ -80,27 +80,27 @@ describe('TrackersService', () => {
     expect(service.trackers()).toEqual([]);
   });
 
-  it('should move a tracker, but not past the ends', async () => {
-    const trackers = ['a', 'b', 'c'].map((id) => aTracker({ id }));
+  it('should put a tracker where another one is', async () => {
+    const trackers = ['a', 'b', 'c', 'd'].map((id) => aTracker({ id }));
     await setupApplication(aDashboard({ trackers }));
     const service = TestBed.inject(TrackersService);
     const ids = () => service.trackers().map((tracker) => tracker.id);
-    await service.move('c', -1);
-    expect(ids()).toEqual(['a', 'c', 'b']);
-    await service.move('a', -1);
-    await service.move('b', 1);
-    expect(ids()).toEqual(['a', 'c', 'b']);
+    await service.place('d', 'b');
+    expect(ids()).toEqual(['a', 'd', 'b', 'c']);
+    await service.place('a', 'b');
+    expect(ids()).toEqual(['d', 'b', 'a', 'c']);
+    await service.place('a', 'gone');
+    expect(ids()).toEqual(['d', 'b', 'a', 'c']);
   });
 
-  it('should move a tracker past the ones shown somewhere else', async () => {
+  it('should ask for the focus first', async () => {
     const trackers = [
       aTracker({ id: 'a' }),
+      aTracker({ id: 'paused', status: 'paused' }),
       aTracker({ id: 'focus', status: 'focus' }),
-      aTracker({ id: 'b' }),
     ];
     await setupApplication(aDashboard({ trackers }));
     const service = TestBed.inject(TrackersService);
-    await service.move('b', -1);
-    expect(service.ordered().map((tracker) => tracker.id)).toEqual(['focus', 'b', 'a']);
+    expect(service.current().map((tracker) => tracker.id)).toEqual(['focus', 'a']);
   });
 });

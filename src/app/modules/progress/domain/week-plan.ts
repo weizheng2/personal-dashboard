@@ -50,6 +50,20 @@ export function rateWeek(
   );
 }
 
+/** The mean of each area over the weeks that rated it. */
+export function averageBalance(weeks: readonly WeekPlan[]): Balance {
+  const mean = (area: BalanceArea) => {
+    const ratings = weeks.map(({ balance }) => balance[area]).filter((rating) => rating > 0);
+    const total = ratings.reduce((sum, rating) => sum + rating, 0);
+    return ratings.length === 0 ? 0 : Math.round((total / ratings.length) * 10) / 10;
+  };
+  return Object.fromEntries(BALANCE_AREAS.map((area) => [area, mean(area)])) as Balance;
+}
+
+export function isRated({ balance }: WeekPlan): boolean {
+  return BALANCE_AREAS.some((area) => balance[area] > 0);
+}
+
 export function summariseBalance(balance: Balance): BalanceSummary | null {
   const rated = BALANCE_AREAS.filter((area) => balance[area] > 0);
   const [first] = rated;

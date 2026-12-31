@@ -26,7 +26,9 @@ describe('ProgressPage', () => {
     ]);
     const { page, fixture, store } = await open(aDashboard({ trackers: [aTracker({ entries })] }));
     expect(page.querySelector('h1')?.textContent).toContain('December');
-    expect(page.querySelector('app-period-habits dd')?.textContent.trim()).toBe('100% +50');
+    expect(page.querySelector('app-period-habits dd')?.textContent.trim()).toMatch(
+      /^100%\s+\+50%$/,
+    );
     expect(page.querySelectorAll('app-period-habits li .kept')).toHaveLength(30);
     expect(page.querySelector<HTMLButtonElement>('[data-day="2026-12-31"]')?.disabled).toBe(true);
     expect(page.querySelector('app-day-card h2')?.textContent).toBe('How was today?');
@@ -140,6 +142,11 @@ describe('ProgressPage', () => {
     ]);
     expect(page.querySelector('app-weekly-review')?.textContent).toContain('7.0 average');
     expect(page.querySelectorAll('app-balance-radar .dot')).toHaveLength(1);
+
+    fixture.componentRef.setInput('kind', 'year');
+    await fixture.whenStable();
+    expect(page.querySelector('app-weekly-review input')).toBeNull();
+    expect(page.querySelector('app-weekly-review')?.textContent).toContain('over 1 week');
   });
 
   it('should show a year of boxes for each habit, and its scores', async () => {

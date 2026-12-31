@@ -1,0 +1,8 @@
+:host {
+  display: block;
+  padding: var(--space-2) 0 var(--space-3);
+}
+
+app-confirm-button {
+  margin-top: var(--space-3);
+}

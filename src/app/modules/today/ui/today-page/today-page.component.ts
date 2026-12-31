@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalsService } from '@modules/goals/application/goals.service';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
-import { goalProgress, nextStep } from '@modules/goals/domain/goal';
+import { nextStep } from '@modules/goals/domain/goal';
 import { YearService } from '@modules/year/application/year.service';
 import { YearGrid } from '@modules/year/ui/year-grid/year-grid.component';
 import { LocalDate } from '@shared/domain/local-date';
@@ -42,7 +42,10 @@ export class TodayPage {
   protected readonly nextSteps = computed(() =>
     this.goalsService.goals().flatMap((goal) => {
       const step = nextStep(goal);
-      return step ? [{ goal, step, progress: goalProgress(goal) }] : [];
+      if (!step) return [];
+      const { done, total } = this.goalsService.progress().get(goal.id) ?? { done: 0, total: 0 };
+      const isOnce = goal.measure.kind === 'once';
+      return [{ goal, step, text: isOnce ? goal.note : `${goal.title}, ${done} of ${total}` }];
     }),
   );
 

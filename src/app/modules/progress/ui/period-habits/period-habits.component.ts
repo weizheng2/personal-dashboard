@@ -1,13 +1,14 @@
 import {
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
   linkedSignal,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { HabitEditor } from '../habit-editor/habit-editor.component';
 import { PeriodSummary } from '../../domain/period-summary';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { streakOf } from '@modules/trackers/domain/streak';
@@ -26,6 +27,8 @@ import {
   formatShortWeekday,
   roundTo,
 } from '@shared/ui/format';
+import { injectFocus } from '@shared/ui/inject-focus';
+import { trackDrag } from '@shared/ui/track-drag';
 
 /** Habits and days to move by. */
 const ROW_STEPS: Readonly<Record<string, readonly [number, number]>> = {
@@ -42,10 +45,20 @@ const GRID_STEPS: typeof ROW_STEPS = {
   ArrowRight: [0, 7],
 };
 
-/** Every habit against every day of a week, month or year. Choosing a box corrects that day. */
+interface Drag {
+  readonly id: string;
+  /** The habit whose place it would take. */
+  readonly overId: string | null;
+  readonly isUp: boolean;
+}
+
+/**
+ * Every habit against every day of a week, month or year. Choosing a box corrects that day. Habits
+ * are also added, changed and put in order here.
+ */
 @Component({
   selector: 'app-period-habits',
-  imports: [RouterLink, TrackerLog],
+  imports: [HabitEditor, TrackerLog],
   host: { class: 'card' },
   templateUrl: './period-habits.component.html',
   styleUrl: './period-habits.component.css',
@@ -53,6 +66,7 @@ const GRID_STEPS: typeof ROW_STEPS = {
 export class PeriodHabits {
   private readonly service = inject(TrackersService);
   private readonly today = inject(TodayService).today;
+  private readonly focus = injectFocus();
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly summary = input.required<PeriodSummary>();
@@ -128,6 +142,24 @@ export class PeriodHabits {
     }),
   );
 
+  /** The id of the habit being edited, or `new`. */
+  protected readonly editing = signal<string | null>(null);
+  /** The ones without a row, which can still be edited. */
+  protected readonly paused = computed(() => {
+    const shown = new Set(this.summary().habits.map(({ tracker }) => tracker.id));
+    return this.service.trackers().filter(({ id }) => !shown.has(id));
+  });
+  protected readonly editedPaused = computed(() =>
+    this.paused().find(({ id }) => id === this.editing()),
+  );
+
+  protected readonly drag = signal<Drag | null>(null);
+  private dragListeners: AbortController | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.dragListeners?.abort());
+  }
+
   /** On its own, so that a new amount in the same period doesn't close what is open. */
   private readonly shown = computed(() => `${this.kind()} ${this.summary().first}`);
   /** The amount being corrected. */
@@ -154,6 +186,55 @@ export class PeriodHabits {
     this.chosen.set(isSame ? null : { id: tracker.id, day });
   }
 
+  /** Gives focus back to what opened the form, or to the button to add one after deleting. */
+  protected close(): void {
+    const id = JSON.stringify(this.editing());
+    this.editing.set(null);
+    this.focus(`[data-habit=${id}] .pencil`, `[data-paused=${id}]`, '.add');
+  }
+
+  protected startDrag(down: PointerEvent, id: string): void {
+    if (down.button !== 0) return;
+    this.dragListeners?.abort();
+    this.dragListeners = trackDrag(down, {
+      move: (pointer) => {
+        const ids = this.habits().map(({ tracker }) => tracker.id);
+        const over = this.habitAt(pointer);
+        const overId = over === id ? null : over;
+        this.drag.set({
+          id,
+          overId,
+          isUp: overId !== null && ids.indexOf(overId) < ids.indexOf(id),
+        });
+      },
+      drop: () => {
+        const overId = this.drag()?.overId;
+        if (overId) void this.service.place(id, overId);
+        this.drag.set(null);
+      },
+      cancel: () => this.drag.set(null),
+    });
+  }
+
+  private habitAt({ clientX, clientY }: PointerEvent): string | null {
+    const rows = this.element.nativeElement.querySelectorAll<HTMLElement>('[data-habit]');
+    const row = [...rows].find((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+    });
+    return row?.dataset['habit'] ?? null;
+  }
+
+  protected moveHabit(event: KeyboardEvent, row: number): void {
+    const places = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (places === undefined) return;
+    event.preventDefault();
+    const [habit, other] = [this.habits()[row], this.habits()[row + places]];
+    if (!habit || !other) return;
+    void this.service.place(habit.tracker.id, other.tracker.id);
+    this.focus(`[data-habit=${JSON.stringify(habit.tracker.id)}] .grip`);
+  }
+
   protected focusDay(day: LocalDate): void {
     this.lastFocused.set(day);
   }
@@ -175,10 +256,13 @@ function titleOf({ date, amount, isKept }: TrackerDay, target: Target): string {
   return `${day}: ${amount === null ? 'not logged' : `${amount} ${target.unit}`}`;
 }
 
-/** The difference in points, such as "+6". */
-function changeOf(share: number | null, last: number | null): string {
-  if (share === null || last === null) return '';
+/** The difference in points, such as "+6%". */
+function changeOf(
+  share: number | null,
+  last: number | null,
+): { points: number; text: string } | null {
+  if (share === null || last === null) return null;
   const points = Math.round(share * 100) - Math.round(last * 100);
-  if (points === 0) return 'same';
-  return points > 0 ? `+${points}` : `−${-points}`;
+  if (points === 0) return { points, text: 'same' };
+  return { points, text: points > 0 ? `+${points}%` : `−${-points}%` };
 }

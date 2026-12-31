@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { Goal, GoalPicture, GoalStep, toggleStep } from '../domain/goal';
+import { Goal, GoalPicture, goalProgress, GoalStep, Measure, toggleStep } from '../domain/goal';
 import { LocalDate } from '@shared/domain/local-date';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { newId } from '@shared/application/new-id';
@@ -10,7 +10,12 @@ export interface GoalDraft {
   readonly picture: GoalPicture;
   readonly due: LocalDate | null;
   /** Steps without an id are new. */
-  readonly steps: readonly (Omit<GoalStep, 'id'> & { readonly id?: string })[];
+  readonly measure:
+    | Exclude<Measure, { kind: 'steps' }>
+    | {
+        readonly kind: 'steps';
+        readonly steps: readonly (Omit<GoalStep, 'id'> & { readonly id?: string })[];
+      };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -18,6 +23,10 @@ export class GoalsService {
   private readonly store = inject(DashboardStore);
 
   readonly goals = computed(() => this.store.dashboard().goals);
+  readonly progress = computed(() => {
+    const { goals, trackers } = this.store.dashboard();
+    return new Map(goals.map((goal) => [goal.id, goalProgress(goal, trackers)]));
+  });
 
   async toggleStep(goalId: string, stepId: string): Promise<void> {
     await this.change((goals) =>
@@ -52,7 +61,15 @@ function fromDraft(draft: GoalDraft): Omit<Goal, 'id'> {
     note: draft.note.trim(),
     picture: draft.picture,
     due: draft.due,
-    steps: draft.steps
+    measure: measureOf(draft.measure),
+  };
+}
+
+function measureOf(measure: GoalDraft['measure']): Measure {
+  if (measure.kind !== 'steps') return measure;
+  return {
+    kind: 'steps',
+    steps: measure.steps
       .filter((step) => step.title.trim())
       .map((step) => ({ id: step.id ?? newId(), title: step.title.trim(), done: step.done })),
   };

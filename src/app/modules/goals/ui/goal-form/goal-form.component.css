@@ -37,3 +37,18 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
 }
+
+.habits label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.5rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}

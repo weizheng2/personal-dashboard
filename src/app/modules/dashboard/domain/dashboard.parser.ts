@@ -1,7 +1,7 @@
 import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/calendar/domain/calendar-event';
 import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
-import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
+import { Goal, GOAL_PICTURES, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/progress/domain/week-plan';
 import {
@@ -45,6 +45,14 @@ export function parseDashboard(value: unknown): Dashboard {
 function upgrade(source: Source): Source {
   // Its days only held priorities, which are gone (ADR-011).
   if (source['version'] === 9) return upgrade({ ...source, version: 10, days: [] });
+  // Steps became one of the ways to measure a goal (ADR-012).
+  if (source['version'] === 10) {
+    const goals = each(source['goals'], 'goals', (value, path) => {
+      const { steps, ...goal } = object(value, path);
+      return { ...goal, measure: { kind: 'steps', steps } };
+    });
+    return upgrade({ ...source, version: 11, goals });
+  }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -122,7 +130,26 @@ function parseGoal(value: unknown, path: string): Goal {
     note: anyText(source['note'], `${path}.note`),
     picture: oneOf(GOAL_PICTURES, source['picture'], `${path}.picture`),
     due: dayOrNull(source['due'], `${path}.due`),
-    steps: withIds(source['steps'], `${path}.steps`, parseStep),
+    measure: parseMeasure(source['measure'], `${path}.measure`),
+  };
+}
+
+function parseMeasure(value: unknown, path: string): Measure {
+  const source = object(value, path);
+  const kind = oneOf(MEASURES, source['kind'], `${path}.kind`);
+  if (kind === 'steps') {
+    return { kind, steps: withIds(source['steps'], `${path}.steps`, parseStep) };
+  }
+  if (kind === 'once') return { kind, done: bool(source['done'], `${path}.done`) };
+  return {
+    kind,
+    trackerIds: unique(
+      each(source['trackerIds'], `${path}.trackerIds`, text),
+      (id) => id,
+      `${path}.trackerIds`,
+    ),
+    amount: number(source['amount'], `${path}.amount`, 0, MAX_AMOUNT),
+    from: day(source['from'], `${path}.from`),
   };
 }
 

@@ -7,7 +7,6 @@ import {
   isOpenOn,
   scheduleOf,
   setAmount,
-  STATUSES,
   toggleDay,
   Tracker,
   TrackerDetails,
@@ -29,13 +28,11 @@ export class TrackersService {
   private readonly today = inject(TodayService).today;
 
   readonly trackers = computed(() => this.store.dashboard().trackers);
-  /** The focus first and what is paused last. */
-  readonly ordered = computed(() =>
-    STATUSES.flatMap((status) => this.trackers().filter((tracker) => tracker.status === status)),
-  );
-  /** What Today asks for. */
+  /** What Today asks for, the focus first. */
   readonly current = computed(() =>
-    this.ordered().filter((tracker) => tracker.status !== 'paused'),
+    (['focus', 'active'] as const).flatMap((status) =>
+      this.trackers().filter((tracker) => tracker.status === status),
+    ),
   );
   readonly progress = computed(() => this.progressOn(this.today()));
 
@@ -97,16 +94,14 @@ export class TrackersService {
     await this.change((trackers) => trackers.filter((tracker) => tracker.id !== id));
   }
 
-  /** One place up (-1) or down (1), among the trackers it is shown with. */
-  async move(id: string, places: -1 | 1): Promise<void> {
+  /** Puts a tracker where another one is, and moves the ones in between along. */
+  async place(id: string, otherId: string): Promise<void> {
     await this.change((trackers) => {
       const moved = trackers.find((tracker) => tracker.id === id);
-      const group = trackers.filter((tracker) => tracker.status === moved?.status);
-      const other = moved && group[group.indexOf(moved) + places];
-      if (!moved || !other) return trackers;
-      return trackers.map((tracker) =>
-        tracker === moved ? other : tracker === other ? moved : tracker,
-      );
+      const index = trackers.findIndex((tracker) => tracker.id === otherId);
+      if (!moved || index === -1) return trackers;
+      const others = trackers.filter((tracker) => tracker !== moved);
+      return [...others.slice(0, index), moved, ...others.slice(index)];
     });
   }
 

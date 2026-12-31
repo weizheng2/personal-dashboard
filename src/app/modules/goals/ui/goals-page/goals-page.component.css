@@ -21,6 +21,10 @@ article header {
   margin: var(--space-4) 0 var(--space-2);
 }
 
+.due {
+  margin-top: var(--space-3);
+}
+
 app-goal-picture {
   margin: -0.75rem -0.75rem 0;
 }

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { aDashboard, aGoal } from '@tests/support/builders';
+import { aDashboard, aGoal, aTracker } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
+import { stepsOf } from '@modules/goals/domain/goal';
 import { GoalsPage } from '@modules/goals/ui/goals-page/goals-page.component';
 
 async function open(dashboard = aDashboard()) {
@@ -57,10 +58,58 @@ describe('GoalsPage', () => {
     last.dispatchEvent(new Event('input'));
     button('Save goal')?.click();
     await fixture.whenStable();
-    expect(store.dashboard().goals[0]?.steps).toMatchObject([
+    expect(store.dashboard().goals.flatMap(stepsOf)).toMatchObject([
       { id: 'step-1', done: true },
       { id: 'step-2', done: false },
       { title: 'Harvest', done: false },
     ]);
+  });
+
+  it('should tie a goal to a habit and say what is left', async () => {
+    const tracker = aTracker({
+      target: { kind: 'atLeast', amount: 20, unit: 'min', step: 5 },
+      entries: [{ date: localDate('2026-12-30'), categoryId: null, amount: 90 }],
+    });
+    const { page, button, fixture, store } = await open(
+      aDashboard({ trackers: [tracker], goals: [] }),
+    );
+    const fill = async (selector: string, value: string, type: string) => {
+      const field = page.querySelector<HTMLInputElement>(selector);
+      if (!field) throw new Error(`There is no ${selector}`);
+      field.value = value;
+      field.dispatchEvent(new Event(type));
+      await fixture.whenStable();
+    };
+    button('Add goal')?.click();
+    await fixture.whenStable();
+    await fill('[name=title]', 'Practise', 'input');
+    await fill('[name=kind]', 'habits', 'change');
+    page.querySelector<HTMLInputElement>('[name=habit]')?.click();
+    await fixture.whenStable();
+    await fill('[name=amount]', '180', 'input');
+    button('Save goal')?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().goals[0]?.measure).toEqual({
+      kind: 'habits',
+      trackerIds: ['tracker-1'],
+      amount: 180,
+      from: '2026-12-30',
+    });
+    expect(page.querySelector('.figure')?.textContent).toBe('50%');
+    expect(page.querySelector('.progress')?.textContent).toBe('1 h 30 min of 3 h');
+    expect(page.querySelector('article')?.textContent).toContain('1 h 30 min to go');
+  });
+
+  it('should tick a goal that is done once, and take it back', async () => {
+    const goal = aGoal({ measure: { kind: 'once', done: false } });
+    const { page, fixture, store } = await open(aDashboard({ goals: [goal] }));
+    const box = page.querySelector<HTMLInputElement>('input[type=checkbox]');
+    box?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().goals[0]?.measure).toEqual({ kind: 'once', done: true });
+    expect(page.querySelector('.undo')).toBeNull();
+    box?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().goals[0]?.measure).toEqual({ kind: 'once', done: false });
   });
 });

@@ -5,27 +5,35 @@
       <h2 id="review-title">Weekly review</h2>
       <p class="muted small">
         @if (summary(); as summary) {
-          {{ summary.average.toFixed(1) }} average, {{ summary.lowest }} lowest
+          {{ summary.average.toFixed(1) }} average, {{ summary.lowest }} lowest{{ source() }}
         } @else {
-          Rate each from 1 to 10
+          {{ isWeek() ? 'Rate each from 1 to 10' : 'No week rated this ' + kind() }}
         }
       </p>
     </div>
     <div class="ratings">
       @for (area of areas; track area.id) {
-        <label>
-          <span>{{ area.title }}</span>
-          <output>{{ balance()[area.id] || '–' }}</output>
-          <input
-            #rating
-            type="range"
-            min="0"
-            max="10"
-            [value]="balance()[area.id]"
-            [attr.aria-valuetext]="balance()[area.id] || 'Not rated'"
-            (input)="rate(area.id, rating.value)"
-          />
-        </label>
+        @if (isWeek()) {
+          <label>
+            <span>{{ area.title }}</span>
+            <output>{{ balance()[area.id] || '–' }}</output>
+            <input
+              #rating
+              type="range"
+              min="0"
+              max="10"
+              [value]="balance()[area.id]"
+              [attr.aria-valuetext]="balance()[area.id] || 'Not rated'"
+              (input)="rate(area.id, rating.value)"
+            />
+          </label>
+        } @else {
+          <p>
+            <span>{{ area.title }}</span>
+            <strong>{{ balance()[area.id] || '–' }}</strong>
+            <span class="track"><span [style.--done.%]="balance()[area.id] * 10"></span></span>
+          </p>
+        }
       }
     </div>
   </div>

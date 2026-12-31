@@ -2,28 +2,58 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { aDashboard, aTracker } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
-import { TrackersPage } from '@modules/trackers/ui/trackers-page/trackers-page.component';
+import { ProgressPage } from '@modules/progress/ui/progress-page/progress-page.component';
 
 async function open(dashboard = aDashboard()) {
   const { store } = await setupApplication(dashboard, undefined, [provideRouter([])]);
-  const fixture = TestBed.createComponent(TrackersPage);
+  const fixture = TestBed.createComponent(ProgressPage);
   document.body.append(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
   const button = (text: string) =>
-    [...page.querySelectorAll('button')].find((b) => b.textContent.trim() === text);
+    [...page.querySelectorAll('button')].find(
+      (b) => (b.ariaLabel ?? b.textContent.trim()) === text,
+    );
   return { page, button, fixture, store };
 }
 
-describe('TrackersPage', () => {
-  it('should put a habit first and keep the focus on it', async () => {
-    const trackers = ['Read', 'Stretch'].map((name) => aTracker({ id: name, name }));
-    const { page, fixture } = await open(aDashboard({ trackers }));
-    page.querySelector<HTMLButtonElement>('[data-tracker=Stretch] .up')?.click();
+describe('PeriodHabits', () => {
+  it('should move a habit with the arrow keys and by dragging', async () => {
+    const trackers = ['Read', 'Stretch', 'Swim'].map((name) => aTracker({ id: name, name }));
+    const { page, fixture, store } = await open(aDashboard({ trackers }));
+    const order = () => store.dashboard().trackers.map(({ id }) => id);
+    const grip = (id: string) => page.querySelector<HTMLElement>(`[data-habit=${id}] .grip`);
+    grip('Stretch')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
     await fixture.whenStable();
-    const rows = [...page.querySelectorAll('[data-tracker]')];
-    expect(rows.map((row) => row.getAttribute('data-tracker'))).toEqual(['Stretch', 'Read']);
-    expect(document.activeElement).toBe(page.querySelector('[data-tracker=Stretch] .down'));
+    expect(order()).toEqual(['Stretch', 'Read', 'Swim']);
+    expect(document.activeElement).toBe(grip('Stretch'));
+
+    page.querySelectorAll('[data-habit]').forEach((row, index) => {
+      row.getBoundingClientRect = () => new DOMRect(0, index * 50, 100, 49);
+    });
+    const send = (type: string, clientY: number, on: EventTarget = document) =>
+      on.dispatchEvent(new MouseEvent(type, { clientX: 5, clientY, bubbles: true }));
+    send('pointerdown', 10, grip('Stretch') ?? document);
+    send('pointermove', 120);
+    await fixture.whenStable();
+    expect(page.querySelector('.drop-after')?.getAttribute('data-habit')).toBe('Swim');
+    send('pointerup', 120);
+    await fixture.whenStable();
+    expect(order()).toEqual(['Read', 'Swim', 'Stretch']);
+    page.remove();
+  });
+
+  it('should still reach a paused habit without a row', async () => {
+    const trackers = [aTracker({ status: 'paused' })];
+    const { page, button, fixture } = await open(aDashboard({ trackers }));
+    expect(page.querySelector('[data-habit]')).toBeNull();
+    button('Edit Stretch')?.click();
+    await fixture.whenStable();
+    expect(page.querySelector<HTMLInputElement>('input[name=name]')?.value).toBe('Stretch');
+    button('Cancel')?.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button('Edit Stretch'));
+    page.remove();
   });
 
   it('should add a habit from the form', async () => {
@@ -74,7 +104,7 @@ describe('TrackersPage', () => {
 
   it('should ask before deleting', async () => {
     const { button, fixture, store } = await open();
-    button('Edit')?.click();
+    button('Edit Stretch')?.click();
     await fixture.whenStable();
     button('Delete habit')?.click();
     await fixture.whenStable();
@@ -86,23 +116,24 @@ describe('TrackersPage', () => {
 
   it('should never lose the keyboard focus while editing', async () => {
     const { page, button, fixture } = await open();
-    const focused = () => document.activeElement?.textContent.trim();
+    const focused = () =>
+      document.activeElement?.ariaLabel ?? document.activeElement?.textContent.trim();
     const press = async (text: string) => {
       button(text)?.click();
       await fixture.whenStable();
     };
-    await press('Edit');
+    await press('Edit Stretch');
     expect(document.activeElement).toBe(page.querySelector('input[name=name]'));
     await press('Delete habit');
     expect(focused()).toBe('Keep');
     await press('Keep');
     expect(focused()).toBe('Delete habit');
     await press('Cancel');
-    expect(focused()).toBe('Edit');
+    expect(focused()).toBe('Edit Stretch');
     await press('Add habit');
     await press('Cancel');
     expect(focused()).toBe('Add habit');
-    await press('Edit');
+    await press('Edit Stretch');
     await press('Delete habit');
     await press('Delete');
     expect(focused()).toBe('Add habit');

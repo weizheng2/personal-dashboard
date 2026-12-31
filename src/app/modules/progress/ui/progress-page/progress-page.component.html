@@ -8,6 +8,7 @@
   />
 
   <div class="main" [class.wide]="kind() === 'year'">
+    <app-weekly-review [kind]="kind()" [first]="first()" />
     <dl class="facts">
       @for (fact of facts(); track fact.label) {
         <div class="card">
@@ -41,9 +42,6 @@
           <app-year-scores [first]="first()" />
         }
       </div>
-    }
-    @if (kind() === 'week') {
-      <app-weekly-review [monday]="first()" />
     }
   </div>
 

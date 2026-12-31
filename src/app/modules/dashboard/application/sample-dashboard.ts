@@ -1,5 +1,6 @@
 import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
+import { Balance } from '@modules/progress/domain/week-plan';
 import { DayLog } from '@modules/today/domain/day-log';
 import { Category, Entry, scheduleOf, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
@@ -64,13 +65,16 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         note: 'Four days, one backpack and no signal.',
         picture: 'peak',
         due: addDays(today, 160),
-        steps: steps('sample-trail', 3, [
-          'Pick a route',
-          'Break in the boots',
-          'Do a full day walk',
-          'Spend one night outdoors',
-          'Walk the trail',
-        ]),
+        measure: {
+          kind: 'steps',
+          steps: steps('sample-trail', 3, [
+            'Pick a route',
+            'Break in the boots',
+            'Do a full day walk',
+            'Spend one night outdoors',
+            'Walk the trail',
+          ]),
+        },
       },
       {
         id: 'sample-garden',
@@ -78,12 +82,15 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         note: 'Herbs first, tomatoes later.',
         picture: 'garden',
         due: addDays(today, 90),
-        steps: steps('sample-garden', 1, [
-          'Measure the balcony',
-          'Buy pots and soil',
-          'Sow the herbs',
-          'Harvest something',
-        ]),
+        measure: {
+          kind: 'steps',
+          steps: steps('sample-garden', 1, [
+            'Measure the balcony',
+            'Buy pots and soil',
+            'Sow the herbs',
+            'Harvest something',
+          ]),
+        },
       },
       {
         id: 'sample-stool',
@@ -91,7 +98,31 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         note: '',
         picture: 'workshop',
         due: null,
-        steps: steps('sample-stool', 2, ['Draw it', 'Cut the wood', 'Join the legs', 'Oil it']),
+        measure: {
+          kind: 'steps',
+          steps: steps('sample-stool', 2, ['Draw it', 'Cut the wood', 'Join the legs', 'Oil it']),
+        },
+      },
+      {
+        id: 'sample-hours',
+        title: 'Practise for 150 hours',
+        note: '',
+        picture: 'home',
+        due: addDays(today, 60),
+        measure: {
+          kind: 'habits',
+          trackerIds: ['sample-practice'],
+          amount: 9000,
+          from: addDays(today, -300),
+        },
+      },
+      {
+        id: 'sample-race',
+        title: 'Run 10 km without stopping',
+        note: '',
+        picture: 'track',
+        due: null,
+        measure: { kind: 'once', done: false },
       },
     ],
     events: [
@@ -102,21 +133,23 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       event('film', 'Film night', addDays(monday, 4), 20 * 60, 150, 'never'),
     ],
     days: Array.from({ length: 60 }, (_, index) => sampleDay(today, 60 - index)),
-    weeks: [
-      {
-        monday: addDays(monday, -7),
-        balance: {
-          career: 7,
-          health: 7,
-          skills: 8,
-          social: 6,
-          love: 6,
-          experiences: 4,
-          finance: 5,
-          happiness: 7,
-        },
-      },
-    ],
+    weeks: [6, 5, 4, 3, 2, 1].map((weeksAgo) => ({
+      monday: addDays(monday, -7 * weeksAgo),
+      balance: sampleBalance(weeksAgo),
+    })),
+  };
+}
+
+function sampleBalance(weeksAgo: number): Balance {
+  return {
+    career: 7,
+    health: 6 + (weeksAgo % 3),
+    skills: 8,
+    social: 5 + (weeksAgo % 2),
+    love: 6,
+    experiences: 3 + (weeksAgo % 4),
+    finance: 5,
+    happiness: 6 + (weeksAgo % 2),
   };
 }
 

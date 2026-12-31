@@ -30,10 +30,13 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
     note: '',
     picture: 'garden',
     due: null,
-    steps: [
-      { id: 'step-1', title: 'Buy pots', done: true },
-      { id: 'step-2', title: 'Sow seeds', done: false },
-    ],
+    measure: {
+      kind: 'steps',
+      steps: [
+        { id: 'step-1', title: 'Buy pots', done: true },
+        { id: 'step-2', title: 'Sow seeds', done: false },
+      ],
+    },
     ...overrides,
   };
 }
