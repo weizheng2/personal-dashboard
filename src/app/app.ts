@@ -36,12 +36,7 @@ export class App {
       icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12.5l2.75 2.75L16 9.5',
     },
     { path: '/week', label: 'Week', icon: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7' },
-    {
-      path: '/month',
-      label: 'Month',
-      icon: 'M4 5h16v15H4zM4 10h16M4 15h16M9.5 10v10M14.5 10v10',
-    },
-    { path: '/year', label: 'Year', icon: 'M4 20v-6M9.3 20V9M14.7 20v-8M20 20V4' },
+    { path: '/progress', label: 'Progress', icon: 'M4 20v-6M9.3 20V9M14.7 20v-8M20 20V4' },
     {
       path: '/habits',
       label: 'Habits',

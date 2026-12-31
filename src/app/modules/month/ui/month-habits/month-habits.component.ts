@@ -1,6 +1,18 @@
-import { Component, computed, input } from '@angular/core';
-import { HabitDay, Month } from '../../domain/month';
-import { Target } from '@modules/trackers/domain/tracker';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
+import { Month } from '../../domain/month';
+import { TrackersService } from '@modules/trackers/application/trackers.service';
+import { Target, Tracker } from '@modules/trackers/domain/tracker';
+import { TrackerDay } from '@modules/trackers/domain/tracker-days';
+import { TrackerLog } from '@modules/trackers/ui/tracker-log/tracker-log.component';
+import { addDays, LocalDate } from '@shared/domain/local-date';
 import { describeTotal, describeTracker } from '@modules/trackers/ui/tracker-text';
 import {
   countOf,
@@ -10,14 +22,26 @@ import {
   roundTo,
 } from '@shared/ui/format';
 
-/** Every habit against every day of the month. */
+/** Habits and days to move by. */
+const STEPS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
+
+/** Every habit against every day of the month. Choosing a box corrects that day. */
 @Component({
   selector: 'app-month-habits',
+  imports: [TrackerLog],
   host: { class: 'card' },
   templateUrl: './month-habits.component.html',
   styleUrl: './month-habits.component.css',
 })
 export class MonthHabits {
+  private readonly service = inject(TrackersService);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly month = input.required<Month>();
   readonly previous = input.required<Month>();
 
@@ -31,8 +55,7 @@ export class MonthHabits {
       const last = this.previous().habits.find((habit) => habit.tracker.id === tracker.id);
       const { target } = tracker;
       return {
-        id: tracker.id,
-        name: tracker.name,
+        tracker,
         description: describeTracker(tracker),
         days: days.map((day) => ({ ...day, title: titleOf(day, target) })),
         summary: `Kept on ${countOf(days.filter((day) => day.isKept).length, 'day')}`,
@@ -46,10 +69,49 @@ export class MonthHabits {
       };
     }),
   );
+
+  /** On its own, so that a new amount in the same month doesn't close what is open. */
+  private readonly first = computed(() => this.month().first);
+  /** The amount being corrected. */
+  protected readonly chosen = linkedSignal<LocalDate, { id: string; day: LocalDate } | null>({
+    source: this.first,
+    computation: () => null,
+  });
+
+  /** Only one day of each habit is in the tab order; arrow keys reach the others. */
+  private readonly lastFocused = signal<LocalDate | null>(null);
+  protected readonly tabStop = computed(() => {
+    const days = this.month().days.filter((day) => !day.isFuture);
+    return (days.find((day) => day.date === this.lastFocused()) ?? days.at(-1))?.date;
+  });
+
+  /** A tick changes at once. An amount has to be typed first. */
+  protected choose(tracker: Tracker, day: LocalDate): void {
+    if (tracker.target.kind === 'check') {
+      void this.service.toggle(tracker.id, day);
+      return;
+    }
+    const chosen = this.chosen();
+    const isSame = chosen?.id === tracker.id && chosen.day === day;
+    this.chosen.set(isSame ? null : { id: tracker.id, day });
+  }
+
+  protected focusDay(day: LocalDate): void {
+    this.lastFocused.set(day);
+  }
+
+  protected move(event: KeyboardEvent, row: number, day: LocalDate): void {
+    const step = STEPS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const [rows, days] = step;
+    this.element.nativeElement
+      .querySelector<HTMLButtonElement>(`[data-box="${row + rows} ${addDays(day, days)}"]:enabled`)
+      ?.focus();
+  }
 }
 
-function titleOf({ date, amount, isKept, isFuture }: HabitDay, target: Target): string {
-  if (isFuture) return '';
+function titleOf({ date, amount, isKept }: TrackerDay, target: Target): string {
   const day = formatShortDay(date);
   if (target.kind === 'check') return `${day}: ${isKept ? 'done' : 'not done'}`;
   return `${day}: ${amount === null ? 'not logged' : `${amount} ${target.unit}`}`;

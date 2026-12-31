@@ -1,21 +1,13 @@
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { logOn } from '@modules/today/domain/day-log';
-import { amountOn, keptDays, Tracker, weeklyTarget } from '@modules/trackers/domain/tracker';
+import { TrackerDay, trackerDays } from '@modules/trackers/domain/tracker-days';
+import { keptDays, Tracker, weeklyTarget } from '@modules/trackers/domain/tracker';
 import { dayScorer, isGoodDay } from '@modules/year/domain/year';
 import { addDays, daysBetween, localDate, LocalDate } from '@shared/domain/local-date';
 
 export interface MonthDay {
   readonly date: LocalDate;
   readonly score: number | null;
-  readonly isToday: boolean;
-  readonly isFuture: boolean;
-}
-
-export interface HabitDay {
-  readonly date: LocalDate;
-  /** `null` when nothing was logged. */
-  readonly amount: number | null;
-  readonly isKept: boolean;
   readonly isToday: boolean;
   readonly isFuture: boolean;
 }
@@ -27,7 +19,7 @@ export interface CategoryTotal {
 
 export interface MonthHabit {
   readonly tracker: Tracker;
-  readonly days: readonly HabitDay[];
+  readonly days: readonly TrackerDay[];
   /** From 0 to 1: how much of what was asked got done, or `null` when nothing was. */
   readonly share: number | null;
   /** The amount of a logged day. */
@@ -88,13 +80,7 @@ export function monthOf(dashboard: Dashboard, first: LocalDate, today: LocalDate
 
 function habitOf(tracker: Tracker, dates: readonly LocalDate[], today: LocalDate): MonthHabit {
   const kept = keptDays(tracker);
-  const days = dates.map((date) => ({
-    date,
-    amount: amountOn(tracker, date),
-    isKept: kept.includes(date),
-    isToday: date === today,
-    isFuture: date > today,
-  }));
+  const days = trackerDays(tracker, dates, today);
   const gaps = kept.flatMap((day, index) => {
     const previous = kept[index - 1];
     const missed = previous === undefined ? 0 : daysBetween(previous, day) - 1;

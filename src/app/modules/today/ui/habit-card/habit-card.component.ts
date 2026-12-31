@@ -8,9 +8,9 @@ import {
   weekProgress,
 } from '@modules/trackers/domain/tracker';
 import { streakOf } from '@modules/trackers/domain/streak';
-import { trackerGrid } from '@modules/trackers/domain/tracker-grid';
+import { trackerDays } from '@modules/trackers/domain/tracker-days';
 import { TrackerLog } from '@modules/trackers/ui/tracker-log/tracker-log.component';
-import { daysBetween } from '@shared/domain/local-date';
+import { addDays, daysBetween, startOfWeek } from '@shared/domain/local-date';
 import { DayBox } from '@shared/ui/day-box/day-box.component';
 import { countOf } from '@shared/ui/format';
 
@@ -34,9 +34,11 @@ export class HabitCard {
     return current === 0 ? '' : countOf(current, unit);
   });
 
-  protected readonly week = computed(() =>
-    trackerGrid(this.tracker(), this.today(), 1).flatMap((week) => week.days),
-  );
+  protected readonly week = computed(() => {
+    const monday = startOfWeek(this.today());
+    const dates = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+    return trackerDays(this.tracker(), dates, this.today());
+  });
   protected readonly progress = computed(() => weekProgress(this.tracker(), this.today()));
 
   /** How much of the amount is there, or `null` for a tick. */

@@ -5,6 +5,7 @@
       <p class="muted">{{ isCurrent() ? 'So far in' : 'In' }} {{ shown() }}</p>
     </div>
     <div class="actions">
+      <app-progress-tabs />
       <button type="button" class="button" (click)="shown.set(shown() - 1)">
         {{ shown() - 1 }}
       </button>
@@ -60,15 +61,4 @@
       </li>
     }
   </ul>
-
-  @if (day(); as chosen) {
-    <app-day-card [day]="chosen" closeLabel="Close" (closed)="choose(null)" />
-  }
-
-  <section class="card" aria-labelledby="logs-title">
-    <div class="card-title">
-      <h2 id="logs-title">How the days were</h2>
-    </div>
-    <app-day-list [logs]="logs()" [chosen]="day()" (dayChosen)="choose($event)" />
-  </section>
 </div>

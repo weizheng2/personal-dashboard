@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { localDate } from '@shared/domain/local-date';
 import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
@@ -7,7 +8,7 @@ import { YearPage } from '@modules/year/ui/year-page/year-page.component';
 describe('YearPage', () => {
   it('should add up the year shown', async () => {
     const tracker = aTracker({ entries: ticks(daysFrom('2025-12-30', '2026-01-02')) });
-    await setupApplication(aDashboard({ trackers: [tracker] }));
+    await setupApplication(aDashboard({ trackers: [tracker] }), undefined, [provideRouter([])]);
     const fixture = TestBed.createComponent(YearPage);
     const page = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
@@ -25,9 +26,9 @@ describe('YearPage', () => {
     expect(page.querySelector('.totals')?.textContent).toContain('Best run ever: 4 days');
   });
 
-  it('should show the scores in the grid and change one from the list', async () => {
+  it('should show the scores in the grid', async () => {
     const log = { date: localDate('2026-12-20'), score: 9, recap: 'Snow' };
-    await setupApplication(aDashboard({ days: [log] }));
+    await setupApplication(aDashboard({ days: [log] }), undefined, [provideRouter([])]);
     const fixture = TestBed.createComponent(YearPage);
     const page = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
@@ -35,9 +36,5 @@ describe('YearPage', () => {
     page.querySelectorAll<HTMLButtonElement>('.switch')[1]?.click();
     await fixture.whenStable();
     expect(page.querySelectorAll('.grid [data-level="4"]')).toHaveLength(1);
-
-    page.querySelector<HTMLButtonElement>('app-day-list button')?.click();
-    await fixture.whenStable();
-    expect(page.querySelector('app-day-card h2')?.textContent).toBe('How was 20 Dec?');
   });
 });

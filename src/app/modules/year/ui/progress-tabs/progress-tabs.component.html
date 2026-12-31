@@ -1,0 +1,7 @@
+<nav aria-label="Progress">
+  @for (link of links; track link.path) {
+    <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      link.label
+    }}</a>
+  }
+</nav>

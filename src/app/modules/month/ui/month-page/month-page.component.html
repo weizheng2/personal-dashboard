@@ -5,6 +5,7 @@
       <p class="muted">{{ isCurrent() ? 'So far in' : 'In' }} {{ year() }}</p>
     </div>
     <div class="actions">
+      <app-progress-tabs />
       <button type="button" class="button compact" (click)="first.set(current())">
         This month
       </button>

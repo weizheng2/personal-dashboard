@@ -12,7 +12,7 @@ import {
   toggleDay,
   weekProgress,
 } from '@modules/trackers/domain/tracker';
-import { trackerGrid } from '@modules/trackers/domain/tracker-grid';
+import { trackerDays } from '@modules/trackers/domain/tracker-days';
 import { localDate } from '@shared/domain/local-date';
 
 const today = localDate('2026-12-30');
@@ -110,17 +110,14 @@ describe('Tracker', () => {
   });
 });
 
-describe('trackerGrid', () => {
-  it('should cover twelve whole weeks ending with the current one', () => {
-    const grid = trackerGrid(aTracker({ entries: ticks(days('2026-10-12')) }), today);
-    expect(grid).toHaveLength(12);
-    expect(grid[0]?.days[0]).toMatchObject({ date: '2026-10-12', isKept: true, amount: 1 });
-    expect(grid[11]?.days.at(-1)?.date).toBe('2027-01-03');
-  });
-
-  it('should mark today and the days after it', () => {
-    const week = trackerGrid(aTracker(), today)[11];
-    expect(week?.days.findIndex((day) => day.isToday)).toBe(2);
-    expect(week?.days.filter((day) => day.isFuture)).toHaveLength(4);
+describe('trackerDays', () => {
+  it('should tell a kept day from one without an entry and one still to come', () => {
+    const dates = [yesterday, today, localDate('2026-12-31')];
+    const tracker = aTracker({ entries: ticks([yesterday]) });
+    expect(trackerDays(tracker, dates, today)).toEqual([
+      { date: yesterday, amount: 1, isKept: true, isToday: false, isFuture: false },
+      { date: today, amount: null, isKept: false, isToday: true, isFuture: false },
+      { date: '2026-12-31', amount: null, isKept: false, isToday: false, isFuture: true },
+    ]);
   });
 });

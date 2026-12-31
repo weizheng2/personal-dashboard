@@ -24,21 +24,16 @@
       <section class="card" aria-labelledby="year-title">
         <div class="card-title">
           <h2 id="year-title">{{ goodDays() }}</h2>
-          <a class="small" routerLink="/year">Year</a>
+          <a class="small" routerLink="/progress/year">Year</a>
         </div>
         <app-year-grid [year]="year()" [hasLegend]="false" />
       </section>
       <section class="card" aria-labelledby="earlier-title">
         <div class="card-title">
           <h2 id="earlier-title">Earlier days</h2>
-          <a class="small" routerLink="/year">All days</a>
+          <a class="small" routerLink="/progress/month">All days</a>
         </div>
-        <app-day-list
-          [logs]="lastDays()"
-          [short]="true"
-          [chosen]="day()"
-          (dayChosen)="choose($event)"
-        />
+        <app-day-list [logs]="lastDays()" [chosen]="day()" (dayChosen)="choose($event)" />
       </section>
     </div>
   </div>

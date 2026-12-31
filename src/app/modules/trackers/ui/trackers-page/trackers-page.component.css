@@ -1,23 +1,20 @@
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: var(--space-3);
-}
-
-.wide,
-.editing {
-  grid-column: 1 / -1;
+  gap: var(--space-2);
 }
 
 article {
   display: grid;
-  align-content: space-between;
-  gap: var(--space-4);
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
 }
 
-h2 {
-  line-height: 1.2;
+.text {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
 }
 
 h2 .tag {
@@ -25,82 +22,72 @@ h2 .tag {
 }
 
 .why {
-  margin-top: var(--space-1);
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
 }
 
-.more {
-  margin-top: var(--space-3);
+.why:empty {
+  display: none;
 }
 
-dl {
-  display: flex;
-  gap: var(--space-5);
+.streak {
+  grid-row: 1;
+  grid-column: 2;
+  text-align: right;
 }
 
-dt {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-dd {
-  margin: 0;
+.streak strong {
+  display: block;
   font-family: var(--font-display);
   font-size: 1.5rem;
+  font-weight: 400;
   line-height: 1.1;
-  white-space: nowrap;
 }
 
 .buttons {
   display: flex;
-  align-items: end;
+  grid-column: 1 / -1;
   gap: var(--space-2);
 }
 
-app-tracker-log {
-  flex: 1;
+.buttons .button {
+  flex: none;
 }
 
-/* A mouse needs smaller boxes, so there is room for the streak beside them. */
-@media (min-width: 48rem) and (pointer: fine) {
-  ul {
-    grid-template-columns: repeat(auto-fill, minmax(23rem, 1fr));
-  }
-
-  li:not(.wide) article {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-3) var(--space-5);
-    padding: 1.25rem;
-  }
-
-  li:not(.wide) :is(article > header, .buttons) {
-    grid-column: 1 / -1;
-  }
-
-  li:not(.wide) dl {
-    grid-row: 2;
-    grid-column: 2;
-    align-self: center;
-  }
+.button:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
-/* Everything about a tracker in focus in one row. */
+app-confirm-button {
+  margin-top: var(--space-3);
+}
+
 @media (min-width: 60rem) {
-  .wide article {
-    grid-template-columns: minmax(0, 1fr) 16rem auto 16rem;
-    align-items: center;
-    gap: var(--space-6);
-    padding-block: var(--space-4);
+  article {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 7rem auto;
+    gap: var(--space-5);
   }
 
-  .wide dl {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
+  .why {
+    grid-row: 1;
+    grid-column: 2;
   }
-}
 
-@media (min-width: 75rem) and (pointer: fine) {
-  ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .streak {
+    grid-column: 3;
+  }
+
+  .buttons {
+    grid-row: 1;
+    grid-column: 4;
+  }
+
+  .why:empty {
+    display: block;
+  }
+
+  .streak {
+    text-align: left;
   }
 }

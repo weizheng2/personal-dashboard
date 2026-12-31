@@ -12,22 +12,31 @@
       </div>
     </li>
   }
-  @for (habit of habits(); track habit.id) {
+  @for (habit of habits(); track habit.tracker.id; let row = $index) {
     <li>
       <div class="text">
-        <h3>{{ habit.name }}</h3>
+        <h3>{{ habit.tracker.name }}</h3>
         <p class="muted small">{{ habit.description }}</p>
       </div>
-      <div class="boxes" aria-hidden="true">
+      <div class="boxes" role="group" [attr.aria-label]="habit.tracker.name + ', each day'">
         @for (day of habit.days; track day.date) {
-          <span
+          <button
+            type="button"
             class="day"
             [title]="day.title"
+            [attr.aria-label]="day.title"
+            [attr.data-box]="row + ' ' + day.date"
+            [tabindex]="day.date === tabStop() ? 0 : -1"
+            [disabled]="day.isFuture"
             [class.kept]="day.isKept"
             [class.some]="day.amount !== null && !day.isKept"
             [class.today]="day.isToday"
             [class.future]="day.isFuture"
-          ></span>
+            [class.chosen]="chosen()?.id === habit.tracker.id && chosen()?.day === day.date"
+            (click)="choose(habit.tracker, day.date)"
+            (focus)="focusDay(day.date)"
+            (keydown)="move($event, row, day.date)"
+          ></button>
         }
       </div>
       <p class="visually-hidden">{{ habit.summary }}</p>
@@ -47,6 +56,11 @@
           <dd>{{ habit.missed }}</dd>
         </div>
       </dl>
+      @if (chosen(); as box) {
+        @if (box.id === habit.tracker.id) {
+          <app-tracker-log [tracker]="habit.tracker" [day]="box.day" />
+        }
+      }
     </li>
   } @empty {
     <li>No habits this month</li>
@@ -57,4 +71,5 @@
     <span class="day kept"></span> Kept <span class="day some"></span> Logged, but not kept
     <span class="day"></span> Not logged
   </p>
+  <p class="muted small">Forgot a day? Choose its box to correct it</p>
 }

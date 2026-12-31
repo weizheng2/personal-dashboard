@@ -3,6 +3,7 @@ import { MonthService } from '../../application/month.service';
 import { addMonths, startOfMonth } from '../../domain/month';
 import { TodayService } from '@modules/today/application/today.service';
 import { DayCard } from '@modules/today/ui/day-card/day-card.component';
+import { ProgressTabs } from '@modules/year/ui/progress-tabs/progress-tabs.component';
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { LocalDate } from '@shared/domain/local-date';
 import { formatLongMonth, formatPercent, roundTo } from '@shared/ui/format';
@@ -11,7 +12,7 @@ import { MonthHabits } from '../month-habits/month-habits.component';
 
 @Component({
   selector: 'app-month-page',
-  imports: [DayCard, MonthCalendar, MonthHabits],
+  imports: [DayCard, MonthCalendar, MonthHabits, ProgressTabs],
   templateUrl: './month-page.component.html',
   styleUrl: './month-page.component.css',
 })

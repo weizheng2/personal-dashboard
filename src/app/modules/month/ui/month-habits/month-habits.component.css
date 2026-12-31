@@ -24,12 +24,19 @@ h3 {
 
 .boxes {
   display: grid;
-  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
-  gap: 2px;
+  /* Three lines on a phone, so that a finger can hit a box. */
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+app-tracker-log {
+  max-width: 20rem;
 }
 
 .day {
   aspect-ratio: 1;
+  padding: 0;
+  border: 0;
   border-radius: 20%;
   background: var(--box);
 }
@@ -44,6 +51,19 @@ h3 {
 
 .day.today {
   outline: 1.5px solid var(--ink);
+}
+
+.day.chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+button:hover:enabled {
+  opacity: 0.7;
+}
+
+button:disabled {
+  cursor: default;
 }
 
 .day.future {
@@ -86,12 +106,24 @@ dd .small {
   margin-left: var(--space-3);
 }
 
+@media (min-width: 40rem) {
+  .boxes {
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+    gap: 2px;
+  }
+}
+
 @media (min-width: 60rem) {
   li {
     grid-template-columns: 13rem minmax(0, 1fr) 17rem;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) 0;
+  }
+
+  /* Under its own boxes. */
+  app-tracker-log {
+    grid-column: 2;
   }
 
   .axis {

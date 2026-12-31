@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, untracked } from '@angular/core';
 import { TrackersService } from '../../application/trackers.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { amountOn, entryAmount, isKeptOn, Tracker } from '../../domain/tracker';
@@ -46,7 +46,16 @@ export class TrackerLog {
   });
 
   protected readonly categories = computed(() => this.tracker().categories);
-  protected readonly category = linkedSignal(() => this.categories()[0]?.id ?? null);
+  private readonly shown = computed(() => `${this.tracker().id} ${this.day()}`);
+  /** Starts with the one logged that day, and stays as chosen while amounts change. */
+  protected readonly category = linkedSignal<string, string | null>({
+    source: this.shown,
+    computation: () =>
+      untracked(() => {
+        const entry = this.tracker().entries.find(({ date }) => date === this.day());
+        return entry ? entry.categoryId : (this.categories()[0]?.id ?? null);
+      }),
+  });
   protected readonly amount = computed(() =>
     entryAmount(this.tracker(), this.day(), this.category()),
   );

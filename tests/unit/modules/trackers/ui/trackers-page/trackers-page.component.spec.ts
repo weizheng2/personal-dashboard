@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { aDashboard, aTracker, days, ticks } from '@tests/support/builders';
+import { aDashboard, aTracker } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { TrackersPage } from '@modules/trackers/ui/trackers-page/trackers-page.component';
 
@@ -14,41 +14,15 @@ async function open(dashboard = aDashboard()) {
   return { page, button, fixture, store };
 }
 
-const day = (page: HTMLElement, date: string) =>
-  page.querySelector<HTMLButtonElement>(`[data-day="${date}"]`);
-
 describe('TrackersPage', () => {
-  it('should correct a past day and update the streak', async () => {
-    const tracker = aTracker({ entries: ticks(days('2026-12-27', '2026-12-29')) });
-    const { page, fixture } = await open(aDashboard({ trackers: [tracker] }));
-    expect(page.querySelector('dd')?.textContent).toBe('1 day');
-    day(page, '2026-12-28')?.click();
+  it('should put a habit first and keep the focus on it', async () => {
+    const trackers = ['Read', 'Stretch'].map((name) => aTracker({ id: name, name }));
+    const { page, fixture } = await open(aDashboard({ trackers }));
+    page.querySelector<HTMLButtonElement>('[data-tracker=Stretch] .up')?.click();
     await fixture.whenStable();
-    expect(page.querySelector('dd')?.textContent).toBe('3 days');
-    expect(day(page, '2026-12-31')?.disabled).toBe(true);
-  });
-
-  it('should mark today as done with one button', async () => {
-    const { page, fixture, store } = await open();
-    const today = page.querySelector<HTMLButtonElement>('button.mark');
-    today?.click();
-    await fixture.whenStable();
-    expect(store.dashboard().trackers[0]?.entries).toEqual(ticks(days('2026-12-30')));
-    expect(today?.getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('should have one tab stop and move with the arrow keys, but not into the future', async () => {
-    const { page, fixture } = await open();
-    const press = (key: string) =>
-      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-    day(page, '2026-12-30')?.focus();
-    press('ArrowLeft');
-    expect(document.activeElement).toBe(day(page, '2026-12-23'));
-    press('ArrowRight');
-    press('ArrowDown');
-    expect(document.activeElement).toBe(day(page, '2026-12-30'));
-    await fixture.whenStable();
-    expect(page.querySelectorAll('[data-day][tabindex="0"]')).toHaveLength(1);
+    const rows = [...page.querySelectorAll('[data-tracker]')];
+    expect(rows.map((row) => row.getAttribute('data-tracker'))).toEqual(['Stretch', 'Read']);
+    expect(document.activeElement).toBe(page.querySelector('[data-tracker=Stretch] .down'));
   });
 
   it('should add a habit from the form', async () => {
@@ -68,32 +42,6 @@ describe('TrackersPage', () => {
       name: 'Juggle',
       schedule: { kind: 'weekly', timesPerWeek: 3 },
     });
-  });
-
-  it('should log amounts for a category, on today and on a day chosen in the grid', async () => {
-    const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 25, unit: 'min', step: 15 },
-      categories: [{ id: 'maths', name: 'Maths' }],
-    });
-    const { page, fixture, store } = await open(aDashboard({ trackers: [tracker] }));
-    const total = () => page.querySelector('app-tracker-log p')?.textContent.trim();
-    expect(total()).toBe('Today: Not logged');
-    page.querySelector<HTMLButtonElement>('.more')?.click();
-    await fixture.whenStable();
-    expect(total()).toBe('Today: 15 of 25 min');
-
-    day(page, '2026-12-29')?.click();
-    await fixture.whenStable();
-    const amount = page.querySelector<HTMLInputElement>('input[type=number]');
-    if (!amount) throw new Error('The amount is missing');
-    amount.value = '40';
-    amount.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    expect(total()).toBe('Yesterday: 40 of 25 min');
-    expect(store.dashboard().trackers[0]?.entries).toEqual([
-      { date: '2026-12-29', categoryId: 'maths', amount: 40 },
-      { date: '2026-12-30', categoryId: 'maths', amount: 15 },
-    ]);
   });
 
   it('should add a limit from the form', async () => {

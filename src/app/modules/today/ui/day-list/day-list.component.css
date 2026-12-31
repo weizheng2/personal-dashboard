@@ -31,11 +31,6 @@ li + li {
 }
 
 .recap {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.short {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

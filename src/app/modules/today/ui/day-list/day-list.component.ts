@@ -14,8 +14,6 @@ export class DayList {
   private readonly today = inject(TodayService).today;
 
   readonly logs = input.required<readonly DayLog[]>();
-  /** Shows only the first line of each recap. */
-  readonly short = input(false);
   readonly chosen = input<LocalDate | null>(null);
   readonly dayChosen = output<LocalDate>();
 

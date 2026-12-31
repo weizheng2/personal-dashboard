@@ -33,15 +33,16 @@ export const routes: Routes = [
     loadComponent: () =>
       import('@modules/week/ui/week-page/week-page.component').then((m) => m.WeekPage),
   },
+  { path: 'progress', pathMatch: 'full', redirectTo: 'progress/month' },
   {
-    path: 'month',
+    path: 'progress/month',
     canActivate: [readableDataGuard],
     title: 'Month · My dashboard',
     loadComponent: () =>
       import('@modules/month/ui/month-page/month-page.component').then((m) => m.MonthPage),
   },
   {
-    path: 'year',
+    path: 'progress/year',
     canActivate: [readableDataGuard],
     title: 'Year · My dashboard',
     loadComponent: () =>

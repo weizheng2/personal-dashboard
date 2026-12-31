@@ -8,10 +8,8 @@
       >
         <span class="score">{{ day.score ?? '–' }}</span>
         <span class="date small">{{ day.name }}</span>
-        <span class="recap small muted" [class.short]="short()">{{ day.text }}</span>
+        <span class="recap small muted">{{ day.text }}</span>
       </button>
     </li>
-  } @empty {
-    <li class="muted small">The scores and recaps of your days show up here</li>
   }
 </ul>
