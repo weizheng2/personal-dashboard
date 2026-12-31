@@ -103,4 +103,10 @@ describe('TrackersService', () => {
     const service = TestBed.inject(TrackersService);
     expect(service.current().map((tracker) => tracker.id)).toEqual(['focus', 'a']);
   });
+
+  it('should give each tracker a hue, and start again after the fourth', async () => {
+    const trackers = ['a', 'b', 'c', 'd', 'e'].map((id) => aTracker({ id }));
+    await setupApplication(aDashboard({ trackers }));
+    expect([...TestBed.inject(TrackersService).tones().values()]).toEqual([1, 2, 3, 4, 1]);
+  });
 });

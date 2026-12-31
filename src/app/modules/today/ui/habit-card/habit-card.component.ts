@@ -7,6 +7,7 @@ import {
   Tracker,
   weekProgress,
 } from '@modules/trackers/domain/tracker';
+import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { streakOf } from '@modules/trackers/domain/streak';
 import { trackerDays } from '@modules/trackers/domain/tracker-days';
 import { TrackerLog } from '@modules/trackers/ui/tracker-log/tracker-log.component';
@@ -18,13 +19,16 @@ import { countOf } from '@shared/ui/format';
 @Component({
   selector: 'app-habit-card',
   imports: [DayBox, TrackerLog],
-  host: { class: 'card', '[class.large]': 'large()' },
+  host: { class: 'card wash', '[class.large]': 'large()', '[attr.data-tone]': 'tone()' },
   templateUrl: './habit-card.component.html',
   styleUrl: './habit-card.component.css',
 })
 export class HabitCard {
   readonly tracker = input.required<Tracker>();
   readonly large = input(false);
+
+  private readonly tones = inject(TrackersService).tones;
+  protected readonly tone = computed(() => this.tones().get(this.tracker().id));
 
   protected readonly today = inject(TodayService).today;
   protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.today()));

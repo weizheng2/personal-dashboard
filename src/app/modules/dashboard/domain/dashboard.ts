@@ -9,7 +9,18 @@ export const DASHBOARD_VERSION = 11;
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const ACCENTS = ['ember', 'gold', 'sea', 'rose', 'lilac', 'ink'] as const;
+export const ACCENTS = [
+  'ember',
+  'sunset',
+  'gold',
+  'forest',
+  'lagoon',
+  'sea',
+  'aurora',
+  'lilac',
+  'rose',
+  'ink',
+] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 /** Everything the app stores, and the exact content of a backup file. */

@@ -11,7 +11,7 @@
     <app-weekly-review [kind]="kind()" [first]="first()" />
     <dl class="facts">
       @for (fact of facts(); track fact.label) {
-        <div class="card">
+        <div class="card wash" [attr.data-tone]="$index + 1">
           <dt>{{ fact.label }}</dt>
           <dd class="figure">{{ fact.value }}</dd>
           <dd class="muted small">{{ fact.last }} the {{ kind() }} before</dd>
@@ -29,7 +29,7 @@
             </div>
             <ul>
               @for (category of split.categories; track $index) {
-                <li>
+                <li [attr.data-tone]="category.tone">
                   <span>{{ category.name }}</span>
                   <span class="muted small">{{ category.text }}</span>
                   <span class="track"><span [style.--done.%]="category.percent"></span></span>

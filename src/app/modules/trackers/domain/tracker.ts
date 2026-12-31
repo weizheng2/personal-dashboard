@@ -6,6 +6,9 @@ export type Status = (typeof STATUSES)[number];
 export const TARGET_KINDS = ['check', 'atLeast', 'atMost'] as const;
 export type TargetKind = (typeof TARGET_KINDS)[number];
 
+/** How many hues a colour family has. */
+const TONES = 4;
+
 export const MAX_AMOUNT = 100_000;
 
 export type Schedule =
@@ -152,6 +155,11 @@ export function isDueOn(tracker: Tracker, day: LocalDate): boolean {
 export function isOpenOn(tracker: Tracker, day: LocalDate): boolean {
   if (!isDueOn(tracker, day) || isKeptOn(tracker, day)) return false;
   return tracker.target.kind !== 'atMost' || amountOn(tracker, day) === null;
+}
+
+/** The hue for a place in a list, from 1 and starting again after the last. */
+export function toneAt(index: number): number {
+  return (index % TONES) + 1;
 }
 
 export function byDate(a: Entry, b: Entry): number {

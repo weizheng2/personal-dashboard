@@ -16,6 +16,13 @@
   </div>
   <div class="plot">
     <svg viewBox="0 0 14 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="score-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="from" />
+          <stop offset="1" class="to" />
+        </linearGradient>
+      </defs>
+      <path class="under" [attr.d]="lines().area" />
       <path class="grid" d="M0 0H14M0 50H14M0 100H14" />
       <path class="habits" [attr.d]="lines().habits" />
       <path class="score" [attr.d]="lines().score" />

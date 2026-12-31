@@ -2,7 +2,7 @@
 @import '@fontsource/bebas-neue/latin-400.css';
 @import '@fontsource/bebas-neue/latin-ext-400.css';
 
-/* Near-grey surfaces, tall headlines and one accent in tones. */
+/* Calm cards on soft light, tall headlines and a family of four hues. */
 :root {
   color-scheme: light dark;
 
@@ -16,14 +16,8 @@
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
-  /* The default accent, before the chosen one is known. */
-  --accent-base: light-dark(#e65c26, #f4743f);
-  --on-accent-base: #121317;
   /* The dark end of the goal pictures. */
   --shade: #14151a;
-  --accent: var(--accent-base);
-  --on-accent: var(--on-accent-base);
-  --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -56,29 +50,193 @@
   scroll-padding: 5.5rem 0;
 }
 
+/*
+ * Each choice is a family of four hues. The first is the accent, and the others tell habits apart.
+ * The heat goes through the family from little to much, darker on light and lighter on dark.
+ */
+:root,
 [data-accent='ember'] {
-  --accent-base: light-dark(#e65c26, #f4743f);
+  --tone-1: light-dark(#e65c26, #f4743f);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#9a3b68, #c5689a);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#b87a00, #edbb4e);
+  --on-tone-3: #121317;
+  --tone-4: light-dark(#c02f3c, #ee6c72);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#f9cf8f, #5a2333);
+  --heat-2: light-dark(#f2a04a, #a83c34);
+  --heat-3: light-dark(#e65c26, #f4743f);
+  --heat-4: light-dark(#a3283a, #fbc46a);
+}
+
+[data-accent='aurora'] {
+  --tone-1: light-dark(#6d42c7, #a47cf2);
+  --on-tone-1: light-dark(#ffffff, #121317);
+  --tone-2: light-dark(#0e8fb0, #22b8d6);
+  --on-tone-2: #121317;
+  --tone-3: light-dark(#a01f72, #e0539f);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#1f8a5b, #5fd49c);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#b5ecd8, #2c2360);
+  --heat-2: light-dark(#62c3d6, #5b3fb5);
+  --heat-3: light-dark(#7a5bd0, #2fa5c9);
+  --heat-4: light-dark(#3a2a7a, #a7f3d0);
+}
+
+[data-accent='sunset'] {
+  --tone-1: light-dark(#dd4a66, #ff7d8a);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#4a36a8, #8878ee);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#b87a00, #ffcc4d);
+  --on-tone-3: #121317;
+  --tone-4: light-dark(#793068, #c05cae);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#ffd98a, #3a2266);
+  --heat-2: light-dark(#ff9f68, #a33a78);
+  --heat-3: light-dark(#dd4a66, #ff7f66);
+  --heat-4: light-dark(#4b2a80, #ffd56b);
+}
+
+[data-accent='lagoon'] {
+  --tone-1: light-dark(#0a7f86, #2cc0c0);
+  --on-tone-1: light-dark(#ffffff, #121317);
+  --tone-2: light-dark(#b87300, #ee9b00);
+  --on-tone-2: #121317;
+  --tone-3: light-dark(#0f5a78, #6a9fe6);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#bb3e03, #f0774a);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#f3d591, #123f50);
+  --heat-2: light-dark(#8cc7b4, #0a7c80);
+  --heat-3: light-dark(#0a8f93, #5fc0a8);
+  --heat-4: light-dark(#064a5e, #ffd98f);
+}
+
+[data-accent='forest'] {
+  --tone-1: light-dark(#3c8a4a, #71b280);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#7d3f12, #cf7032);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#1d5f70, #4fa3b8);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#8a7a10, #cfc04a);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#dbe3a4, #1c3b30);
+  --heat-2: light-dark(#93bd78, #37754a);
+  --heat-3: light-dark(#3c8a4a, #86b95c);
+  --heat-4: light-dark(#164a3c, #ecdf94);
 }
 
 [data-accent='gold'] {
-  --accent-base: light-dark(#b47d00, #e8b748);
+  --tone-1: light-dark(#b47d00, #e8b748);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#8f3f1b, #d0693a);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#75801c, #b9c25a);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#7a3f2a, #b9634a);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#ecdf9a, #4d3418);
+  --heat-2: light-dark(#d6b43c, #8c6118);
+  --heat-3: light-dark(#b47d00, #d9a530);
+  --heat-4: light-dark(#74461a, #f3e08a);
 }
 
 [data-accent='sea'] {
-  --accent-base: light-dark(#2f86b4, #5aacd6);
+  --tone-1: light-dark(#2f86b4, #5aacd6);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#3f9150, #84c97c);
+  --on-tone-2: #121317;
+  --tone-3: light-dark(#23508f, #7e9ce8);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#0b9488, #2fbfa8);
+  --on-tone-4: #121317;
+  --heat-1: light-dark(#a9dcc6, #1d3f6e);
+  --heat-2: light-dark(#55b3b0, #2673a0);
+  --heat-3: light-dark(#2f86b4, #42aeb4);
+  --heat-4: light-dark(#1d4a86, #9be3c0);
 }
 
 [data-accent='rose'] {
-  --accent-base: light-dark(#cf5670, #e8839a);
+  --tone-1: light-dark(#cf5670, #e8839a);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#6a58b8, #8b79e0);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#cf603c, #f29a78);
+  --on-tone-3: #121317;
+  --tone-4: light-dark(#8c3b78, #b868b4);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#f9cdbf, #4b2350);
+  --heat-2: light-dark(#ea94a0, #94406e);
+  --heat-3: light-dark(#cf5670, #e0748f);
+  --heat-4: light-dark(#7d2f6c, #f9bfa6);
 }
 
 [data-accent='lilac'] {
-  --accent-base: light-dark(#8b74d8, #ab98e6);
+  --tone-1: light-dark(#8b74d8, #ab98e6);
+  --on-tone-1: #121317;
+  --tone-2: light-dark(#b03f8c, #e25c9c);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#2f62c4, #5f93ee);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#0a8a78, #45c4be);
+  --on-tone-4: light-dark(#ffffff, #121317);
+  --heat-1: light-dark(#c9dcf7, #33285f);
+  --heat-2: light-dark(#a3a9ec, #5f4ea8);
+  --heat-3: light-dark(#8b74d8, #a58fe4);
+  --heat-4: light-dark(#553391, #bfe0f6);
 }
 
 [data-accent='ink'] {
-  --accent-base: light-dark(#121317, #f1f2f4);
-  --on-accent-base: light-dark(#ffffff, #121317);
+  --tone-1: light-dark(#121317, #f1f2f4);
+  --on-tone-1: light-dark(#ffffff, #121317);
+  --tone-2: light-dark(#5d616b, #a0a4ac);
+  --on-tone-2: light-dark(#ffffff, #121317);
+  --tone-3: light-dark(#33363d, #d0d2d7);
+  --on-tone-3: light-dark(#ffffff, #121317);
+  --tone-4: light-dark(#7a7e88, #80848e);
+  --on-tone-4: #121317;
+  --heat-1: light-dark(#d0d2d7, #33363d);
+  --heat-2: light-dark(#9a9ea7, #5f636c);
+  --heat-3: light-dark(#5d616b, #a0a4ac);
+  --heat-4: light-dark(#121317, #f1f2f4);
+}
+
+:root,
+[data-accent] {
+  --accent-base: var(--tone-1);
+  --on-accent-base: var(--on-tone-1);
+  --accent: var(--accent-base);
+  --on-accent: var(--on-accent-base);
+  --accent-end: var(--tone-4);
+  --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
+}
+
+[data-tone='1'] {
+  --accent: var(--tone-1);
+  --on-accent: var(--on-tone-1);
+  --accent-end: var(--tone-4);
+}
+
+[data-tone='2'] {
+  --accent: var(--tone-2);
+  --on-accent: var(--on-tone-2);
+  --accent-end: var(--tone-4);
+}
+
+[data-tone='3'] {
+  --accent: var(--tone-3);
+  --on-accent: var(--on-tone-3);
+  --accent-end: var(--tone-1);
+}
+
+[data-tone='4'] {
+  --accent: var(--tone-4);
+  --on-accent: var(--on-tone-4);
+  --accent-end: var(--tone-2);
 }
 
 :root[data-theme='light'] {
@@ -101,6 +259,30 @@ body {
   font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Soft light in the chosen hues behind the cards, which stays in place while the page scrolls. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      60rem 36rem at 0% 0%,
+      color-mix(in srgb, var(--tone-1) 20%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      56rem 40rem at 100% 12%,
+      color-mix(in srgb, var(--tone-2) 16%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      64rem 40rem at 70% 100%,
+      color-mix(in srgb, var(--tone-4) 18%, transparent),
+      transparent
+    );
 }
 
 h1,
@@ -180,9 +362,21 @@ button {
   box-shadow: var(--shadow);
 }
 
+/* A little of a habit's own hue in the corner of its card. */
+.card.wash {
+  --soft: color-mix(in srgb, var(--ink) 8%, transparent);
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--accent) 18%, var(--card)),
+    color-mix(in oklab, var(--accent-end) 5%, var(--card)) 60%
+  );
+}
+
 /* At most one card a page is filled with the accent, and its controls turn over. */
 .card.filled {
   --accent: var(--on-accent-base);
+  --accent-end: var(--on-accent-base);
   --on-accent: var(--accent-base);
   --accent-soft: color-mix(in oklab, var(--on-accent-base) 24%, var(--accent-base));
   --ink: var(--on-accent-base);
@@ -242,7 +436,7 @@ button {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent-end), var(--accent));
   transform: translateX(calc(var(--done) - 100%));
   transition: transform 400ms ease-out;
 }

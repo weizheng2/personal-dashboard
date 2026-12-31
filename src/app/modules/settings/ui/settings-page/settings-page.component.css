@@ -96,7 +96,7 @@ section + section {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--accent-base);
+  background: linear-gradient(135deg, var(--tone-3), var(--tone-1), var(--tone-4), var(--tone-2));
 }
 
 :checked + .swatch {

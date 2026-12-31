@@ -38,11 +38,11 @@ button:hover {
 }
 
 .some {
-  background: color-mix(in oklab, var(--accent) 25%, var(--card));
+  background: color-mix(in oklab, var(--tone-4) 30%, var(--card));
 }
 
 .many {
-  background: color-mix(in oklab, var(--accent) 55%, var(--card));
+  background: color-mix(in oklab, var(--tone-1) 60%, var(--card));
 }
 
 .today {

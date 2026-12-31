@@ -114,6 +114,7 @@ export class PeriodHabits {
       const { best, unit } = streakOf(tracker, this.today());
       return {
         tracker,
+        tone: this.service.tones().get(tracker.id),
         description: describeTracker(tracker),
         days: days.map((day) => ({
           ...day,

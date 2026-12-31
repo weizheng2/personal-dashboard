@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { ProgressService } from '../../application/progress.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { DayCard } from '@modules/today/ui/day-card/day-card.component';
+import { toneAt } from '@modules/trackers/domain/tracker';
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { LocalDate } from '@shared/domain/local-date';
 import { PeriodKind, shiftPeriod, startOf } from '@shared/domain/period';
@@ -68,6 +69,8 @@ export class ProgressPage {
           total: describeTotal(total, unit),
           categories: categories.map(({ name, amount }) => ({
             name,
+            // By its place in the habit, so it keeps its colour when another one overtakes it.
+            tone: toneAt(tracker.categories.findIndex((category) => category.name === name) + 1),
             text: describeTotal(amount, unit),
             percent: (amount / total) * 100,
           })),

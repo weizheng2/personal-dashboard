@@ -24,7 +24,7 @@ svg {
   transition: clip-path 600ms ease-out;
 }
 
-/* Every tone comes from the accent, so the picture follows the chosen colour. */
+/* Every colour comes from the chosen family. */
 .sky {
   fill: color-mix(in oklab, var(--accent-base) 26%, light-dark(#fff, var(--shade)));
 }
@@ -35,16 +35,16 @@ svg {
   fill: var(--accent-base);
 }
 .blue {
-  fill: color-mix(in oklab, var(--accent-base) 72%, var(--shade));
+  fill: color-mix(in oklab, var(--tone-3) 88%, var(--shade));
 }
 .violet {
-  fill: color-mix(in oklab, var(--accent-base) 52%, light-dark(#fff, var(--shade)));
+  fill: color-mix(in oklab, var(--tone-4) 58%, light-dark(#fff, var(--shade)));
 }
 .green {
-  fill: color-mix(in oklab, var(--accent-base) 46%, var(--shade));
+  fill: color-mix(in oklab, var(--tone-2) 75%, var(--shade));
 }
 .dark {
-  fill: color-mix(in oklab, var(--accent-base) 16%, var(--shade));
+  fill: color-mix(in oklab, var(--tone-3) 22%, var(--shade));
 }
 .white {
   fill: #fff;
@@ -57,5 +57,5 @@ svg {
   stroke-linecap: round;
 }
 .stem {
-  stroke: color-mix(in oklab, var(--accent-base) 46%, var(--shade));
+  stroke: color-mix(in oklab, var(--tone-2) 75%, var(--shade));
 }

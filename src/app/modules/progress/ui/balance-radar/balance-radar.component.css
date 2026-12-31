@@ -19,7 +19,7 @@ svg {
 }
 
 polygon {
-  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  fill: color-mix(in srgb, var(--tone-4) 28%, transparent);
   stroke: var(--accent);
   stroke-width: 2;
   stroke-linejoin: round;

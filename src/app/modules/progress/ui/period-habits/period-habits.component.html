@@ -31,6 +31,7 @@
   @for (habit of habits(); track habit.tracker.id; let row = $index) {
     <li
       [attr.data-habit]="habit.tracker.id"
+      [attr.data-tone]="habit.tone"
       [class.dragged]="drag()?.id === habit.tracker.id"
       [class.drop-before]="drag()?.overId === habit.tracker.id && drag()?.isUp"
       [class.drop-after]="drag()?.overId === habit.tracker.id && !drag()?.isUp"

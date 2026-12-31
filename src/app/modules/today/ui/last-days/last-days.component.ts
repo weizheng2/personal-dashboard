@@ -49,6 +49,7 @@ export class LastDays {
     const days = this.days();
     return {
       score: pathOf(days.map((day) => day.score)),
+      area: areaOf(days.map((day) => day.score)),
       // Today isn't over, so the line doesn't drop to what is kept so far.
       habits: pathOf(days.slice(0, -1).map((day) => day.habits)),
     };
@@ -69,6 +70,19 @@ function pathOf(heights: readonly (number | null)[]): string {
       if (height === null) return '';
       const isStart = (heights[index - 1] ?? null) === null;
       return `${isStart ? 'M' : 'L'}${index + 0.5} ${100 - height}`;
+    })
+    .join('');
+}
+
+/** The space under the same line, closed at the bottom of each part. */
+function areaOf(heights: readonly (number | null)[]): string {
+  return heights
+    .map((height, index) => {
+      if (height === null) return '';
+      const x = index + 0.5;
+      const isStart = (heights[index - 1] ?? null) === null;
+      const isEnd = (heights[index + 1] ?? null) === null;
+      return `${isStart ? `M${x} 100` : ''}L${x} ${100 - height}${isEnd ? `L${x} 100Z` : ''}`;
     })
     .join('');
 }

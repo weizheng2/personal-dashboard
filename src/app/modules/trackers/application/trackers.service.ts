@@ -8,6 +8,7 @@ import {
   scheduleOf,
   setAmount,
   toggleDay,
+  toneAt,
   Tracker,
   TrackerDetails,
 } from '../domain/tracker';
@@ -28,6 +29,10 @@ export class TrackersService {
   private readonly today = inject(TodayService).today;
 
   readonly trackers = computed(() => this.store.dashboard().trackers);
+  /** Which hue of the colour family each one has, by its place in the list. */
+  readonly tones = computed(
+    () => new Map(this.trackers().map(({ id }, index) => [id, toneAt(index)])),
+  );
   /** What Today asks for, the focus first. */
   readonly current = computed(() =>
     (['focus', 'active'] as const).flatMap((status) =>

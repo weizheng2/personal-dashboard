@@ -58,6 +58,20 @@ path {
   vector-effect: non-scaling-stroke;
 }
 
+path.under {
+  fill: url('#score-area');
+}
+
+.from {
+  stop-color: var(--accent);
+  stop-opacity: 0.4;
+}
+
+.to {
+  stop-color: var(--accent-end);
+  stop-opacity: 0.04;
+}
+
 path.grid {
   stroke: var(--line);
   stroke-width: 1;
@@ -68,7 +82,7 @@ path.score {
 }
 
 path.habits {
-  stroke: var(--control);
+  stroke: var(--tone-2);
 }
 
 button {
@@ -103,7 +117,7 @@ button {
 }
 
 .dot.habits {
-  border-color: var(--control);
+  border-color: var(--tone-2);
   background: var(--card);
 }
 
