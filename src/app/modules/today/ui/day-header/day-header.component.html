@@ -1,6 +1,13 @@
-<div>
-  <h1>{{ weekday() }}</h1>
-  <p class="date">{{ date() }}</p>
+<div class="scene">
+  <img [src]="picture().src" [style.object-position]="'50% ' + picture().focus" alt="" />
+  <div>
+    <h1>{{ weekday() }}</h1>
+    <p class="date">{{ date() }}</p>
+  </div>
+  <figure>
+    <blockquote>{{ quote().text }}</blockquote>
+    <figcaption class="small">{{ quote().source }}</figcaption>
+  </figure>
 </div>
 <dl>
   @if (progress().total > 0) {
@@ -24,7 +31,7 @@
     <dt>Next</dt>
     <dd>
       @if (next(); as event) {
-        <strong>{{ event.title }}</strong> <span class="muted">{{ event.when }}</span>
+        <strong>{{ event.title }}</strong>&ngsp;<span class="muted">{{ event.when }}</span>
       } @else {
         Nothing else booked
       }

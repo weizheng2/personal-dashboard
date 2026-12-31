@@ -4,6 +4,7 @@ import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { aDashboard, anEvent, aTracker, days, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
+import { quoteOn } from '@modules/today/domain/quote';
 import { TodayPage } from '@modules/today/ui/today-page/today-page.component';
 
 async function open(
@@ -19,6 +20,9 @@ describe('TodayPage', () => {
   it('should show the day and tick a habit', async () => {
     const { page, fixture } = await open(aDashboard());
     expect(page.querySelector('h1')?.textContent).toBe('Wednesday');
+    expect(page.querySelector('blockquote')?.textContent).toBe(
+      quoteOn(localDate('2026-12-30')).text,
+    );
 
     const mark = page.querySelector<HTMLButtonElement>('app-habit-card .mark');
     expect(mark?.getAttribute('aria-pressed')).toBe('false');

@@ -44,3 +44,5 @@ The code is [MIT](LICENSE).
 
 - The pages and the look follow Man of Many's [2027 dashboard](https://github.com/manofmanyweb/2027-dashboard) (MIT). The code and drawings here are original, and this project isn't connected to them.
 - The fonts are [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk) and [Bebas Neue](https://fontsource.org/fonts/bebas-neue), both under the SIL Open Font License 1.1.
+- The paintings are [CC0 images from the Cleveland Museum of Art](https://www.clevelandart.org/open-access), cropped. Settings names the one for each colour.
+- The quotes come from public domain editions on [Project Gutenberg](https://www.gutenberg.org).

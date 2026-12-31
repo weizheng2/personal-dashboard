@@ -28,6 +28,7 @@ export class SettingsPage {
   protected readonly theme = this.appearance.theme;
   protected readonly accents = ACCENTS;
   protected readonly accent = this.appearance.accent;
+  protected readonly artwork = this.appearance.artwork;
   protected readonly hasData = computed(() => this.store.status() === 'ready');
 
   protected readonly pending = signal<Dashboard | null>(null);

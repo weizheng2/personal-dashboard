@@ -108,3 +108,7 @@ section + section {
 fieldset + fieldset {
   margin-top: var(--space-5);
 }
+
+.painting {
+  margin-top: var(--space-3);
+}

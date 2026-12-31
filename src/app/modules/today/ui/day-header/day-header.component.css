@@ -1,7 +1,55 @@
 :host {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Always dark, because white text lies on it. */
+.scene {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  align-content: end;
   gap: var(--space-4);
-  padding: var(--space-2) 0;
+  min-height: 11rem;
+  padding: 1.25rem;
+  background: var(--shade);
+  color: #fff;
+}
+
+img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dark enough behind the text to read it on a white part, and clear beside it. */
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(14 15 18 / 0.64) 48rem, rgb(14 15 18 / 0) 72rem);
+}
+
+figure {
+  max-width: 28rem;
+  margin: 0;
+}
+
+blockquote {
+  margin: 0;
+  font-size: var(--text-large);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+figcaption {
+  margin-top: var(--space-1);
 }
 
 .date {
@@ -10,6 +58,7 @@
 }
 
 dl {
+  padding: var(--space-4) 1.25rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3) var(--space-5);
@@ -43,14 +92,16 @@ dd {
 }
 
 @media (min-width: 60rem) {
-  :host {
+  .scene {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
     gap: var(--space-6);
+    padding: var(--space-5);
   }
 
   dl {
     grid-template-columns: auto repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
+    padding: var(--space-3) var(--space-5);
   }
 }
