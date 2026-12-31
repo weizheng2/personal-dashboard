@@ -1,95 +1,84 @@
 <div class="page">
-  <app-hero-card />
+  <app-day-header />
 
-  <section class="card balance" aria-labelledby="balance-title">
-    <div class="card-title">
-      <h2 id="balance-title">Balance</h2>
-      @if (balance(); as balance) {
-        <p class="muted small">
-          {{ balance.average.toFixed(1) }} average, {{ balance.lowest }} lowest
-        </p>
-      }
+  <div class="main">
+    @if (focused().length > 0) {
+      <ul class="focused" aria-label="Habits in focus">
+        @for (tracker of focused(); track tracker.id) {
+          <li><app-habit-card [tracker]="tracker" [large]="true" /></li>
+        }
+      </ul>
+    }
+    @if (others().length > 0) {
+      <ul class="others" aria-label="Other habits">
+        @for (tracker of others(); track tracker.id) {
+          <li><app-habit-card [tracker]="tracker" /></li>
+        }
+      </ul>
+    }
+    @if (focused().length + others().length === 0) {
+      <p class="card">No habits to log. <a routerLink="/habits">Add your first habit</a></p>
+    }
+
+    <div class="past">
+      <section class="card" aria-labelledby="year-title">
+        <div class="card-title">
+          <h2 id="year-title">{{ goodDays() }}</h2>
+          <a class="small" routerLink="/year">Year</a>
+        </div>
+        <app-year-grid [year]="year()" [hasLegend]="false" />
+      </section>
+      <section class="card" aria-labelledby="earlier-title">
+        <div class="card-title">
+          <h2 id="earlier-title">Earlier days</h2>
+          <a class="small" routerLink="/year">All days</a>
+        </div>
+        <app-day-list [logs]="lastDays()" [short]="true" />
+      </section>
     </div>
-    <app-balance-radar [balance]="ratings()" />
-    <a class="small" routerLink="/week">{{ balance() ? 'Rate this week' : 'Rate your week' }}</a>
-  </section>
+  </div>
 
-  <app-priorities-card />
-  <app-run-sheet-card />
+  <aside aria-label="The day">
+    <app-day-card />
+    <app-calendar-card />
 
-  <section class="card" aria-labelledby="habits-title">
-    <div class="card-title">
-      <h2 id="habits-title">Habits</h2>
-      @if (trackers().length > 0) {
-        <p class="muted small">{{ keptToday() }} of {{ trackers().length }} done today</p>
-      }
-    </div>
-    <ul>
-      @for (item of trackers(); track item.tracker.id) {
-        <li class="habit">
-          <div class="text">
-            <span class="name">{{ item.tracker.name }}</span>
-            <span class="muted small">
-              {{ item.progress.done }} of {{ item.progress.target }} this week
-            </span>
-          </div>
-          <div class="week" aria-hidden="true">
-            @for (day of item.week; track day.date) {
-              <app-day-box [done]="day.isKept" [today]="day.isToday" [future]="day.isFuture" />
-            }
-          </div>
-          <div class="run">
-            <span class="figure" aria-hidden="true">{{ item.streak.current }}</span>
-            <span class="muted small" aria-hidden="true">
-              {{ item.streak.unit }}{{ item.streak.current === 1 ? '' : 's' }}
-            </span>
-            <span class="visually-hidden">{{ item.streakText }}</span>
-          </div>
-          <app-tracker-log [tracker]="item.tracker" [day]="today()" />
-        </li>
-      } @empty {
-        <li>No habits yet. <a routerLink="/habits">Add your first habit</a></li>
-      }
-    </ul>
-  </section>
-
-  <section class="card steps-card" aria-labelledby="steps-title">
-    <div class="card-title">
-      <h2 id="steps-title">Next steps</h2>
-      <a class="small" routerLink="/goals">Goals</a>
-    </div>
-    <ul>
-      @for (item of nextSteps(); track item.goal.id) {
-        <li class="step" [attr.data-goal]="item.goal.id">
-          <app-goal-picture [picture]="item.goal.picture" [ratio]="item.progress.ratio" />
-          <!-- Keyed by step so the box starts empty again when the next step takes its place. -->
-          @for (step of [item.step]; track step.id) {
-            <label>
-              <input
-                type="checkbox"
-                [checked]="step.done"
-                (change)="completeStep(item.goal.id, step.id)"
-              />
-              <span class="text">
-                <span class="name">{{ step.title }}</span>
-                <span class="muted small">
-                  {{ item.goal.title }}, {{ item.progress.done }} of {{ item.progress.total }}
+    <section class="card" aria-labelledby="steps-title">
+      <div class="card-title">
+        <h2 id="steps-title">Next steps</h2>
+        <a class="small" routerLink="/goals">Goals</a>
+      </div>
+      <ul class="steps">
+        @for (item of nextSteps(); track item.goal.id) {
+          <li class="step" [attr.data-goal]="item.goal.id">
+            <!-- Keyed by step so the box starts empty again when the next step takes its place. -->
+            @for (step of [item.step]; track step.id) {
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="step.done"
+                  (change)="completeStep(item.goal.id, step.id)"
+                />
+                <span class="text">
+                  <span class="name">{{ step.title }}</span>
+                  <span class="muted small">
+                    {{ item.goal.title }}, {{ item.progress.done }} of {{ item.progress.total }}
+                  </span>
                 </span>
-              </span>
-            </label>
-          }
-        </li>
-      } @empty {
-        <li>
-          @if (hasGoals()) {
-            Nothing left to do on your goals. <a routerLink="/goals">See your goals</a>
-          } @else {
-            No goals yet. <a routerLink="/goals">Add your first goal</a>
-          }
-        </li>
-      }
-    </ul>
-  </section>
+              </label>
+            }
+          </li>
+        } @empty {
+          <li>
+            @if (hasGoals()) {
+              Nothing left to do on your goals. <a routerLink="/goals">See your goals</a>
+            } @else {
+              No goals yet. <a routerLink="/goals">Add your first goal</a>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </aside>
 
   <app-undo-step (closed)="focusGoal($event)" />
 </div>

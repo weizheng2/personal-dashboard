@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { DayScore, dayScorer, daysLeftInYear, goodDayStreak, Year, yearOf } from '../domain/year';
+import { daysLeftInYear, goodDayStreak, Year, yearOf } from '../domain/year';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
 
@@ -12,9 +12,6 @@ export class YearService {
   readonly thisYear = computed(() => this.year(this.currentYear()));
   readonly streak = computed(() => goodDayStreak(this.dashboard(), this.today()));
   readonly daysLeft = computed(() => daysLeftInYear(this.today()));
-  readonly todayScore = computed<DayScore>(() =>
-    dayScorer(this.dashboard(), this.today())(this.today()),
-  );
 
   year(year: number): Year {
     return yearOf(this.dashboard(), year, this.today());

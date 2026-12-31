@@ -1,10 +1,16 @@
 import { CalendarEvent } from '@modules/week/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
-import { DayLog, emptyDay } from '@modules/today/domain/day-log';
+import { DayLog } from '@modules/today/domain/day-log';
 import { Category, Entry, scheduleOf, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
 
 const HISTORY_DAYS = 300;
+const RECAPS = [
+  '',
+  'Slow morning, good afternoon.',
+  'Long walk and an early night.',
+  'Too many plans for one day.',
+];
 const PRACTICE: readonly Category[] = [
   { id: 'sample-guitar', name: 'Guitar' },
   { id: 'sample-drawing', name: 'Drawing' },
@@ -29,6 +35,8 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         entries: log(today, (ago) => (ago % 9 === 4 ? null : 10 + ((ago * 7) % 8) * 5), PRACTICE),
       }),
       tracker('coffee', 'Coffee', {
+        why: 'Better sleep',
+        status: 'focus',
         target: { kind: 'atMost', amount: 2, unit: 'cups', step: 1 },
         entries: log(today, (ago) => (ago % 11 === 6 ? null : (ago * 3) % 4)),
       }),
@@ -93,7 +101,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       event('lunch', 'Lunch in the park', today, 13 * 60, 60, 'never'),
       event('film', 'Film night', addDays(monday, 4), 20 * 60, 150, 'never'),
     ],
-    days: [sampleDay(today)],
+    days: Array.from({ length: 27 }, (_, index) => sampleDay(today, 27 - index)),
     weeks: [
       {
         monday: addDays(monday, -7),
@@ -112,14 +120,11 @@ export function sampleDashboard(today: LocalDate): Dashboard {
   };
 }
 
-function sampleDay(today: LocalDate): DayLog {
+function sampleDay(today: LocalDate, daysAgo: number): DayLog {
   return {
-    ...emptyDay(today),
-    priorities: [
-      { title: 'Order wood for the shelf', done: false },
-      { title: 'Walk before breakfast', done: true },
-      { title: 'Call the garden centre', done: false },
-    ],
+    date: addDays(today, -daysAgo),
+    score: 5 + ((daysAgo * 7) % 9) / 2,
+    recap: RECAPS[daysAgo % RECAPS.length] ?? '',
   };
 }
 

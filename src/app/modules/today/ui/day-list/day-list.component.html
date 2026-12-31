@@ -1,0 +1,11 @@
+<ul>
+  @for (day of days(); track day.date) {
+    <li>
+      <span class="score">{{ day.score ?? '–' }}</span>
+      <span class="date small">{{ day.name }}</span>
+      <span class="recap small muted" [class.short]="short()">{{ day.recap }}</span>
+    </li>
+  } @empty {
+    <li class="muted small empty">The scores and recaps of your days show up here</li>
+  }
+</ul>

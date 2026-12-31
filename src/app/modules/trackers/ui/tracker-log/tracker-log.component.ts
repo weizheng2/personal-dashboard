@@ -13,11 +13,13 @@ import { describeAmount } from '../tracker-text';
   styleUrl: './tracker-log.component.css',
 })
 export class TrackerLog {
-  private readonly service = inject(TrackersService);
+  protected readonly service = inject(TrackersService);
   private readonly today = inject(TodayService).today;
 
   readonly tracker = input.required<Tracker>();
   readonly day = input.required<LocalDate>();
+  /** Says what a click adds, with one to add the whole minimum. */
+  readonly large = input(false);
 
   protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.day()));
   protected readonly dayName = computed(() => formatNearDay(this.day(), this.today()));
@@ -29,11 +31,16 @@ export class TrackerLog {
   protected readonly measure = computed(() => {
     const { target, name } = this.tracker();
     if (target.kind === 'check') return null;
-    const { step, unit } = target;
+    const { step, unit, amount, kind } = target;
+    const adds = this.large() && kind === 'atLeast' && amount > step ? [step, amount] : [step];
     return {
       step,
       less: `${step} ${unit} less, ${name}`,
-      more: `${step} ${unit} more, ${name}`,
+      adds: adds.map((add) => ({
+        amount: add,
+        text: this.large() ? `+${add}` : '+',
+        label: `${add} ${unit} more, ${name}`,
+      })),
       label: `${name}, ${unit}`,
     };
   });
@@ -46,10 +53,6 @@ export class TrackerLog {
 
   protected toggle(): void {
     void this.service.toggle(this.tracker().id, this.day());
-  }
-
-  protected add(amount: number): void {
-    void this.service.addAmount(this.tracker().id, this.day(), this.category(), amount);
   }
 
   protected set(value: string): void {

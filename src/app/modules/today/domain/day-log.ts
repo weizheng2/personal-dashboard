@@ -1,23 +1,24 @@
 import { LocalDate } from '@shared/domain/local-date';
 
-export const PRIORITIES = 3;
-
-export interface Priority {
-  readonly title: string;
-  readonly done: boolean;
-}
+export const MIN_SCORE = 1;
+export const MAX_SCORE = 10;
+export const MAX_RECAP = 1000;
 
 /** What you write down about one day. */
 export interface DayLog {
   readonly date: LocalDate;
-  readonly priorities: readonly Priority[];
+  /** How the day felt, from 1 to 10 with one decimal. */
+  readonly score: number | null;
+  readonly recap: string;
+}
+
+/** The nearest score there is. */
+export function toScore(value: number): number {
+  return Math.min(MAX_SCORE, Math.max(MIN_SCORE, Math.round(value * 10) / 10));
 }
 
 export function emptyDay(date: LocalDate): DayLog {
-  return {
-    date,
-    priorities: Array.from({ length: PRIORITIES }, () => ({ title: '', done: false })),
-  };
+  return { date, score: null, recap: '' };
 }
 
 export function logOn(logs: readonly DayLog[], day: LocalDate): DayLog {
@@ -27,21 +28,9 @@ export function logOn(logs: readonly DayLog[], day: LocalDate): DayLog {
 export function changeLog(
   logs: readonly DayLog[],
   day: LocalDate,
-  change: (log: DayLog) => DayLog,
+  change: Partial<Omit<DayLog, 'date'>>,
 ): DayLog[] {
-  return [...logs.filter((log) => log.date !== day), change(logOn(logs, day))].sort((a, b) =>
-    a.date < b.date ? -1 : 1,
+  return [...logs.filter((log) => log.date !== day), { ...logOn(logs, day), ...change }].sort(
+    (a, b) => (a.date < b.date ? -1 : 1),
   );
-}
-
-/** A priority without words can't be done. */
-export function changePriority(log: DayLog, index: number, change: Partial<Priority>): DayLog {
-  return {
-    ...log,
-    priorities: log.priorities.map((priority, position) => {
-      if (position !== index) return priority;
-      const next = { ...priority, ...change };
-      return { title: next.title, done: next.done && next.title.trim() !== '' };
-    }),
-  };
 }

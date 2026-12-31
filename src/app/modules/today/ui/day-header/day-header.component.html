@@ -1,0 +1,39 @@
+<div>
+  <h1>{{ weekday() }}</h1>
+  <p class="date">{{ date() }}</p>
+</div>
+<dl>
+  @if (progress().total > 0) {
+    <div>
+      <dt>Done today</dt>
+      <dd>
+        <strong class="done-today">{{ progress().done }} of {{ progress().total }}</strong>
+        <span class="beads" aria-hidden="true">
+          @for (bead of beads(); track $index) {
+            <span [class.done]="bead"></span>
+          }
+        </span>
+      </dd>
+    </div>
+    <div class="left">
+      <dt>Still to do</dt>
+      <dd>{{ left() || 'Nothing, that was all' }}</dd>
+    </div>
+  }
+  <div class="next">
+    <dt>Next</dt>
+    <dd>
+      @if (next(); as event) {
+        <strong>{{ event.title }}</strong> <span class="muted">{{ event.when }}</span>
+      } @else {
+        Nothing else booked
+      }
+    </dd>
+  </div>
+  @if (why(); as tracker) {
+    <div class="why">
+      <dt>Why {{ tracker.name }}</dt>
+      <dd>{{ tracker.why }}</dd>
+    </div>
+  }
+</dl>

@@ -4,7 +4,7 @@ import { Goal } from '@modules/goals/domain/goal';
 import { Tracker } from '@modules/trackers/domain/tracker';
 import { WeekPlan } from '@modules/week/domain/week-plan';
 
-export const DASHBOARD_VERSION = 9;
+export const DASHBOARD_VERSION = 10;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];

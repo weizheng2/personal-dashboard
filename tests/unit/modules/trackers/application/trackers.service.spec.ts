@@ -91,4 +91,16 @@ describe('TrackersService', () => {
     await service.move('b', 1);
     expect(ids()).toEqual(['a', 'c', 'b']);
   });
+
+  it('should move a tracker past the ones shown somewhere else', async () => {
+    const trackers = [
+      aTracker({ id: 'a' }),
+      aTracker({ id: 'focus', status: 'focus' }),
+      aTracker({ id: 'b' }),
+    ];
+    await setupApplication(aDashboard({ trackers }));
+    const service = TestBed.inject(TrackersService);
+    await service.move('b', -1);
+    expect(service.ordered().map((tracker) => tracker.id)).toEqual(['focus', 'b', 'a']);
+  });
 });

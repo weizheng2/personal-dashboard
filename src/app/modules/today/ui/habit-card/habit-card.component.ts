@@ -1,0 +1,58 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { TodayService } from '../../application/today.service';
+import {
+  amountOn,
+  isKeptOn,
+  keptDays,
+  Tracker,
+  weekProgress,
+} from '@modules/trackers/domain/tracker';
+import { streakOf } from '@modules/trackers/domain/streak';
+import { trackerGrid } from '@modules/trackers/domain/tracker-grid';
+import { TrackerLog } from '@modules/trackers/ui/tracker-log/tracker-log.component';
+import { daysBetween } from '@shared/domain/local-date';
+import { DayBox } from '@shared/ui/day-box/day-box.component';
+import { countOf } from '@shared/ui/format';
+
+/** A habit to log today: large with its week for the ones in focus, or small. */
+@Component({
+  selector: 'app-habit-card',
+  imports: [DayBox, TrackerLog],
+  host: { class: 'card', '[class.large]': 'large()' },
+  templateUrl: './habit-card.component.html',
+  styleUrl: './habit-card.component.css',
+})
+export class HabitCard {
+  readonly tracker = input.required<Tracker>();
+  readonly large = input(false);
+
+  protected readonly today = inject(TodayService).today;
+  protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.today()));
+  protected readonly streak = computed(() => streakOf(this.tracker(), this.today()));
+  protected readonly streakText = computed(() => {
+    const { current, unit } = this.streak();
+    return current === 0 ? '' : countOf(current, unit);
+  });
+
+  protected readonly week = computed(() =>
+    trackerGrid(this.tracker(), this.today(), 1).flatMap((week) => week.days),
+  );
+  protected readonly progress = computed(() => weekProgress(this.tracker(), this.today()));
+
+  /** How much of the amount is there, or `null` for a tick. */
+  protected readonly percent = computed(() => {
+    const { target } = this.tracker();
+    if (target.kind === 'check') return null;
+    const amount = amountOn(this.tracker(), this.today()) ?? 0;
+    return target.amount === 0 ? 0 : Math.min(100, (amount / target.amount) * 100);
+  });
+
+  protected readonly last = computed(() => {
+    const word = this.tracker().target.kind === 'atMost' ? 'kept' : 'done';
+    const day = keptDays(this.tracker()).at(-1);
+    if (day === undefined) return `Not ${word} yet`;
+    const ago = daysBetween(day, this.today());
+    if (ago === 0) return word === 'kept' ? 'Kept so far today' : 'Done today';
+    return `Last ${word} ${ago === 1 ? 'yesterday' : `${ago} days ago`}`;
+  });
+}

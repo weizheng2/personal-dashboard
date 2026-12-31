@@ -15,6 +15,7 @@ const HALF = 27;
 })
 export class YearGrid {
   readonly year = input.required<Year>();
+  readonly hasLegend = input(true);
 
   protected readonly levels = [0, 1, 2, 3, 4];
 

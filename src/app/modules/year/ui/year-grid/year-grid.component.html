@@ -22,10 +22,12 @@
     ></span>
   }
 </div>
-<p class="legend muted small">
-  Less
-  @for (level of levels; track level) {
-    <span class="day" [attr.data-level]="level"></span>
-  }
-  More
-</p>
+@if (hasLegend()) {
+  <p class="legend muted small">
+    Less
+    @for (level of levels; track level) {
+      <span class="day" [attr.data-level]="level"></span>
+    }
+    More
+  </p>
+}

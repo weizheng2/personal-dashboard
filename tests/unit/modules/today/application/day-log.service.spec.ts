@@ -8,9 +8,9 @@ describe('DayLogService', () => {
   it('should start each day empty', async () => {
     const { clock } = await setupApplication(aDashboard());
     const service = TestBed.inject(DayLogService);
-    await service.changePriority(0, { title: 'Call home' });
+    await service.change({ score: 8 });
     clock.moveTo('2026-12-31');
     TestBed.inject(TodayService).refresh();
-    expect(service.log().priorities[0]?.title).toBe('');
+    expect(service.log().score).toBeNull();
   });
 });

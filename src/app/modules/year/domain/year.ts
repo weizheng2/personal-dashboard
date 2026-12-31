@@ -23,7 +23,7 @@ export interface Year {
 }
 
 /**
- * Counts trackers and priorities (ADR-010). A daily tracker counts from the first day it was logged,
+ * Counts trackers (ADR-010). A daily tracker counts from the first day it was logged,
  * so a new one doesn't spoil the past, and a paused one until the last. A weekly tracker only counts
  * on the days it is kept.
  */
@@ -38,15 +38,9 @@ export function dayScorer(dashboard: Dashboard, today: LocalDate): (day: LocalDa
       counts: (day: LocalDate) => kept.has(day) || (isDaily && day >= first && day <= last),
     };
   });
-  const logs = new Map(dashboard.days.map((log) => [log.date, log]));
   return (day) => {
-    const results = [
-      ...trackers.filter((tracker) => tracker.counts(day)).map((tracker) => tracker.isKept(day)),
-      ...(logs.get(day)?.priorities ?? [])
-        .filter((priority) => priority.title.trim())
-        .map((priority) => priority.done),
-    ];
-    return { done: results.filter(Boolean).length, total: results.length };
+    const due = trackers.filter((tracker) => tracker.counts(day));
+    return { done: due.filter((tracker) => tracker.isKept(day)).length, total: due.length };
   };
 }
 

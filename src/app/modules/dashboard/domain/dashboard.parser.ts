@@ -1,6 +1,6 @@
 import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/week/domain/calendar-event';
 import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
-import { DayLog, PRIORITIES, Priority } from '@modules/today/domain/day-log';
+import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GOAL_PICTURES, GoalStep } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/week/domain/week-plan';
@@ -38,10 +38,15 @@ export function parseDashboard(value: unknown): Dashboard {
   };
 }
 
-/** Data from before version 9 was only ever used in development, so there is nothing to upgrade. */
+/**
+ * Brings older data to the current shape (ADR-006). Data from before version 9 was only ever used in
+ * development, so there is nothing to upgrade.
+ */
 function upgrade(source: Source): Source {
+  // Its days only held priorities, which are gone (ADR-011).
+  if (source['version'] === 9) return upgrade({ ...source, version: 10, days: [] });
   if (source['version'] === DASHBOARD_VERSION) return source;
-  throw new InvalidDashboardError(`Only version ${DASHBOARD_VERSION} is supported.`);
+  throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
 
 function parseTracker(value: unknown, path: string): Tracker {
@@ -147,21 +152,11 @@ function parseEvent(value: unknown, path: string): CalendarEvent {
 
 function parseDayLog(value: unknown, path: string): DayLog {
   const source = object(value, path);
-  const priorities = each(source['priorities'], `${path}.priorities`, parsePriority);
+  const score = source['score'];
   return {
     date: day(source['date'], `${path}.date`),
-    priorities:
-      priorities.length === PRIORITIES
-        ? priorities
-        : fail(`${path}.priorities`, `a list of ${PRIORITIES}`),
-  };
-}
-
-function parsePriority(value: unknown, path: string): Priority {
-  const source = object(value, path);
-  return {
-    title: anyText(source['title'], `${path}.title`),
-    done: bool(source['done'], `${path}.done`),
+    score: score === null ? null : number(score, `${path}.score`, MIN_SCORE, MAX_SCORE),
+    recap: anyText(source['recap'], `${path}.recap`),
   };
 }
 

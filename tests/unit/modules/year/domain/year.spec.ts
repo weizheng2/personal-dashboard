@@ -1,5 +1,4 @@
 import { aDashboard, anEvent, aTracker, daysFrom, ticks } from '@tests/support/builders';
-import { changePriority, emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
 import {
   daysLeftInYear,
@@ -13,14 +12,12 @@ const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
 
 describe('dayScorer', () => {
-  it('should count trackers and written priorities, but not events', () => {
-    const log = changePriority(emptyDay(TODAY), 0, { title: 'Call home', done: true });
+  it('should count trackers, but not events', () => {
     const dashboard = aDashboard({
       trackers: [aTracker()],
-      days: [log],
       events: [anEvent({ date: TODAY })],
     });
-    expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 1, total: 2 });
+    expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 0, total: 1 });
   });
 
   it('should not count a daily tracker before the first day it was logged', () => {

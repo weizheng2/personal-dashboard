@@ -2,8 +2,12 @@ import { computed, inject, Injectable } from '@angular/core';
 import {
   changeTracker,
   entryAmount,
+  isDueOn,
+  isKeptOn,
+  isOpenOn,
   scheduleOf,
   setAmount,
+  STATUSES,
   toggleDay,
   Tracker,
   TrackerDetails,
@@ -25,11 +29,22 @@ export class TrackersService {
   private readonly today = inject(TodayService).today;
 
   readonly trackers = computed(() => this.store.dashboard().trackers);
-  /** What Today asks for, with the focus first. */
-  readonly current = computed(() => [
-    ...this.trackers().filter((tracker) => tracker.status === 'focus'),
-    ...this.trackers().filter((tracker) => tracker.status === 'active'),
-  ]);
+  /** The focus first and what is paused last. */
+  readonly ordered = computed(() =>
+    STATUSES.flatMap((status) => this.trackers().filter((tracker) => tracker.status === status)),
+  );
+  /** What Today asks for. */
+  readonly current = computed(() =>
+    this.ordered().filter((tracker) => tracker.status !== 'paused'),
+  );
+  readonly progress = computed(() => {
+    const due = this.current().filter((tracker) => isDueOn(tracker, this.today()));
+    return {
+      done: due.filter((tracker) => isKeptOn(tracker, this.today())).length,
+      total: due.length,
+      open: due.filter((tracker) => isOpenOn(tracker, this.today())),
+    };
+  });
 
   async toggle(id: string, day: LocalDate): Promise<void> {
     await this.changeOne(id, (tracker) => toggleDay(tracker, day, this.today()));
@@ -75,15 +90,16 @@ export class TrackersService {
     await this.change((trackers) => trackers.filter((tracker) => tracker.id !== id));
   }
 
-  /** One place up (-1) or down (1). */
+  /** One place up (-1) or down (1), among the trackers it is shown with. */
   async move(id: string, places: -1 | 1): Promise<void> {
     await this.change((trackers) => {
-      const from = trackers.findIndex((tracker) => tracker.id === id);
-      const tracker = trackers[from];
-      const to = from + places;
-      if (!tracker || to < 0 || to >= trackers.length) return trackers;
-      const others = trackers.filter((other) => other !== tracker);
-      return [...others.slice(0, to), tracker, ...others.slice(to)];
+      const moved = trackers.find((tracker) => tracker.id === id);
+      const group = trackers.filter((tracker) => tracker.status === moved?.status);
+      const other = moved && group[group.indexOf(moved) + places];
+      if (!moved || !other) return trackers;
+      return trackers.map((tracker) =>
+        tracker === moved ? other : tracker === other ? moved : tracker,
+      );
     });
   }
 

@@ -12,6 +12,5 @@ describe('WeekService', () => {
     await service.rate(monday, 'love', 7);
     await service.rate(monday, 'career', 5);
     expect(service.plan(monday)).toMatchObject({ balance: { love: 7, career: 5 } });
-    expect(service.balance().love).toBe(7);
   });
 });

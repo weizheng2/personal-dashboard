@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CalendarService } from '@modules/week/application/calendar.service';
 import { TodayService } from '../../application/today.service';
 import { endOf, eventsOn } from '@modules/week/domain/calendar-event';
@@ -6,12 +7,13 @@ import { formatTime } from '@shared/ui/format';
 
 /** The events of today in order. */
 @Component({
-  selector: 'app-run-sheet-card',
+  selector: 'app-calendar-card',
+  imports: [RouterLink],
   host: { class: 'card' },
-  templateUrl: './run-sheet-card.component.html',
-  styleUrl: './run-sheet-card.component.css',
+  templateUrl: './calendar-card.component.html',
+  styleUrl: './calendar-card.component.css',
 })
-export class RunSheetCard {
+export class CalendarCard {
   private readonly calendar = inject(CalendarService);
   private readonly todayService = inject(TodayService);
 

@@ -20,7 +20,7 @@
       type="button"
       class="button square less"
       [attr.aria-label]="measure.less"
-      (click)="add(-measure.step)"
+      (click)="service.addAmount(tracker().id, day(), category(), -measure.step)"
     >
       −
     </button>
@@ -35,14 +35,17 @@
       [value]="amount() ?? ''"
       (change)="set(amountInput.value)"
     />
-    <button
-      type="button"
-      class="button square more"
-      [attr.aria-label]="measure.more"
-      (click)="add(measure.step)"
-    >
-      +
-    </button>
+    @for (add of measure.adds; track add.amount) {
+      <button
+        type="button"
+        class="button square more"
+        [class.wide]="large()"
+        [attr.aria-label]="add.label"
+        (click)="service.addAmount(tracker().id, day(), category(), add.amount)"
+      >
+        {{ add.text }}
+      </button>
+    }
   </div>
 } @else {
   <button

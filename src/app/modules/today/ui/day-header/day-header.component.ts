@@ -1,41 +1,38 @@
 import { Component, computed, inject } from '@angular/core';
 import { CalendarService } from '@modules/week/application/calendar.service';
+import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { TodayService } from '../../application/today.service';
-import { YearService } from '@modules/year/application/year.service';
 import { eventsOn } from '@modules/week/domain/calendar-event';
-import { addDays, daysBetween, localDate } from '@shared/domain/local-date';
-import {
-  countOf,
-  formatDayAndMonth,
-  formatLongMonth,
-  formatTime,
-  formatWeekday,
-} from '@shared/ui/format';
+import { daysBetween, localDate } from '@shared/domain/local-date';
+import { formatDayAndMonth, formatWeekday } from '@shared/ui/format';
 
+const FIRST_DAY = localDate('2026-01-01');
+
+/** The day at a glance: how far it is, what is left, what comes next and one reason why. */
 @Component({
-  selector: 'app-hero-card',
-  host: { class: 'card' },
-  templateUrl: './hero-card.component.html',
-  styleUrl: './hero-card.component.css',
+  selector: 'app-day-header',
+  templateUrl: './day-header.component.html',
+  styleUrl: './day-header.component.css',
 })
-export class HeroCard {
+export class DayHeader {
   private readonly todayService = inject(TodayService);
+  private readonly trackersService = inject(TrackersService);
   private readonly today = this.todayService.today;
   private readonly events = inject(CalendarService).events;
 
-  protected readonly score = inject(YearService).todayScore;
-  protected readonly time = computed(() => formatTime(this.todayService.minute()));
   protected readonly weekday = computed(() => formatWeekday(this.today()));
   protected readonly date = computed(() => formatDayAndMonth(this.today()));
 
-  protected readonly percent = computed(() => {
-    const { done, total } = this.score();
-    return total === 0 ? 0 : Math.round((done / total) * 100);
-  });
+  protected readonly progress = this.trackersService.progress;
   protected readonly beads = computed(() => {
-    const { done, total } = this.score();
+    const { done, total } = this.progress();
     return Array.from({ length: total }, (_, index) => index < done);
   });
+  protected readonly left = computed(() =>
+    this.progress()
+      .open.map((tracker) => tracker.name)
+      .join(', '),
+  );
 
   protected readonly next = computed(() => {
     const minute = this.todayService.minute();
@@ -49,14 +46,10 @@ export class HeroCard {
     return { title: event.title, when: wait === 0 ? 'now' : `in ${text}` };
   });
 
-  protected readonly month = computed(() => {
-    const first = localDate(`${this.today().slice(0, 7)}-01`);
-    const nextMonth = localDate(`${addDays(first, 31).slice(0, 7)}-01`);
-    const length = daysBetween(first, nextMonth);
-    const left = daysBetween(this.today(), nextMonth) - 1;
-    return {
-      text: `${countOf(left, 'day')} left in ${formatLongMonth(this.today())}`,
-      percent: ((length - left) / length) * 100,
-    };
+  /** Another one each day, in turn. */
+  protected readonly why = computed(() => {
+    const trackers = this.trackersService.current().filter((tracker) => tracker.why);
+    const day = Math.abs(daysBetween(FIRST_DAY, this.today()));
+    return trackers[day % trackers.length] ?? null;
   });
 }

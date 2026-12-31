@@ -59,11 +59,3 @@ export function summariseBalance(balance: Balance): BalanceSummary | null {
     lowest: rated.reduce((low, area) => (balance[area] < balance[low] ? area : low), first),
   };
 }
-
-/** The newest rated week up to the given one, so the picture stays until you rate again. */
-export function latestBalance(weeks: readonly WeekPlan[], monday: LocalDate): Balance {
-  const rated = weeks.filter(
-    (week) => week.monday <= monday && summariseBalance(week.balance) !== null,
-  );
-  return rated.at(-1)?.balance ?? UNRATED;
-}

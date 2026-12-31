@@ -2,7 +2,7 @@ li {
   display: grid;
   grid-template-columns: 3.75rem minmax(0, 1fr);
   align-items: center;
-  min-height: 3.25rem;
+  min-height: 2.5rem;
 }
 
 li + li {
@@ -21,7 +21,7 @@ li.muted {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 3.25rem;
+  min-height: 2.5rem;
 }
 
 .name {
@@ -40,4 +40,10 @@ li.muted {
 
 .now .tag {
   background: var(--accent-soft);
+}
+
+a {
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 4px;
 }

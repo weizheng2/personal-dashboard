@@ -17,10 +17,18 @@ describe('parseDashboard', () => {
         }),
       ],
       events: [anEvent(), anEvent({ id: 'all-day', start: null })],
-      days: [emptyDay(localDate('2026-12-30'))],
+      days: [
+        { date: localDate('2026-12-29'), score: 7, recap: 'Good' },
+        emptyDay(localDate('2026-12-30')),
+      ],
       weeks: [{ monday: localDate('2026-12-28'), balance: UNRATED }],
     });
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
+  });
+
+  it('should drop the priorities of version 9 and keep the rest', () => {
+    const old = { ...aDashboard(), version: 9, days: [{ date: '2026-12-30', priorities: [] }] };
+    expect(parseDashboard(old)).toEqual(aDashboard());
   });
 
   it('should sort entries and drop unknown properties', () => {
@@ -38,6 +46,10 @@ describe('parseDashboard', () => {
     ['another version', { ...aDashboard(), version: 99 }],
     ['an unknown theme', { ...aDashboard(), theme: 'sepia' }],
     ['missing trackers', { ...aDashboard(), trackers: undefined }],
+    [
+      'a score out of range',
+      aDashboard({ days: [{ ...emptyDay(localDate('2026-12-30')), score: 11 }] }),
+    ],
     ['an empty name', aDashboard({ trackers: [aTracker({ name: ' ' })] })],
     [
       'an impossible day',

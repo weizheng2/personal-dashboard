@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
-import { aDashboard, anEvent, aTracker } from '@tests/support/builders';
+import { aDashboard, anEvent, aTracker, days, ticks } from '@tests/support/builders';
+import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
 import { TodayPage } from '@modules/today/ui/today-page/today-page.component';
 
@@ -19,34 +20,65 @@ describe('TodayPage', () => {
     const { page, fixture } = await open(aDashboard());
     expect(page.querySelector('h1')?.textContent).toBe('Wednesday');
 
-    const mark = page.querySelector<HTMLButtonElement>('.habit .mark');
+    const mark = page.querySelector<HTMLButtonElement>('app-habit-card .mark');
     expect(mark?.getAttribute('aria-pressed')).toBe('false');
     mark?.click();
     await fixture.whenStable();
     expect(mark?.getAttribute('aria-pressed')).toBe('true');
-    expect(page.querySelector('.habit')?.textContent).toContain('1-day streak');
+    expect(page.querySelector('app-habit-card')?.textContent).toContain('1 day in a row');
   });
 
-  it('should put the events of today on the run sheet', async () => {
+  it('should put the events of today on the calendar', async () => {
     const { page } = await open(aDashboard({ events: [anEvent({ start: 15 * 60 })] }));
-    const rows = [...page.querySelectorAll('app-run-sheet-card li')];
+    const rows = [...page.querySelectorAll('app-calendar-card li')];
     expect(rows.map((row) => row.querySelector('.time')?.textContent)).toEqual(['15:00']);
     expect(page.querySelector('.next')?.textContent).toContain('in 40 min');
   });
 
-  it('should only let a written priority be ticked', async () => {
-    const { page, fixture } = await open(aDashboard());
-    const card = page.querySelector('app-priorities-card');
-    const tick = card?.querySelector<HTMLInputElement>('input[type=checkbox]');
-    const title = card?.querySelector<HTMLInputElement>('.title');
-    if (!tick || !title) throw new Error('The priorities are missing');
-    expect(tick.disabled).toBe(true);
-    title.value = 'Call home';
-    title.dispatchEvent(new Event('input'));
+  it('should add a step or the whole minimum to a habit in focus', async () => {
+    const target = { kind: 'atLeast', amount: 25, unit: 'min', step: 15 } as const;
+    const { page, fixture } = await open(
+      aDashboard({ trackers: [aTracker({ target, status: 'focus' })] }),
+    );
+    const [step, whole] = page.querySelectorAll<HTMLButtonElement>('.more');
+    expect([step, whole].map((button) => button?.textContent.trim())).toEqual(['+15', '+25']);
+    whole?.click();
     await fixture.whenStable();
-    tick.click();
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 of 25 min');
+    expect(page.querySelector('.done-today')?.textContent).toBe('1 of 1');
+  });
+
+  it('should score the day, take the score back and copy the recap', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const tracker = aTracker({ status: 'focus', entries: ticks(days('2026-12-29', '2026-12-30')) });
+    const { page, fixture } = await open(aDashboard({ trackers: [tracker] }));
+    const score = page.querySelector<HTMLInputElement>('.score input');
+    if (!score) throw new Error('The score is missing');
+    const rate = async (value: string) => {
+      score.value = value;
+      score.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    await rate('11');
+    expect(score.value).toBe('10');
+    await rate('7.5');
+
+    const recap = page.querySelector('textarea');
+    if (!recap) throw new Error('The recap is missing');
+    recap.value = 'A calm day.';
+    recap.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(card?.querySelector('.figure')?.textContent).toBe('1/3');
+    page.querySelector<HTMLButtonElement>('.copy')?.click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalledWith(
+      'Wednesday 30 December\n1 of 1 habits done\nStretch: done, 2-day streak\nThe day: 7.5/10\n\nA calm day.',
+    );
+    expect(page.querySelector('app-day-card [role=status]')?.textContent).toBe('Copied');
+
+    await rate('');
+    expect(score.value).toBe('');
+    vi.unstubAllGlobals();
   });
 
   it('should ask for the focus first and leave out what is paused', async () => {
@@ -59,8 +91,12 @@ describe('TodayPage', () => {
         ],
       }),
     );
-    const names = [...page.querySelectorAll('.habit .name')].map((name) => name.textContent);
+    const names = [...page.querySelectorAll('app-habit-card .name')].map(
+      (name) => name.textContent,
+    );
     expect(names).toEqual(['Study', 'Read']);
+    expect(page.querySelector('.large .name')?.textContent).toBe('Study');
+    expect(page.querySelector('.left dd')?.textContent).toBe('Study, Read');
   });
 
   it('should move on to the next step with an empty box', async () => {
@@ -90,6 +126,25 @@ describe('TodayPage', () => {
     expect(page.querySelector('.step .name')?.textContent).toBe('Sow seeds');
     expect(document.activeElement).toBe(page.querySelector('.step input'));
     expect(page.querySelector('.undo')).toBeNull();
+  });
+
+  it('should list the scores and recaps of earlier days, newest first', async () => {
+    const { page } = await open(
+      aDashboard({
+        days: [
+          { date: localDate('2026-12-20'), score: 6.5, recap: 'Rain' },
+          { date: localDate('2026-12-29'), score: null, recap: 'Sun' },
+          { date: localDate('2026-12-30'), score: 8, recap: '' },
+        ],
+      }),
+    );
+    const rows = [...page.querySelectorAll('app-day-list li')].map((row) =>
+      [...row.children].map((cell) => cell.textContent),
+    );
+    expect(rows).toEqual([
+      ['–', 'Yesterday', 'Sun'],
+      ['6.5', '20 Dec', 'Rain'],
+    ]);
   });
 
   it('should invite you to start when there is nothing yet', async () => {

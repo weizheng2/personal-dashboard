@@ -141,6 +141,19 @@ export function weekProgress(tracker: Tracker, day: LocalDate): WeekProgress {
   return { done, target: weeklyTarget(tracker.schedule) };
 }
 
+/** A weekly tracker stops asking once the week has reached its target. */
+export function isDueOn(tracker: Tracker, day: LocalDate): boolean {
+  if (tracker.schedule.kind === 'daily' || isKeptOn(tracker, day)) return true;
+  const { done, target } = weekProgress(tracker, day);
+  return done < target;
+}
+
+/** Whether there is still something to do about it. Going over a limit can't be undone. */
+export function isOpenOn(tracker: Tracker, day: LocalDate): boolean {
+  if (!isDueOn(tracker, day) || isKeptOn(tracker, day)) return false;
+  return tracker.target.kind !== 'atMost' || amountOn(tracker, day) === null;
+}
+
 export function byDate(a: Entry, b: Entry): number {
   return a.date === b.date ? 0 : a.date < b.date ? -1 : 1;
 }

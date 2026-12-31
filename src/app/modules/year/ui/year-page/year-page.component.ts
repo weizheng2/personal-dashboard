@@ -6,11 +6,13 @@ import { localDate } from '@shared/domain/local-date';
 import { streakOf } from '@modules/trackers/domain/streak';
 import { keptDays } from '@modules/trackers/domain/tracker';
 import { countOf, formatLongMonth } from '@shared/ui/format';
+import { DayLogService } from '@modules/today/application/day-log.service';
+import { DayList } from '@modules/today/ui/day-list/day-list.component';
 import { YearGrid } from '../year-grid/year-grid.component';
 
 @Component({
   selector: 'app-year-page',
-  imports: [YearGrid],
+  imports: [DayList, YearGrid],
   templateUrl: './year-page.component.html',
   styleUrl: './year-page.component.css',
 })
@@ -18,6 +20,8 @@ export class YearPage {
   private readonly service = inject(YearService);
   private readonly trackers = inject(TrackersService).trackers;
   private readonly today = inject(TodayService).today;
+
+  private readonly written = inject(DayLogService).written;
 
   protected readonly shown = linkedSignal(() => this.service.currentYear());
   protected readonly isCurrent = computed(() => this.shown() === this.service.currentYear());
@@ -30,6 +34,10 @@ export class YearPage {
       const first = localDate(`${this.shown()}-${String(index + 1).padStart(2, '0')}-01`);
       return `${formatLongMonth(first)}: ${countOf(days.filter((day) => day.isGood).length, 'good day')}`;
     }),
+  );
+
+  protected readonly logs = computed(() =>
+    this.written().filter((log) => log.date.startsWith(`${this.shown()}-`)),
   );
 
   protected readonly totals = computed(() =>
