@@ -29,7 +29,7 @@ describe('ProgressPage', () => {
     expect(page.querySelector('app-period-habits dd')?.textContent.trim()).toMatch(
       /^100%\s+\+50%$/,
     );
-    expect(page.querySelectorAll('app-period-habits li .kept')).toHaveLength(30);
+    expect(page.querySelectorAll('app-period-habits li [data-level="6"]')).toHaveLength(30);
     expect(page.querySelector<HTMLButtonElement>('[data-day="2026-12-31"]')?.disabled).toBe(true);
     expect(page.querySelector('app-day-card h2')?.textContent).toBe('How was today?');
 
@@ -158,7 +158,7 @@ describe('ProgressPage', () => {
       'year',
     );
     expect(page.querySelectorAll('[data-box]')).toHaveLength(365);
-    expect(page.querySelectorAll('[data-box].kept')).toHaveLength(2);
+    expect(page.querySelectorAll('[data-box][data-level="6"]')).toHaveLength(2);
     expect(page.querySelector('dl:not(.facts)')?.textContent).toContain('4 days');
     expect(page.querySelectorAll('app-year-scores .grid [data-level="4"]')).toHaveLength(1);
     box(0, '2026-12-30')?.focus();
@@ -170,6 +170,6 @@ describe('ProgressPage', () => {
     page.querySelector<HTMLButtonElement>('[aria-label="Previous year"]')?.click();
     await fixture.whenStable();
     expect(page.querySelector('h1')?.textContent).toContain('2025');
-    expect(page.querySelectorAll('[data-box].kept')).toHaveLength(2);
+    expect(page.querySelectorAll('[data-box][data-level="6"]')).toHaveLength(2);
   });
 });

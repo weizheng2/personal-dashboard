@@ -1,7 +1,6 @@
 <div class="card-title">
-  <h2>Habits</h2>
-  <div class="actions">
-    <p class="muted small">Compared with {{ before() }}</p>
+  <div class="heading">
+    <h2>Habits</h2>
     <button
       type="button"
       class="button square add"
@@ -12,6 +11,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     </button>
   </div>
+  <p class="muted small">Compared with {{ before() }}</p>
 </div>
 @if (editing() === 'new') {
   <app-habit-editor (closed)="close()" />
@@ -89,8 +89,7 @@
               [attr.data-box]="row + ' ' + day.date"
               [tabindex]="day.date === tabStop() ? 0 : -1"
               [disabled]="day.isFuture"
-              [class.kept]="day.isKept"
-              [class.some]="day.amount !== null && !day.isKept"
+              [attr.data-level]="day.level"
               [class.today]="day.isToday"
               [class.future]="day.isFuture"
               [class.chosen]="chosen()?.id === habit.tracker.id && chosen()?.day === day.date"
@@ -131,12 +130,6 @@
     <li>No habits this {{ kind() }}. Add one with the plus</li>
   }
 </ul>
-@if (habits().length > 0) {
-  <p class="key muted small">
-    <span class="day kept"></span> Kept <span class="day some"></span> Logged, but not kept
-    <span class="day"></span> Not logged
-  </p>
-}
 @if (paused().length > 0) {
   <p class="paused small">
     <span class="muted">Paused</span>

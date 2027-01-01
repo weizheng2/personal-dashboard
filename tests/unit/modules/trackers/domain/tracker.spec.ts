@@ -12,7 +12,7 @@ import {
   toggleDay,
   weekProgress,
 } from '@modules/trackers/domain/tracker';
-import { trackerDays } from '@modules/trackers/domain/tracker-days';
+import { levelOf, trackerDays } from '@modules/trackers/domain/tracker-days';
 import { localDate } from '@shared/domain/local-date';
 
 const today = localDate('2026-12-30');
@@ -110,14 +110,28 @@ describe('Tracker', () => {
   });
 });
 
+describe('levelOf', () => {
+  const target = (kind: 'atLeast' | 'atMost', amount: number) =>
+    ({ kind, amount, unit: 'hours', step: 1 }) as const;
+
+  it.each([
+    [target('atLeast', 10), [null, 1, 5, 9, 10, 13, 20], [0, 1, 2, 3, 4, 5, 6]],
+    [target('atMost', 10), [null, 20, 15, 12, 10, 7, 0], [0, 1, 2, 3, 4, 5, 6]],
+    [target('atMost', 0), [0, 1], [6, 1]],
+    [{ kind: 'check' } as const, [null, 1], [0, 6]],
+  ])('should be stronger the better a day went', (goal, amounts, levels) => {
+    expect(amounts.map((amount) => levelOf(goal, amount))).toEqual(levels);
+  });
+});
+
 describe('trackerDays', () => {
   it('should tell a kept day from one without an entry and one still to come', () => {
     const dates = [yesterday, today, localDate('2026-12-31')];
     const tracker = aTracker({ entries: ticks([yesterday]) });
     expect(trackerDays(tracker, dates, today)).toEqual([
-      { date: yesterday, amount: 1, isKept: true, isToday: false, isFuture: false },
-      { date: today, amount: null, isKept: false, isToday: true, isFuture: false },
-      { date: '2026-12-31', amount: null, isKept: false, isToday: false, isFuture: true },
+      { date: yesterday, amount: 1, level: 6, isKept: true, isToday: false, isFuture: false },
+      { date: today, amount: null, level: 0, isKept: false, isToday: true, isFuture: false },
+      { date: '2026-12-31', amount: null, level: 0, isKept: false, isToday: false, isFuture: true },
     ]);
   });
 });

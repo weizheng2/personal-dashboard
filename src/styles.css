@@ -14,11 +14,12 @@
   --line: light-dark(#e3e4e8, #2a2c31);
   --control: light-dark(#80858f, #7b7f89);
   --box: color-mix(in srgb, var(--control) 24%, transparent);
+  --box-soft: color-mix(in srgb, var(--control) 12%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
   /* For what went up or down. Soft, because every colour family has to go with them. */
-  --good: light-dark(#2f6b4a, #9fd3b3);
-  --bad: light-dark(#9c423d, #f0aca5);
+  --good: light-dark(#1d6840, #a6dfbb);
+  --bad: light-dark(#a0332c, #f8b4ac);
 
   /* Behind the painting, until it is there. */
   --shade: #14151a;
@@ -220,6 +221,16 @@
   --on-accent: var(--on-accent-base);
   --accent-end: var(--tone-4);
   --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
+}
+
+/* For text on the accent when it is a little lighter than usual. */
+:root,
+[data-accent] {
+  --on-strong: light-dark(var(--ink), var(--on-accent-base));
+}
+
+[data-accent='ink'] {
+  --on-strong: var(--on-accent-base);
 }
 
 [data-tone='1'] {
@@ -558,12 +569,12 @@ a:active {
 }
 
 .tag.good {
-  background: color-mix(in srgb, var(--good) 14%, var(--card));
+  background: color-mix(in srgb, var(--good) 24%, var(--card));
   color: var(--good);
 }
 
 .tag.bad {
-  background: color-mix(in srgb, var(--bad) 14%, var(--card));
+  background: color-mix(in srgb, var(--bad) 24%, var(--card));
   color: var(--bad);
 }
 

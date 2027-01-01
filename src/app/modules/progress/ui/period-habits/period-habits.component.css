@@ -20,15 +20,25 @@ li + li:not(.axis + li) {
   min-width: 0;
 }
 
-.actions .button,
+.heading .button,
 .paused .button {
   min-height: 2.25rem;
   font-size: var(--text-small);
 }
 
-.actions .button {
+.heading .button {
   width: 2.25rem;
   padding: 0;
+}
+
+.card-title {
+  align-items: center;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .paused {
@@ -125,11 +135,34 @@ app-tracker-log {
   background: var(--box);
 }
 
-.day.some {
-  background: color-mix(in oklab, var(--accent) 35%, var(--card));
+/* One hue, from light to strong. There is a clear step between 3 and 4, where a day is kept. */
+.day[data-level='1'] {
+  background: color-mix(in oklab, var(--accent) 18%, var(--card));
 }
 
-.day.kept {
+.day[data-level='2'] {
+  background: color-mix(in oklab, var(--accent) 30%, var(--card));
+}
+
+.day[data-level='3'] {
+  background: color-mix(in oklab, var(--accent) 42%, var(--card));
+}
+
+.day[data-level='4'] {
+  background: light-dark(
+    color-mix(in oklab, var(--accent) 64%, var(--card)),
+    color-mix(in oklab, var(--accent) 84%, var(--card))
+  );
+}
+
+.day[data-level='5'] {
+  background: light-dark(
+    color-mix(in oklab, var(--accent) 80%, var(--card)),
+    color-mix(in oklab, var(--accent) 92%, var(--card))
+  );
+}
+
+.day[data-level='6'] {
   background: var(--accent);
 }
 
@@ -153,8 +186,7 @@ button:disabled {
 }
 
 .day.future {
-  border: 1px solid var(--line);
-  background: none;
+  background: var(--box-soft);
 }
 
 dl {
@@ -186,7 +218,11 @@ dd {
   font-weight: 600;
 }
 
-.week .day.kept {
+.week .day:is([data-level='4'], [data-level='5']) {
+  color: var(--on-strong);
+}
+
+.week .day[data-level='6'] {
   color: var(--on-accent);
 }
 
@@ -208,22 +244,6 @@ dd {
 
 .months {
   display: none;
-}
-
-.key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-}
-
-.key .day {
-  width: 0.75rem;
-}
-
-.key .day:not(:first-child) {
-  margin-left: var(--space-3);
 }
 
 @media (min-width: 40rem) {
