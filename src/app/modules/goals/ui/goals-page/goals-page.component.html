@@ -55,6 +55,16 @@
             >
               Edit
             </button>
+            @if (item.whys.length > 0) {
+              <ol class="whys">
+                @for (why of item.whys; track $index) {
+                  <li>
+                    <span class="muted small">{{ why.label }}</span>
+                    <p>{{ why.text }}</p>
+                  </li>
+                }
+              </ol>
+            }
             @if (!item.isFinished) {
               <div class="measure">
                 @if (item.isOnce) {

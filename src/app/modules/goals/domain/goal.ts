@@ -2,6 +2,8 @@ import { keptDays, Tracker } from '@modules/trackers/domain/tracker';
 import { LocalDate } from '@shared/domain/local-date';
 
 export const MEASURES = ['steps', 'habits', 'once'] as const;
+/** How often why is asked. By then it is mostly a principle. */
+export const MAX_WHYS = 5;
 export type MeasureKind = (typeof MEASURES)[number];
 
 export interface GoalStep {
@@ -26,6 +28,8 @@ export interface Goal {
   readonly id: string;
   readonly title: string;
   readonly note: string;
+  /** Each one is why the one before it matters, and the first one why the goal does. */
+  readonly whys: readonly string[];
   readonly due: LocalDate | null;
   readonly measure: Measure;
 }

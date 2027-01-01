@@ -11,7 +11,14 @@ import {
 } from '@angular/core';
 import { GoalDraft } from '../../application/goals.service';
 import { isLocalDate } from '@shared/domain/local-date';
-import { Goal, GoalStep, linkedTrackers, MeasureKind, sharedUnit } from '../../domain/goal';
+import {
+  Goal,
+  GoalStep,
+  linkedTrackers,
+  MAX_WHYS,
+  MeasureKind,
+  sharedUnit,
+} from '../../domain/goal';
 import { TodayService } from '@modules/today/application/today.service';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { MAX_AMOUNT } from '@modules/trackers/domain/tracker';
@@ -44,6 +51,13 @@ export class GoalForm {
 
   protected readonly title = linkedSignal(() => this.goal()?.title ?? '');
   protected readonly note = linkedSignal(() => this.goal()?.note ?? '');
+  private readonly whys = linkedSignal<readonly string[]>(() => this.goal()?.whys ?? []);
+  /** What is written, and an empty one to go on with. */
+  protected readonly whyFields = computed(() => {
+    const whys = this.whys();
+    const written = whys.reduce((last, why, index) => (why.trim() ? index + 1 : last), 0);
+    return [...whys.slice(0, written), ''].slice(0, MAX_WHYS);
+  });
   protected readonly due = linkedSignal(() => this.goal()?.due ?? null);
 
   private readonly measure = computed(() => this.goal()?.measure);
@@ -73,6 +87,10 @@ export class GoalForm {
 
   constructor() {
     injectFocus()('input');
+  }
+
+  protected setWhy(index: number, why: string): void {
+    this.whys.set(this.whyFields().map((other, at) => (at === index ? why : other)));
   }
 
   protected setDue(value: string): void {
@@ -117,6 +135,7 @@ export class GoalForm {
     this.saved.emit({
       title: this.title(),
       note: this.note(),
+      whys: this.whys(),
       due: this.due(),
       measure,
     });

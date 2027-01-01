@@ -46,6 +46,28 @@ describe('GoalsPage', () => {
     expect(page.querySelector('.more')?.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('should ask why again after each answer, and show them beside each other', async () => {
+    const { page, button, fixture } = await open();
+    button('Edit')?.click();
+    await fixture.whenStable();
+    const fields = () => [...page.querySelectorAll<HTMLInputElement>('[name=why]')];
+    for (let index = 0; index < 5; index++) {
+      expect(fields()).toHaveLength(index + 1);
+      const field = fields()[index];
+      if (!field) throw new Error('The next why is missing');
+      field.value = `Answer ${index + 1}`;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+    expect(fields()).toHaveLength(5);
+    button('Save goal')?.click();
+    await fixture.whenStable();
+    const whys = [...page.querySelectorAll('.whys li')].map((why) => why.textContent.trim());
+    expect(whys).toHaveLength(5);
+    expect(whys[0]).toMatch(/^Why\?\s*Answer 1$/);
+    expect(whys[4]).toMatch(/^Principle\s*Answer 5$/);
+  });
+
   it('should add a step while editing and keep the ticked ones', async () => {
     const { page, button, fixture, store } = await open();
     button('Edit')?.click();

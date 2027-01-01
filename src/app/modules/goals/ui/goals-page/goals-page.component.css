@@ -12,6 +12,7 @@ article {
   display: grid;
   grid-template:
     'name edit' auto
+    'whys whys' auto
     'measure measure' auto
     'steps steps' auto / minmax(0, 1fr) auto;
   column-gap: var(--space-3);
@@ -21,6 +22,7 @@ article {
 article.once {
   grid-template:
     'name steps edit' auto
+    'whys whys whys' auto
     'measure measure measure' auto / minmax(0, 1fr) auto auto;
 }
 
@@ -50,6 +52,22 @@ article header {
 .edit {
   grid-area: edit;
   align-self: start;
+}
+
+/* From the goal on the left to what is behind it on the right. */
+.whys {
+  display: grid;
+  grid-area: whys;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whys li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--accent);
+  overflow-wrap: anywhere;
 }
 
 .measure {
@@ -137,6 +155,10 @@ app-confirm-button {
 
 /* Lower where there is a mouse and room beside each other. */
 @media (min-width: 60rem) {
+  .whys {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   article header {
     display: flex;
     flex-wrap: wrap;

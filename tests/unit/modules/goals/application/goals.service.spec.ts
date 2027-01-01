@@ -18,11 +18,13 @@ describe('GoalsService', () => {
     const goal = aGoal();
     await service.edit('goal-1', {
       ...goal,
+      whys: [' They taste good ', ' ', 'Cooking is time together'],
       measure: {
         kind: 'steps',
         steps: [...stepsOf(goal), { title: ' Harvest ', done: false }, { title: ' ', done: false }],
       },
     });
+    expect(service.goals()[0]?.whys).toEqual(['They taste good', 'Cooking is time together']);
     expect(service.goals().flatMap(stepsOf)).toEqual([
       ...stepsOf(goal),
       { id: expect.any(String), title: 'Harvest', done: false },

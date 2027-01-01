@@ -5,6 +5,7 @@ import {
   Goal,
   GoalProgress,
   linkedTrackers,
+  MAX_WHYS,
   nextStep,
   sharedUnit,
   stepsOf,
@@ -47,6 +48,7 @@ export class GoalsPage {
         goal,
         percent: Math.floor(progress.ratio * 100),
         isOnce,
+        whys: progress.ratio === 1 ? [] : goal.whys.map(labelWhy),
         isFinished: progress.ratio === 1,
         due: goal.due && progress.ratio < 1 ? this.describeDue(goal.due) : '',
         ...this.describe(goal, progress),
@@ -140,4 +142,8 @@ export class GoalsPage {
     this.editing.set(null);
     this.focus(id === 'new' ? '.add' : `[data-edit=${JSON.stringify(id)}]`);
   }
+}
+
+function labelWhy(text: string, index: number): { label: string; text: string } {
+  return { label: index === MAX_WHYS - 1 ? 'Principle' : 'Why?', text };
 }

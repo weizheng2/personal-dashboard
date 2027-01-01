@@ -63,6 +63,11 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-trail',
         title: 'Walk a long trail',
         note: 'Four days, one backpack and no signal.',
+        whys: [
+          'It is a few days without screens',
+          'I think better outside',
+          'A clear head makes better choices',
+        ],
         due: addDays(today, 160),
         measure: {
           kind: 'steps',
@@ -79,6 +84,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-garden',
         title: 'Grow a balcony garden',
         note: 'Herbs first, tomatoes later.',
+        whys: [],
         due: addDays(today, 90),
         measure: {
           kind: 'steps',
@@ -94,6 +100,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-stool',
         title: 'Build a wooden stool',
         note: '',
+        whys: [],
         due: null,
         measure: {
           kind: 'steps',
@@ -104,6 +111,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-hours',
         title: 'Practise for 150 hours',
         note: '',
+        whys: [],
         due: addDays(today, 60),
         measure: {
           kind: 'habits',
@@ -116,6 +124,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-race',
         title: 'Run 10 km without stopping',
         note: '',
+        whys: [],
         due: null,
         measure: { kind: 'once', done: false },
       },

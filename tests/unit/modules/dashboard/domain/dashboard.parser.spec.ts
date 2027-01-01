@@ -17,6 +17,7 @@ describe('parseDashboard', () => {
           entries: [{ date: localDate('2026-12-30'), categoryId: 'home', amount: 1.5 }],
         }),
       ],
+      goals: [aGoal({ whys: ['It is green', 'Green calms'] })],
       days: [
         { date: localDate('2026-12-29'), score: 7, recap: 'Good' },
         emptyDay(localDate('2026-12-30')),
@@ -62,8 +63,10 @@ describe('parseDashboard', () => {
     const upgraded = (unit: string, step: number, status: Status) => {
       const target = { kind: 'atLeast', amount: 20, unit, step };
       const trackers = [{ ...aTracker({ status }), target }];
-      const old = { ...aDashboard(), trackers, version: 15 };
+      const goals = [{ ...aGoal(), whys: undefined }];
+      const old = { ...aDashboard(), trackers, goals, version: 15 };
       const parsed = parseDashboard(old);
+      expect(parsed).toMatchObject({ goals: [aGoal()] });
       return parsed.trackers[0]?.target;
     };
     expect(upgraded('min', 5, 'active')).toMatchObject({ steps: [5, 10, 30] });

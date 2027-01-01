@@ -7,6 +7,7 @@ import { newId } from '@shared/application/new-id';
 export interface GoalDraft {
   readonly title: string;
   readonly note: string;
+  readonly whys: readonly string[];
   readonly due: LocalDate | null;
   /** Steps without an id are new. */
   readonly measure:
@@ -58,6 +59,7 @@ function fromDraft(draft: GoalDraft): Omit<Goal, 'id'> {
   return {
     title: draft.title.trim(),
     note: draft.note.trim(),
+    whys: draft.whys.map((why) => why.trim()).filter((why) => why),
     due: draft.due,
     measure: measureOf(draft.measure),
   };

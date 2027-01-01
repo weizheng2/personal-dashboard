@@ -29,6 +29,7 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
     id: 'goal-1',
     title: 'Grow herbs',
     note: '',
+    whys: [],
     due: null,
     measure: {
       kind: 'steps',

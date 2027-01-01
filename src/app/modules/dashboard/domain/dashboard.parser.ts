@@ -78,7 +78,7 @@ function upgrade(source: Source): Source {
     const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
     return upgrade({ ...source, version: 15, accent, trackers });
   }
-  // A click can add more than one amount.
+  // A click can add more than one amount, and goals have whys.
   if (source['version'] === 15) {
     const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
       const tracker = object(value, path);
@@ -87,7 +87,10 @@ function upgrade(source: Source): Source {
       const isInFocus = tracker['status'] === 'focus';
       return { ...tracker, target: { ...target, steps: stepsFrom(step, target, isInFocus) } };
     });
-    return upgrade({ ...source, version: 16, trackers });
+    const goals = each(source['goals'], 'goals', (value, path): Source => {
+      return { ...object(value, path), whys: [] };
+    });
+    return upgrade({ ...source, version: 16, trackers, goals });
   }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
@@ -189,6 +192,7 @@ function parseGoal(value: unknown, path: string): Goal {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
     note: anyText(source['note'], `${path}.note`),
+    whys: each(source['whys'], `${path}.whys`, text),
     due: dayOrNull(source['due'], `${path}.due`),
     measure: parseMeasure(source['measure'], `${path}.measure`),
   };

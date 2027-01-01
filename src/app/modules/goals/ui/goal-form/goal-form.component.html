@@ -13,6 +13,22 @@
       (input)="title.set(titleInput.value)"
     />
   </label>
+  <fieldset class="field whys">
+    <legend>Why? (optional)</legend>
+    <p class="muted small">Ask why of each answer, until you reach a principle</p>
+    @for (why of whyFields(); track $index; let index = $index) {
+      <input
+        #whyInput
+        name="why"
+        maxlength="120"
+        autocomplete="off"
+        [placeholder]="index === 0 ? 'Because…' : 'And why is that?'"
+        [attr.aria-label]="'Why ' + (index + 1)"
+        [value]="why"
+        (input)="setWhy(index, whyInput.value)"
+      />
+    }
+  </fieldset>
   <label class="field">
     How to measure it
     <select #kindInput name="kind" (change)="kind.set(kinds[kindInput.selectedIndex]!.value)">
