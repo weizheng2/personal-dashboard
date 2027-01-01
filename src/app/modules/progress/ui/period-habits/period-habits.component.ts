@@ -110,8 +110,7 @@ export class PeriodHabits {
       const last = this.previous().habits.find((habit) => habit.tracker.id === tracker.id);
       const { target } = tracker;
       const isYear = this.kind() === 'year';
-      const isWeek = this.kind() === 'week';
-      const hasAmounts = isWeek && target.kind !== 'check';
+      const hasAmounts = this.kind() === 'week' && target.kind !== 'check';
       const keptDays = days.filter((day) => day.isKept).length;
       const { best, unit } = streakOf(tracker, this.today());
       return {
@@ -125,23 +124,21 @@ export class PeriodHabits {
         summary: `Kept on ${countOf(keptDays, 'day')}`,
         share: formatPercent(share),
         change: changeInPoints(share, last?.share ?? null),
-        facts: isWeek
-          ? []
-          : [
-              ...(isYear ? [{ label: 'Days kept', value: String(keptDays) }] : []),
-              {
-                label: 'Average day',
-                value:
-                  target.kind === 'check' || average === null
-                    ? '–'
-                    : describeTotal(roundTo(average, 1), target.unit),
-              },
-              {
-                label: 'A miss lasts',
-                value: missedInARow === null ? '–' : countOf(roundTo(missedInARow, 1), 'day'),
-              },
-              ...(isYear ? [{ label: 'Best run ever', value: countOf(best, unit) }] : []),
-            ],
+        facts: [
+          ...(isYear ? [{ label: 'Days kept', value: String(keptDays) }] : []),
+          {
+            label: 'Average day',
+            value:
+              target.kind === 'check' || average === null
+                ? '–'
+                : describeTotal(roundTo(average, 1), target.unit),
+          },
+          {
+            label: 'A miss lasts',
+            value: missedInARow === null ? '–' : countOf(roundTo(missedInARow, 1), 'day'),
+          },
+          ...(isYear ? [{ label: 'Best run ever', value: countOf(best, unit) }] : []),
+        ],
       };
     }),
   );

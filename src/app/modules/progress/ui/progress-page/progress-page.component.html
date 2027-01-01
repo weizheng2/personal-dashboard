@@ -1,7 +1,7 @@
 <div class="page">
   <app-period-header [kind]="kind()" path="/progress" [today]="today()" [(day)]="day" />
 
-  <div class="main" [class.wide]="kind() === 'year'" [class.week]="kind() === 'week'">
+  <div class="main" [class.wide]="kind() === 'year'">
     <app-weekly-review [kind]="kind()" [first]="first()" />
     <dl class="facts">
       @for (fact of facts(); track fact.label) {

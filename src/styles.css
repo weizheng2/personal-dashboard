@@ -17,9 +17,11 @@
   --box-soft: color-mix(in srgb, var(--control) 12%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
-  /* For what went up or down. Soft, because every colour family has to go with them. */
-  --good: light-dark(#1d6840, #a6dfbb);
-  --bad: light-dark(#a0332c, #f8b4ac);
+  /* For what went up or down: the text, and what is behind it. They go with every colour family. */
+  --good: light-dark(#0f4f2c, #b9f0cd);
+  --good-back: light-dark(#a9dfbf, #22653f);
+  --bad: light-dark(#861d17, #ffcdc7);
+  --bad-back: light-dark(#f5b9b3, #7d2f2a);
 
   /* Behind the painting, until it is there. */
   --shade: #14151a;
@@ -567,12 +569,12 @@ a:active {
 }
 
 .tag.good {
-  background: color-mix(in srgb, var(--good) 24%, var(--card));
+  background: var(--good-back);
   color: var(--good);
 }
 
 .tag.bad {
-  background: color-mix(in srgb, var(--bad) 24%, var(--card));
+  background: var(--bad-back);
   color: var(--bad);
 }
 

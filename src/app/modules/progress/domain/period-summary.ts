@@ -27,7 +27,7 @@ export interface PeriodHabit {
   readonly average: number | null;
   /** How many days a miss lasted, for a daily tracker that was picked up again in the period. */
   readonly missedInARow: number | null;
-  /** The largest first. Empty for a tracker without categories. */
+  /** All of them, the largest first. Empty for a tracker without categories. */
   readonly categories: readonly CategoryTotal[];
 }
 
@@ -133,10 +133,12 @@ function categoriesOf(tracker: Tracker, dates: readonly LocalDate[]): CategoryTo
   const entries = tracker.entries.filter((entry) => shownDates.has(entry.date));
   return [...tracker.categories, { id: null, name: 'Other' }]
     .map(({ id, name }) => ({
+      id,
       name,
       amount: sum(entries.filter((entry) => entry.categoryId === id).map((entry) => entry.amount)),
     }))
-    .filter(({ amount }) => amount > 0)
+    .filter(({ id, amount }) => id !== null || amount > 0)
+    .map(({ name, amount }) => ({ name, amount }))
     .sort((a, b) => b.amount - a.amount);
 }
 

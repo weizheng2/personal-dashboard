@@ -54,6 +54,7 @@ describe('summarisePeriod', () => {
       categories: [
         { id: 'a', name: 'A' },
         { id: 'b', name: 'B' },
+        { id: 'c', name: 'C' },
       ],
       entries: [
         { date: localDate('2026-11-30'), categoryId: 'a', amount: 500 },
@@ -66,6 +67,7 @@ describe('summarisePeriod', () => {
       { name: 'B', amount: 30 },
       { name: 'A', amount: 10 },
       { name: 'Other', amount: 5 },
+      { name: 'C', amount: 0 },
     ]);
   });
 

@@ -76,7 +76,7 @@ export class ProgressPage {
             // By its place in the habit, so it keeps its colour when another one overtakes it.
             tone: toneAt(tracker.categories.findIndex((category) => category.name === name) + 1),
             text: describeTotal(amount, unit),
-            percent: (amount / total) * 100,
+            percent: total === 0 ? 0 : (amount / total) * 100,
           })),
         },
       ];
