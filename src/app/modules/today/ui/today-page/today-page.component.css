@@ -11,7 +11,7 @@ app-year-grid {
   --grid-gap: 2px;
 }
 
-.past .card {
+.year {
   padding-block: var(--space-4);
 }
 
@@ -31,34 +31,6 @@ app-day-header .button {
   }
 }
 
-.past {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.steps li + li {
-  border-top: 1px solid var(--line);
-}
-
-.step label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 3rem;
-  cursor: pointer;
-}
-
-.text {
-  display: grid;
-  min-width: 0;
-}
-
-.name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 a {
   color: inherit;
   font-weight: 500;
@@ -72,15 +44,13 @@ a {
 }
 
 @media (min-width: 72rem) {
-  .past {
-    grid-template-columns: minmax(0, 1fr) 18rem;
-  }
-
   .page {
     grid-template-columns: minmax(0, 1fr) 20rem;
   }
 
-  app-day-header {
+  app-day-header,
+  app-goal-line,
+  app-todo-list {
     grid-column: 1 / -1;
   }
 }

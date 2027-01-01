@@ -1,5 +1,6 @@
 import { DayLog } from '@modules/today/domain/day-log';
 import { Goal } from '@modules/goals/domain/goal';
+import { Todo } from '@modules/todos/domain/todo';
 import { Tracker } from '@modules/trackers/domain/tracker';
 import { WeekPlan } from '@modules/progress/domain/week-plan';
 
@@ -28,6 +29,7 @@ export interface Dashboard {
   readonly accent: Accent;
   readonly trackers: readonly Tracker[];
   readonly goals: readonly Goal[];
+  readonly todos: readonly Todo[];
   readonly days: readonly DayLog[];
   readonly weeks: readonly WeekPlan[];
 }
@@ -38,6 +40,7 @@ export const EMPTY_DASHBOARD: Dashboard = {
   accent: 'ember',
   trackers: [],
   goals: [],
+  todos: [],
   days: [],
   weeks: [],
 };

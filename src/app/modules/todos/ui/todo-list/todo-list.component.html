@@ -1,0 +1,44 @@
+<h2 id="todo-title">To do</h2>
+<ul>
+  @for (todo of service.todos(); track todo.id) {
+    <li [class.done]="todo.doneOn">
+      <input
+        type="checkbox"
+        [attr.aria-label]="'Done: ' + todo.text"
+        [checked]="todo.doneOn"
+        (change)="service.toggle(todo.id)"
+      />
+      <input
+        #textInput
+        class="text"
+        autocomplete="off"
+        aria-label="To do"
+        [maxLength]="maxLength"
+        [title]="todo.text"
+        [value]="todo.text"
+        (change)="rename(todo, textInput)"
+      />
+      <button
+        type="button"
+        title="Delete"
+        [attr.aria-label]="'Delete ' + todo.text"
+        (click)="remove(todo.id)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+      </button>
+    </li>
+  }
+  @if (!service.isFull()) {
+    <li>
+      <input
+        #newInput
+        class="text new"
+        autocomplete="off"
+        placeholder="Add something short"
+        aria-label="Add a to-do"
+        [maxLength]="maxLength"
+        (change)="add(newInput)"
+      />
+    </li>
+  }
+</ul>

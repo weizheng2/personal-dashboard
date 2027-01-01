@@ -1,0 +1,61 @@
+:host {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+ul {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  min-width: 0;
+}
+
+a {
+  color: inherit;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+a:not(.first) {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top:first-child .name {
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  a:hover .top:first-child .name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (min-width: 60rem) {
+  :host {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+
+  ul {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}

@@ -21,6 +21,8 @@
       </button>
     }
   </app-day-header>
+  <app-goal-line />
+  <app-todo-list />
 
   <div class="main">
     @if (hasHabits()) {
@@ -29,16 +31,13 @@
       <p class="card">No habits to log. <a routerLink="/progress">Add your first habit</a></p>
     }
 
-    <div class="past">
-      <section class="card" aria-labelledby="year-title">
-        <div class="card-title">
-          <h2 id="year-title">{{ yearTitle() }}</h2>
-          <a class="small" routerLink="/progress/year">Year</a>
-        </div>
-        <app-year-grid [year]="year()" [hasLegend]="false" />
-      </section>
-      <app-last-days [chosen]="day()" (dayChosen)="choose($event)" />
-    </div>
+    <section class="card year" aria-labelledby="year-title">
+      <div class="card-title">
+        <h2 id="year-title">{{ yearTitle() }}</h2>
+        <a class="small" routerLink="/progress/year">Year</a>
+      </div>
+      <app-year-grid [year]="year()" [hasLegend]="false" />
+    </section>
   </div>
 
   <aside aria-label="The day">
@@ -48,41 +47,6 @@
       (closed)="choose(null)"
     />
 
-    <section class="card" aria-labelledby="steps-title">
-      <div class="card-title">
-        <h2 id="steps-title">Next steps</h2>
-        <a class="small" routerLink="/goals">Goals</a>
-      </div>
-      <ul class="steps">
-        @for (item of nextSteps(); track item.goal.id) {
-          <li class="step" [attr.data-goal]="item.goal.id">
-            <!-- Keyed by step so the box starts empty again when the next step takes its place. -->
-            @for (step of [item.step]; track step.id) {
-              <label>
-                <input
-                  type="checkbox"
-                  [checked]="step.done"
-                  (change)="completeStep(item.goal.id, step.id)"
-                />
-                <span class="text">
-                  <span class="name">{{ step.title }}</span>
-                  <span class="muted small">{{ item.text }}</span>
-                </span>
-              </label>
-            }
-          </li>
-        } @empty {
-          <li>
-            @if (hasGoals()) {
-              Nothing left to do on your goals. <a routerLink="/goals">See your goals</a>
-            } @else {
-              No goals yet. <a routerLink="/goals">Add your first goal</a>
-            }
-          </li>
-        }
-      </ul>
-    </section>
+    <app-last-days [chosen]="day()" (dayChosen)="choose($event)" />
   </aside>
-
-  <app-undo-step (closed)="focusGoal($event)" />
 </div>

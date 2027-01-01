@@ -3,6 +3,7 @@ import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/progress/domain/week-plan';
+import { Todo } from '@modules/todos/domain/todo';
 import {
   byDate,
   Category,
@@ -37,6 +38,7 @@ export function parseDashboard(value: unknown): Dashboard {
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
     trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
+    todos: withIds(source['todos'], 'todos', parseTodo),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
   };
@@ -78,7 +80,7 @@ function upgrade(source: Source): Source {
     const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
     return upgrade({ ...source, version: 15, accent, trackers });
   }
-  // A click can add more than one amount, and goals have whys.
+  // A click can add more than one amount, goals have whys, and there is a to-do list (ADR-018).
   if (source['version'] === 15) {
     const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
       const tracker = object(value, path);
@@ -90,7 +92,7 @@ function upgrade(source: Source): Source {
     const goals = each(source['goals'], 'goals', (value, path): Source => {
       return { ...object(value, path), whys: [] };
     });
-    return upgrade({ ...source, version: 16, trackers, goals });
+    return upgrade({ ...source, version: 16, trackers, goals, todos: [] });
   }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
@@ -195,6 +197,15 @@ function parseGoal(value: unknown, path: string): Goal {
     whys: each(source['whys'], `${path}.whys`, text),
     due: dayOrNull(source['due'], `${path}.due`),
     measure: parseMeasure(source['measure'], `${path}.measure`),
+  };
+}
+
+function parseTodo(value: unknown, path: string): Todo {
+  const source = object(value, path);
+  return {
+    id: text(source['id'], `${path}.id`),
+    text: text(source['text'], `${path}.text`),
+    doneOn: dayOrNull(source['doneOn'], `${path}.doneOn`),
   };
 }
 

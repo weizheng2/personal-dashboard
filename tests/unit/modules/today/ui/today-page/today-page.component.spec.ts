@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
-import { aDashboard, aTracker, days, ticks } from '@tests/support/builders';
+import { aDashboard, aGoal, aTracker, days, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
 import { quoteOn } from '@modules/today/domain/quote';
@@ -167,33 +167,17 @@ describe('TodayPage', () => {
     expect(page.querySelector('.left dd')?.textContent).toBe('Read, Study');
   });
 
-  it('should move on to the next step with an empty box', async () => {
-    const steps = ['One', 'Two'].map((title) => ({ id: title, title, done: false }));
-    const base = aDashboard();
-    const { page, fixture } = await open({
-      ...base,
-      goals: base.goals.map((goal) => ({ ...goal, measure: { kind: 'steps' as const, steps } })),
-    });
-    page.querySelector<HTMLInputElement>('.step input')?.click();
-    await fixture.whenStable();
-    expect(page.querySelector('.step .name')?.textContent).toBe('Two');
-    expect(page.querySelector<HTMLInputElement>('.step input')?.checked).toBe(false);
-  });
-
-  it('should undo a step ticked by mistake, even the last one', async () => {
-    const { page, fixture } = await open(aDashboard());
-    document.body.append(page);
-    page.querySelector<HTMLInputElement>('.step input')?.click();
-    await fixture.whenStable();
-    expect(page.querySelector('.step')).toBeNull();
-    const undo = page.querySelector<HTMLButtonElement>('.undo');
-    expect(document.activeElement).toBe(undo);
-
-    undo?.click();
-    await fixture.whenStable();
-    expect(page.querySelector('.step .name')?.textContent).toBe('Sow seeds');
-    expect(document.activeElement).toBe(page.querySelector('.step input'));
-    expect(page.querySelector('.undo')).toBeNull();
+  it('should show the goals that are left with their last why', async () => {
+    const goals = [
+      aGoal({ whys: ['They taste good', 'Cooking is time together'] }),
+      aGoal({ id: 'goal-2', measure: { kind: 'once', done: true } }),
+    ];
+    const { page } = await open(aDashboard({ goals }));
+    const line = page.querySelector('app-goal-line');
+    expect(line?.querySelectorAll('li')).toHaveLength(1);
+    expect(line?.textContent).toContain('50%');
+    expect(line?.textContent).toContain('Cooking is time together');
+    expect(line?.textContent).not.toContain('They taste good');
   });
 
   it('should show how the last days went, with the recap of each', async () => {

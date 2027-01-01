@@ -1,0 +1,26 @@
+<h2>Goals</h2>
+<ul>
+  @for (goal of goals(); track goal.id) {
+    <li>
+      <a routerLink="/goals">
+        <span class="top">
+          <span class="name">{{ goal.title }}</span>
+          @if (goal.percent !== null) {
+            <strong>{{ goal.percent }}%</strong>
+          }
+        </span>
+        @if (goal.percent !== null) {
+          <span class="track"><span [style.--done.%]="goal.percent"></span></span>
+        }
+        @if (goal.why || goal.left) {
+          <span class="top muted small">
+            <span class="name" [title]="goal.why">{{ goal.why }}</span>
+            <span>{{ goal.left }}</span>
+          </span>
+        }
+      </a>
+    </li>
+  } @empty {
+    <li>No goals yet. <a class="first" routerLink="/goals">Add your first goal</a></li>
+  }
+</ul>

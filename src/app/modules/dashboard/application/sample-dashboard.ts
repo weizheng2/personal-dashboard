@@ -129,6 +129,10 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         measure: { kind: 'once', done: false },
       },
     ],
+    todos: [
+      { id: 'sample-todo-1', text: 'Book the dentist', doneOn: null },
+      { id: 'sample-todo-2', text: 'Water the plants', doneOn: null },
+    ],
     days: Array.from({ length: HISTORY_DAYS }, (_, index) =>
       sampleDay(today, HISTORY_DAYS - index),
     ),
