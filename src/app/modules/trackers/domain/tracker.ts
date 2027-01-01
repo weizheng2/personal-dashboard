@@ -15,6 +15,8 @@ export const COLUMNS = 12;
 export const MAX_ROWS = 1000;
 
 export const MAX_AMOUNT = 100_000;
+/** How many amounts a click can choose from. */
+export const MAX_STEPS = 3;
 
 export type Schedule =
   { readonly kind: 'daily' } | { readonly kind: 'weekly'; readonly timesPerWeek: number };
@@ -25,8 +27,8 @@ export type Target =
       readonly kind: 'atLeast' | 'atMost';
       readonly amount: number;
       readonly unit: string;
-      /** How much one click adds. */
-      readonly step: number;
+      /** What a click can add, from little to much. */
+      readonly steps: readonly number[];
     };
 
 export interface Category {

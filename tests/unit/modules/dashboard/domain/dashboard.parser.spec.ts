@@ -2,6 +2,7 @@ import { aDashboard, aGoal, aTracker, days, ticks } from '@tests/support/builder
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
+import { Status } from '@modules/trackers/domain/tracker';
 import { UNRATED } from '@modules/progress/domain/week-plan';
 
 describe('parseDashboard', () => {
@@ -11,7 +12,7 @@ describe('parseDashboard', () => {
         aTracker({ entries: ticks(days('2026-12-30')) }),
         aTracker({
           id: 'measured',
-          target: { kind: 'atMost', amount: 2, unit: 'cups', step: 0.5 },
+          target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [0.5] },
           categories: [{ id: 'home', name: 'Home' }],
           entries: [{ date: localDate('2026-12-30'), categoryId: 'home', amount: 1.5 }],
         }),
@@ -55,6 +56,20 @@ describe('parseDashboard', () => {
     const trackers = [{ ...aTracker(), place: undefined, columns: 5 }];
     const old = { ...aDashboard(), accent: 'lilac', trackers, version: 14 };
     expect(parseDashboard(old)).toEqual(aDashboard({ accent: 'aurora', trackers: [aTracker()] }));
+  });
+
+  it('should keep the amounts that Today offered in version 15', () => {
+    const upgraded = (unit: string, step: number, status: Status) => {
+      const target = { kind: 'atLeast', amount: 20, unit, step };
+      const trackers = [{ ...aTracker({ status }), target }];
+      const old = { ...aDashboard(), trackers, version: 15 };
+      const parsed = parseDashboard(old);
+      return parsed.trackers[0]?.target;
+    };
+    expect(upgraded('min', 5, 'active')).toMatchObject({ steps: [5, 10, 30] });
+    expect(upgraded('min', 15, 'focus')).toMatchObject({ steps: [5, 10, 30] });
+    expect(upgraded('pages', 5, 'focus')).toMatchObject({ steps: [5, 20] });
+    expect(upgraded('pages', 5, 'active')).toMatchObject({ steps: [5] });
   });
 
   it('should only accept places on the grid', () => {
@@ -106,7 +121,7 @@ describe('parseDashboard', () => {
     [
       'a click that adds nothing',
       aDashboard({
-        trackers: [aTracker({ target: { kind: 'atLeast', amount: 1, unit: 'min', step: 0 } })],
+        trackers: [aTracker({ target: { kind: 'atLeast', amount: 1, unit: 'min', steps: [0] } })],
       }),
     ],
     [

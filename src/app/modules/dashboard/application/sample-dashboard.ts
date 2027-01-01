@@ -30,7 +30,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       }),
       tracker('practice', 'Practice', {
         why: 'A little every day adds up',
-        target: { kind: 'atLeast', amount: 20, unit: 'min', step: 5 },
+        target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5, 10, 30] },
         status: 'focus',
         categories: PRACTICE,
         entries: log(today, practiceOn, PRACTICE),
@@ -38,7 +38,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       tracker('coffee', 'Coffee', {
         why: 'Better sleep',
         status: 'focus',
-        target: { kind: 'atMost', amount: 2, unit: 'cups', step: 1 },
+        target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [1] },
         entries: log(today, coffeeOn),
       }),
       tracker('sketch', 'Sketch', {
@@ -46,15 +46,15 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         entries: log(today, (ago) => (ago % 7 === 1 || ago % 7 === 3 || ago % 5 === 2 ? 1 : null)),
       }),
       tracker('water', 'Water', {
-        target: { kind: 'atLeast', amount: 8, unit: 'glasses', step: 1 },
+        target: { kind: 'atLeast', amount: 8, unit: 'glasses', steps: [1] },
         entries: log(today, (ago) => (ago === 0 ? 3 : 6 + ((ago * 3) % 5))),
       }),
       tracker('sleep', 'Sleep', {
-        target: { kind: 'atLeast', amount: 7, unit: 'hours', step: 0.5 },
+        target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [0.5] },
         entries: log(today, sleepOn),
       }),
       tracker('move', 'Move', {
-        target: { kind: 'atLeast', amount: 30, unit: 'min', step: 5 },
+        target: { kind: 'atLeast', amount: 30, unit: 'min', steps: [5, 10, 30] },
         entries: log(today, moveOn),
       }),
     ].map((item, index) => ({ ...item, tone: toneAt(index) })),

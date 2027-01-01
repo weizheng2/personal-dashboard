@@ -12,6 +12,7 @@ import {
 import { TrackerDraft } from '../../application/trackers.service';
 import {
   MAX_AMOUNT,
+  MAX_STEPS,
   Status,
   Target,
   TargetKind,
@@ -61,7 +62,11 @@ export class TrackerForm {
   protected readonly kind = linkedSignal<TargetKind>(() => this.tracker()?.target.kind ?? 'check');
   protected readonly amount = linkedSignal(() => this.measured()?.amount ?? 30);
   protected readonly unit = linkedSignal(() => this.measured()?.unit ?? 'min');
-  protected readonly step = linkedSignal(() => this.measured()?.step ?? 5);
+  /** One for each field, where 0 is an empty one. */
+  protected readonly steps = linkedSignal<readonly number[]>(() => {
+    const steps = this.measured()?.steps ?? [5];
+    return Array.from({ length: MAX_STEPS }, (_, index) => steps[index] ?? 0);
+  });
   protected readonly status = linkedSignal<Status>(() => this.tracker()?.status ?? 'active');
   protected readonly timesPerWeek = linkedSignal(() => {
     const tracker = this.tracker();
@@ -80,6 +85,10 @@ export class TrackerForm {
 
   constructor() {
     injectFocus()('input');
+  }
+
+  protected setStep(index: number, amount: number): void {
+    this.steps.update((steps) => steps.map((step, at) => (at === index ? amount : step)));
   }
 
   protected renameCategory(index: number, name: string): void {
@@ -121,10 +130,12 @@ export class TrackerForm {
   }
 
   private target(): Target | null {
-    const [kind, amount, step] = [this.kind(), this.amount(), this.step()];
+    const [kind, amount] = [this.kind(), this.amount()];
     if (kind === 'check') return { kind };
     const unit = this.unit().trim();
-    const isValid = unit !== '' && step > 0 && (kind === 'atMost' ? amount >= 0 : amount > 0);
-    return isValid ? { kind, amount, unit, step } : null;
+    const steps = [...new Set(this.steps())].filter((step) => step > 0).sort((a, b) => a - b);
+    const isValid =
+      unit !== '' && steps.length > 0 && (kind === 'atMost' ? amount >= 0 : amount > 0);
+    return isValid ? { kind, amount, unit, steps } : null;
   }
 }

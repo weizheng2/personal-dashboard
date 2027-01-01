@@ -68,7 +68,7 @@ describe('GoalsPage', () => {
 
   it('should tie a goal to a habit and say what is left', async () => {
     const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 20, unit: 'min', step: 5 },
+      target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5] },
       entries: [{ date: localDate('2026-12-30'), categoryId: null, amount: 90 }],
     });
     const { page, button, fixture, store } = await open(

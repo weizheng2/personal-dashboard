@@ -13,7 +13,12 @@ import { StreakMark } from '../streak-mark/streak-mark.component';
 @Component({
   selector: 'app-habit-card',
   imports: [DayBox, StreakMark, TrackerLog],
-  host: { class: 'card wash', '[class.large]': 'large()', '[attr.data-tone]': 'tone()' },
+  host: {
+    class: 'card wash',
+    '[class.large]': 'large()',
+    '[class.many]': 'hasManyAmounts()',
+    '[attr.data-tone]': 'tone()',
+  },
   templateUrl: './habit-card.component.html',
   styleUrl: './habit-card.component.css',
 })
@@ -32,6 +37,12 @@ export class HabitCard {
     return trackerDays(this.tracker(), dates, this.today());
   });
   protected readonly progress = computed(() => weekProgress(this.tracker(), this.today()));
+
+  /** What a click can add needs more room then. */
+  protected readonly hasManyAmounts = computed(() => {
+    const { target } = this.tracker();
+    return target.kind !== 'check' && target.steps.length > 1;
+  });
 
   /** How much of the amount is there, or `null` for a tick. */
   protected readonly percent = computed(() => {

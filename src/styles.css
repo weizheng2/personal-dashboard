@@ -720,6 +720,11 @@ a:active {
   font-weight: 500;
 }
 
+/* A legend is outside the grid, so the gap doesn't reach it. */
+.field > legend {
+  margin-bottom: var(--space-2);
+}
+
 .input,
 .field input:not([type='radio'], [type='checkbox'], [type='range']),
 .field select {

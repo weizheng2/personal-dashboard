@@ -62,7 +62,7 @@ describe('ProgressPage', () => {
 
   it('should correct the amount of a category on a past day', async () => {
     const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 25, unit: 'min', step: 15 },
+      target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
       categories: [{ id: 'maths', name: 'Maths' }],
     });
     const { page, fixture, store, box } = await open(aDashboard({ trackers: [tracker] }));
@@ -88,7 +88,7 @@ describe('ProgressPage', () => {
 
   it('should open a past day on the category that was logged', async () => {
     const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 25, unit: 'min', step: 15 },
+      target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
       categories: [
         { id: 'maths', name: 'Maths' },
         { id: 'physics', name: 'Physics' },
@@ -123,7 +123,7 @@ describe('ProgressPage', () => {
 
   it('should show the amounts of a week and save its review', async () => {
     const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 25, unit: 'min', step: 15 },
+      target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
       entries: [{ date: localDate('2026-12-29'), categoryId: null, amount: 10 }],
     });
     const { page, fixture, store, box } = await open(aDashboard({ trackers: [tracker] }), 'week');

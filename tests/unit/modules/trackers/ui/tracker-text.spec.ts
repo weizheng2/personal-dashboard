@@ -20,7 +20,7 @@ describe('minutes', () => {
   });
 
   it('should only use hours from one hour on', () => {
-    const target = { kind: 'atLeast', amount: 30, unit: 'min', step: 5 } as const;
+    const target = { kind: 'atLeast', amount: 30, unit: 'min', steps: [5] } as const;
     expect(describeAmount(target, 45)).toBe('45 / 30 min');
     expect(describeAmount(target, 70)).toBe('1 h 10 min / 30 min');
     expect(shortAmount(70, 'pages')).toBe('70');

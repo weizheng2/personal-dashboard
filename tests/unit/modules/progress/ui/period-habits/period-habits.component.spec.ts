@@ -97,7 +97,7 @@ describe('PeriodHabits', () => {
     await fixture.whenStable();
     expect(store.dashboard().trackers[1]).toMatchObject({
       name: 'Coffee',
-      target: { kind: 'atMost', amount: 2, unit: 'cups', step: 1 },
+      target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [1] },
       status: 'focus',
     });
   });

@@ -92,20 +92,26 @@
           (input)="unit.set(unitInput.value)"
         />
       </label>
-      <label class="field">
-        Each click adds
-        <input
-          #stepInput
-          name="step"
-          type="number"
-          required
-          min="0.01"
-          [max]="maxAmount"
-          step="any"
-          [value]="step()"
-          (input)="step.set(+stepInput.value)"
-        />
-      </label>
+      <fieldset class="field">
+        <legend>Each click adds (up to {{ steps().length }})</legend>
+        <div class="amounts">
+          @for (step of steps(); track $index; let index = $index) {
+            <input
+              #stepInput
+              name="step"
+              type="number"
+              min="0.01"
+              [required]="index === 0"
+              [max]="maxAmount"
+              step="any"
+              placeholder="–"
+              [attr.aria-label]="'Amount ' + (index + 1)"
+              [value]="step || ''"
+              (input)="setStep(index, +stepInput.value)"
+            />
+          }
+        </div>
+      </fieldset>
     </div>
     <fieldset class="field categories">
       <legend>Categories (optional)</legend>

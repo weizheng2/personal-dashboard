@@ -14,7 +14,7 @@ const FOUR_WEEKS: StatsPeriod = {
 };
 /** An hour a day for the 20 days before today. */
 const tracker = aTracker({
-  target: { kind: 'atLeast', amount: 1, unit: 'hours', step: 1 },
+  target: { kind: 'atLeast', amount: 1, unit: 'hours', steps: [1] },
   entries: daysFrom('2026-12-10', '2026-12-29').map((date) => ({
     date,
     categoryId: null,

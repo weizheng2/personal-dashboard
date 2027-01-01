@@ -24,7 +24,7 @@ describe('Goal', () => {
     const run = (id: string, unit: string) =>
       aTracker({
         id,
-        target: { kind: 'atLeast', amount: 5, unit, step: 1 },
+        target: { kind: 'atLeast', amount: 5, unit, steps: [1] },
         entries: days('2026-12-01', '2026-12-10', '2026-12-11').map((date) => ({
           date,
           categoryId: null,

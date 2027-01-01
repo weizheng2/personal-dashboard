@@ -6,9 +6,6 @@ import { LocalDate } from '@shared/domain/local-date';
 import { formatNearDay } from '@shared/ui/format';
 import { describeAmount, describeTotal, parseMinutes, shortAmount } from '../tracker-text';
 
-/** What a click adds on a large card. */
-const MINUTES = [5, 10, 30];
-
 /** Logs one day of a tracker: a button for yes or no, or an amount for each category. */
 @Component({
   selector: 'app-tracker-log',
@@ -21,7 +18,7 @@ export class TrackerLog {
 
   readonly tracker = input.required<Tracker>();
   readonly day = input.required<LocalDate>();
-  /** Says what a click adds, with more than one amount to choose from. */
+  /** Has room to say what a click adds. */
   readonly large = input(false);
 
   protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.day()));
@@ -35,24 +32,20 @@ export class TrackerLog {
   protected readonly measure = computed(() => {
     const { target, name } = this.tracker();
     if (target.kind === 'check') return null;
-    const { unit, amount, kind } = target;
+    const { unit, steps } = target;
     const isMinutes = unit === 'min';
-    const adds =
-      this.large() && isMinutes
-        ? MINUTES
-        : this.large() && kind === 'atLeast' && amount > target.step
-          ? [target.step, amount]
-          : [target.step];
-    const step = adds[0] ?? target.step;
+    const step = steps[0] ?? 1;
+    const hasMany = steps.length > 1;
     return {
       unit,
       isMinutes,
       isTime: isMinutes || unit === 'hours',
       step,
       less: `${step} ${unit} less, ${name}`,
-      adds: adds.map((add) => ({
+      hasMany,
+      adds: steps.map((add) => ({
         amount: add,
-        text: this.large() ? `+${add}` : '+',
+        text: this.large() || hasMany ? `+${add}` : '+',
         label: `${add} ${unit} more, ${name}`,
       })),
       label: `${name}, ${unit}`,

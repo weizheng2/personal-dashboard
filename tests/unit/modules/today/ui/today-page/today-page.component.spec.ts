@@ -32,11 +32,9 @@ describe('TodayPage', () => {
     expect(page.querySelector('app-habit-card')?.textContent).toContain('1 day in a row');
   });
 
-  it('should add a step or the whole minimum to a habit in focus', async () => {
-    const target = { kind: 'atLeast', amount: 25, unit: 'pages', step: 15 } as const;
-    const { page, fixture } = await open(
-      aDashboard({ trackers: [aTracker({ target, status: 'focus' })] }),
-    );
+  it('should add any of the amounts chosen for a habit', async () => {
+    const target = { kind: 'atLeast', amount: 25, unit: 'pages', steps: [15, 25] } as const;
+    const { page, fixture } = await open(aDashboard({ trackers: [aTracker({ target })] }));
     const [step, whole] = page.querySelectorAll<HTMLButtonElement>('.more');
     expect([step, whole].map((button) => button?.textContent.trim())).toEqual(['+15', '+25']);
     whole?.click();
@@ -48,7 +46,7 @@ describe('TodayPage', () => {
   it('should log minutes of each category, in hours from one hour on', async () => {
     const tracker = aTracker({
       status: 'focus',
-      target: { kind: 'atLeast', amount: 30, unit: 'min', step: 15 },
+      target: { kind: 'atLeast', amount: 30, unit: 'min', steps: [5, 10, 30] },
       categories: [
         { id: 'maths', name: 'Maths' },
         { id: 'art', name: 'Art' },

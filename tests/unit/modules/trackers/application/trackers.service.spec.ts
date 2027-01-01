@@ -9,7 +9,7 @@ const today = localDate('2026-12-30');
 const draft: TrackerDraft = {
   name: ' Study ',
   why: '',
-  target: { kind: 'atLeast', amount: 25, unit: 'min', step: 5 },
+  target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [5] },
   status: 'focus',
   timesPerWeek: 3,
   categories: [{ name: ' Maths ' }, { name: ' ' }],
@@ -38,7 +38,9 @@ describe('TrackersService', () => {
   });
 
   it('should add up amounts and never go below zero', async () => {
-    const tracker = aTracker({ target: { kind: 'atMost', amount: 3, unit: 'hours', step: 0.5 } });
+    const tracker = aTracker({
+      target: { kind: 'atMost', amount: 3, unit: 'hours', steps: [0.5] },
+    });
     await setupApplication(aDashboard({ trackers: [tracker] }));
     const service = TestBed.inject(TrackersService);
     await service.addAmount('tracker-1', today, null, 0.5);

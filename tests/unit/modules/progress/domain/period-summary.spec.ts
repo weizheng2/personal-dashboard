@@ -30,7 +30,7 @@ describe('summarisePeriod', () => {
   });
 
   it('should average the logged days and find the best streak', () => {
-    const target = { kind: 'atLeast', amount: 10, unit: 'min', step: 5 } as const;
+    const target = { kind: 'atLeast', amount: 10, unit: 'min', steps: [5] } as const;
     const amounts: [string, number][] = [
       ['2026-11-29', 10],
       ['2026-12-01', 20],
@@ -55,7 +55,7 @@ describe('summarisePeriod', () => {
 
   it('should add up the categories of this month, the largest first', () => {
     const [habit] = monthWith({
-      target: { kind: 'atLeast', amount: 10, unit: 'min', step: 5 },
+      target: { kind: 'atLeast', amount: 10, unit: 'min', steps: [5] },
       categories: [
         { id: 'a', name: 'A' },
         { id: 'b', name: 'B' },

@@ -53,9 +53,18 @@ h2 {
 
 /* A small one is low and wide: the habit on the left and its controls on the right. */
 @container (min-width: 18rem) {
-  :host(:not(.large)) {
+  :host(:not(.large, .many)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) min(12rem, 52%);
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+}
+
+@container (min-width: 24rem) {
+  :host(.many:not(.large)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(16rem, 58%);
     align-items: center;
     column-gap: var(--space-4);
   }

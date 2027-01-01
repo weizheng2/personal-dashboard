@@ -21,7 +21,7 @@ const measured = (kind: 'atLeast' | 'atMost', amount: number): Target => ({
   kind,
   amount,
   unit: 'min',
-  step: 5,
+  steps: [5],
 });
 
 describe('Tracker', () => {
@@ -112,7 +112,7 @@ describe('Tracker', () => {
 
 describe('levelOf', () => {
   const target = (kind: 'atLeast' | 'atMost', amount: number) =>
-    ({ kind, amount, unit: 'hours', step: 1 }) as const;
+    ({ kind, amount, unit: 'hours', steps: [1] }) as const;
 
   it.each([
     [target('atLeast', 10), [null, 1, 5, 9, 10, 12, 13], [0, 1, 2, 2, 3, 3, 4]],

@@ -10,6 +10,7 @@ import {
   COLUMNS,
   MAX_AMOUNT,
   MAX_ROWS,
+  MAX_STEPS,
   Place,
   Schedule,
   scheduleOf,
@@ -77,8 +78,26 @@ function upgrade(source: Source): Source {
     const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
     return upgrade({ ...source, version: 15, accent, trackers });
   }
+  // A click can add more than one amount.
+  if (source['version'] === 15) {
+    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
+      const tracker = object(value, path);
+      const { step, ...target } = object(tracker['target'], `${path}.target`);
+      if (target['kind'] === 'check') return tracker;
+      const isInFocus = tracker['status'] === 'focus';
+      return { ...tracker, target: { ...target, steps: stepsFrom(step, target, isInFocus) } };
+    });
+    return upgrade({ ...source, version: 16, trackers });
+  }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
+}
+
+/** The amounts that Today offered by itself: a few for minutes, and the whole amount in focus. */
+function stepsFrom(step: unknown, { kind, unit, amount }: Source, isInFocus: boolean): unknown[] {
+  if (typeof step !== 'number' || typeof amount !== 'number') return [step];
+  if (unit === 'min') return [5, 10, 30];
+  return isInFocus && kind === 'atLeast' && amount > step ? [step, amount] : [step];
 }
 
 function parseTracker(value: unknown, path: string): Tracker {
@@ -137,12 +156,18 @@ function parseTarget(value: unknown, path: string): Target {
   const source = object(value, path);
   const kind = oneOf(TARGET_KINDS, source['kind'], `${path}.kind`);
   if (kind === 'check') return { kind };
-  const step = number(source['step'], `${path}.step`, 0, MAX_AMOUNT);
+  const steps = each(source['steps'], `${path}.steps`, (value, stepPath) => {
+    const step = number(value, stepPath, 0, MAX_AMOUNT);
+    return step > 0 ? step : fail(stepPath, 'more than zero');
+  });
   return {
     kind,
     amount: number(source['amount'], `${path}.amount`, 0, MAX_AMOUNT),
     unit: text(source['unit'], `${path}.unit`),
-    step: step > 0 ? step : fail(`${path}.step`, 'more than zero'),
+    steps:
+      steps.length > 0 && steps.length <= MAX_STEPS
+        ? steps
+        : fail(`${path}.steps`, `from 1 to ${MAX_STEPS} amounts`),
   };
 }
 

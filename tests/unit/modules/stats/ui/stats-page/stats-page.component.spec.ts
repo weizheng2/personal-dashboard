@@ -17,13 +17,13 @@ function connected(): Dashboard {
       aTracker({
         id: 'sleep',
         name: 'Sleep',
-        target: { kind: 'atLeast', amount: 7, unit: 'hours', step: 1 },
+        target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [1] },
         entries: entries(amountOf),
       }),
       aTracker({
         id: 'coffee',
         name: 'Coffee',
-        target: { kind: 'atMost', amount: 3, unit: 'cups', step: 1 },
+        target: { kind: 'atMost', amount: 3, unit: 'cups', steps: [1] },
         entries: entries((index) => 10 - amountOf(index)),
       }),
     ],

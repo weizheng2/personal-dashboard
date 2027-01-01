@@ -88,7 +88,7 @@ describe('trackerMetric', () => {
   it('should not know a daily amount that was not logged, and add up categories', () => {
     const date = localDate('2026-12-27');
     const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 7, unit: 'hours', step: 1 },
+      target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [1] },
       categories: [{ id: 'nap', name: 'Nap' }],
       entries: [
         { date, categoryId: null, amount: 6 },
