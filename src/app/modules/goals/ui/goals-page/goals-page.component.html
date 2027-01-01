@@ -30,68 +30,70 @@
         } @else {
           <article class="card" [attr.data-goal]="item.goal.id">
             <header>
-              <div>
-                <h2>{{ item.goal.title }}</h2>
-                @if (item.goal.note) {
-                  <p class="muted">{{ item.goal.note }}</p>
-                }
-              </div>
-              <button
-                type="button"
-                class="button"
-                [attr.aria-label]="'Edit ' + item.goal.title"
-                [attr.data-edit]="item.goal.id"
-                (click)="editing.set(item.goal.id)"
-              >
-                Edit
-              </button>
+              <h2>{{ item.goal.title }}</h2>
+              @if (item.goal.note) {
+                <p class="muted">{{ item.goal.note }}</p>
+              }
             </header>
-            @if (item.isOnce) {
-              @if (item.due) {
-                <p class="due muted small">{{ item.due }}</p>
-              }
-            } @else {
-              <div class="figures">
-                <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+            <button
+              type="button"
+              class="button edit"
+              [attr.aria-label]="'Edit ' + item.goal.title"
+              [attr.data-edit]="item.goal.id"
+              (click)="editing.set(item.goal.id)"
+            >
+              Edit
+            </button>
+            <div class="measure">
+              @if (item.isOnce) {
                 @if (item.due) {
-                  <p class="muted small">{{ item.due }}</p>
+                  <p class="due muted small">{{ item.due }}</p>
                 }
-              </div>
-              <span class="track"><span [style.--done.%]="item.percent"></span></span>
-              <p class="progress">{{ item.text }}</p>
-              @if (item.hint) {
-                <p class="muted small">{{ item.hint }}</p>
+              } @else {
+                <div class="figures">
+                  <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+                  @if (item.due) {
+                    <p class="muted small">{{ item.due }}</p>
+                  }
+                </div>
+                <span class="track"><span [style.--done.%]="item.percent"></span></span>
+                <p class="progress">{{ item.text }}</p>
+                @if (item.hint) {
+                  <p class="muted small">{{ item.hint }}</p>
+                }
               }
-            }
-            <ul>
-              @for (step of item.steps; track step.id) {
-                <li>
-                  <label [class.done]="step.done">
-                    <input
-                      type="checkbox"
-                      [checked]="step.done"
-                      (change)="toggleStep(item.goal.id, step.id)"
-                    />
-                    <span>{{ item.isOnce ? 'Done' : step.title }}</span>
-                  </label>
-                </li>
+            </div>
+            <div class="steps">
+              <ul>
+                @for (step of item.steps; track step.id) {
+                  <li>
+                    <label [class.done]="step.done">
+                      <input
+                        type="checkbox"
+                        [checked]="step.done"
+                        (change)="toggleStep(item.goal.id, step.id)"
+                      />
+                      <span>{{ item.isOnce ? 'Done' : step.title }}</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+              @if (item.hasMore) {
+                <button
+                  type="button"
+                  class="more"
+                  [attr.aria-expanded]="item.isExpanded"
+                  (click)="toggleExpanded(item.goal.id)"
+                >
+                  {{
+                    item.isExpanded
+                      ? 'Show only the next step'
+                      : 'Show all ' + item.stepCount + ' steps'
+                  }}
+                  <span class="visually-hidden">of {{ item.goal.title }}</span>
+                </button>
               }
-            </ul>
-            @if (item.hasMore) {
-              <button
-                type="button"
-                class="more"
-                [attr.aria-expanded]="item.isExpanded"
-                (click)="toggleExpanded(item.goal.id)"
-              >
-                {{
-                  item.isExpanded
-                    ? 'Show only the next step'
-                    : 'Show all ' + item.stepCount + ' steps'
-                }}
-                <span class="visually-hidden">of {{ item.goal.title }}</span>
-              </button>
-            }
+            </div>
           </article>
         }
       </li>

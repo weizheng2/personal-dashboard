@@ -1,19 +1,45 @@
-/* As many columns as fit, up to three. */
 .goals {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(max(min(100%, 22rem), (100% - 2 * var(--space-4)) / 3), 1fr)
-  );
-  align-items: start;
   gap: var(--space-4);
 }
 
-article header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
+app-goal-form {
+  display: block;
+  max-width: 48rem;
+}
+
+article {
+  display: grid;
+  grid-template:
+    'name edit' auto
+    'measure measure' auto
+    'steps steps' auto / minmax(0, 1fr) auto;
   gap: var(--space-3);
+}
+
+article header {
+  grid-area: name;
+}
+
+.edit {
+  grid-area: edit;
+}
+
+.measure {
+  grid-area: measure;
+}
+
+.steps {
+  grid-area: steps;
+}
+
+/* One line for each goal. */
+@media (min-width: 60rem) {
+  article {
+    grid-template: 'name measure steps edit' auto / 1fr 1.5fr 1.25fr auto;
+    align-items: start;
+    column-gap: var(--space-6);
+  }
 }
 
 .figures {
@@ -21,11 +47,7 @@ article header {
   align-items: end;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: var(--space-4) 0 var(--space-2);
-}
-
-.due {
-  margin-top: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .progress {
