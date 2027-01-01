@@ -66,20 +66,38 @@
               }
             </div>
             <div class="steps">
-              <ul>
+              @if (item.isOnce) {
                 @for (step of item.steps; track step.id) {
-                  <li>
-                    <label [class.done]="step.done">
-                      <input
-                        type="checkbox"
-                        [checked]="step.done"
-                        (change)="toggleStep(item.goal.id, step.id)"
-                      />
-                      <span>{{ item.isOnce ? 'Done' : step.title }}</span>
-                    </label>
-                  </li>
+                  <button
+                    type="button"
+                    class="button square tick"
+                    title="Done"
+                    [class.primary]="step.done"
+                    [attr.aria-pressed]="step.done"
+                    [attr.aria-label]="'Done: ' + item.goal.title"
+                    (click)="toggleStep(item.goal.id, step.id)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m5 12.500 4.500 4.500L19 7.500" />
+                    </svg>
+                  </button>
                 }
-              </ul>
+              } @else {
+                <ul>
+                  @for (step of item.steps; track step.id) {
+                    <li>
+                      <label [class.done]="step.done">
+                        <input
+                          type="checkbox"
+                          [checked]="step.done"
+                          (change)="toggleStep(item.goal.id, step.id)"
+                        />
+                        <span>{{ step.title }}</span>
+                      </label>
+                    </li>
+                  }
+                </ul>
+              }
               @if (item.hasMore) {
                 <button
                   type="button"

@@ -18,6 +18,12 @@ article {
   padding-block: var(--space-4);
 }
 
+article.once {
+  grid-template:
+    'name steps edit' auto
+    'measure measure measure' auto / minmax(0, 1fr) auto auto;
+}
+
 article header {
   grid-area: name;
 }
@@ -119,20 +125,15 @@ app-confirm-button {
     align-self: center;
   }
 
-  article.once {
-    grid-template:
-      'name steps edit' auto
-      'measure measure measure' auto / minmax(0, 1fr) auto auto;
-  }
-
-  .once .steps {
-    margin-top: 0;
-  }
-
   .edit {
     min-height: 2.25rem;
     padding: 0 var(--space-3);
     font-size: var(--text-small);
+  }
+
+  .tick {
+    width: 2.25rem;
+    min-height: 2.25rem;
   }
 
   .steps {

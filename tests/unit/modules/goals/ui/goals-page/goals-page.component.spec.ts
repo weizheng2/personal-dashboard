@@ -104,7 +104,7 @@ describe('GoalsPage', () => {
   it('should tick a goal that is done once, and take it back', async () => {
     const goal = aGoal({ measure: { kind: 'once', done: false } });
     const { page, fixture, store } = await open(aDashboard({ goals: [goal] }));
-    const box = page.querySelector<HTMLInputElement>('input[type=checkbox]');
+    const box = page.querySelector<HTMLButtonElement>('.tick');
     box?.click();
     await fixture.whenStable();
     expect(store.dashboard().goals[0]?.measure).toEqual({ kind: 'once', done: true });
