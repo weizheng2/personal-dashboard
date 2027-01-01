@@ -29,8 +29,10 @@ button {
   text-align: left;
 }
 
-button:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  button:hover {
+    background: var(--soft);
+  }
 }
 
 button:focus-visible {

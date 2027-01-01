@@ -51,9 +51,11 @@ li + li:not(.axis + li) {
   color: var(--muted);
 }
 
-.icon:hover {
-  background: var(--soft);
-  color: var(--ink);
+@media (hover: hover) {
+  .icon:hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
 }
 
 svg {
@@ -157,8 +159,10 @@ app-tracker-log {
   outline-offset: 1px;
 }
 
-button:hover:enabled {
-  opacity: 0.7;
+@media (hover: hover) {
+  button:hover:enabled {
+    opacity: 0.7;
+  }
 }
 
 button:disabled {

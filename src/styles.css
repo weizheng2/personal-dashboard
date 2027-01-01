@@ -333,6 +333,12 @@ button {
   cursor: pointer;
 }
 
+/* Shows that a press was felt, above all on a phone, which has no hover. */
+button:active:enabled,
+a:active {
+  opacity: 0.8;
+}
+
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
@@ -459,8 +465,10 @@ button {
   transition: background-color 150ms;
 }
 
-.button:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  .button:hover {
+    background: var(--soft);
+  }
 }
 
 .button.primary {
@@ -470,8 +478,10 @@ button {
   font-weight: 600;
 }
 
-.button.primary:hover {
-  background: color-mix(in oklab, var(--accent) 86%, var(--ink));
+@media (hover: hover) {
+  .button.primary:hover {
+    background: color-mix(in oklab, var(--accent) 86%, var(--ink));
+  }
 }
 
 .button.danger {

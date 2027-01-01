@@ -28,7 +28,12 @@ a {
   text-decoration: none;
 }
 
-a:hover,
+@media (hover: hover) {
+  a:hover {
+    color: var(--ink);
+  }
+}
+
 a.active {
   color: var(--ink);
 }
@@ -108,7 +113,12 @@ dd {
   color: var(--ink);
 }
 
-.tool:hover,
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--soft);
+  }
+}
+
 .tool.active {
   background: var(--soft);
 }
@@ -171,8 +181,10 @@ main {
     font-size: var(--text-body);
   }
 
-  nav a:hover {
-    background: var(--soft);
+  @media (hover: hover) {
+    nav a:hover {
+      background: var(--soft);
+    }
   }
 
   nav a.active {

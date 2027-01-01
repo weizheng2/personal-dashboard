@@ -35,8 +35,10 @@ a {
   text-decoration: none;
 }
 
-a:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  a:hover {
+    color: var(--ink);
+  }
 }
 
 a.active {

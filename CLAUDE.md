@@ -42,7 +42,7 @@ tests/
 - Days are `LocalDate` strings, never `Date` ([ADR-004](docs/adr/004-local-dates-and-streaks.md)). Ask the `Clock` port for today.
 - Colours, spacing and type sizes come from the CSS variables in `src/styles.css`. No UI kit.
 - Look: calm cards on a ground with soft light in the chosen hues. A painting only behind the header of Today, always shaded so white text can be read on it, and `card wash` for a little of a habit's own hue. Gradients only there, under the line of a graph and on progress bars. Tall Bebas Neue headlines and figures, Hanken Grotesk for the rest. A family of four hues, chosen in Settings: use `--accent` with `--on-accent`, `data-tone` to give a habit its own hue, `--heat-1` to `--heat-4` for little to much, and never a fixed hue. At most one `card filled` on a page. Only the main action of a page is `button primary`.
-- Shapes: 1rem corners for cards, 0.625rem for controls, full pills for small tags only. Sizes sit on a 4px grid. Animate colour, opacity and transform, never width or height. Captions of one sentence end without a full stop.
+- Shapes: 1rem corners for cards, 0.625rem for controls, full pills for small tags only. Sizes sit on a 4px grid. Animate colour, opacity and transform, never width or height. Hover styles go in `@media (hover: hover)`, so they don't stay on after a tap. Captions of one sentence end without a full stop.
 - Text never takes the accent or a tone as its colour, because it isn't dark enough to read on every surface.
 - Move focus when a control is replaced or removed (`injectFocus`).
 - Comment only a non-obvious why.

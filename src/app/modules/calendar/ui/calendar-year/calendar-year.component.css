@@ -11,8 +11,10 @@ button {
   text-align: left;
 }
 
-button:hover {
-  border-color: var(--control);
+@media (hover: hover) {
+  button:hover {
+    border-color: var(--control);
+  }
 }
 
 .name {

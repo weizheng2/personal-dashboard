@@ -28,8 +28,10 @@ span {
   box-shadow: none;
 }
 
-.button:hover {
-  border-color: currentColor;
+@media (hover: hover) {
+  .button:hover {
+    border-color: currentColor;
+  }
 }
 
 .button:focus-visible {

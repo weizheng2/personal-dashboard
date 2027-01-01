@@ -68,6 +68,8 @@ app-confirm-button {
   text-align: left;
 }
 
-.more:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .more:hover {
+    color: var(--ink);
+  }
 }

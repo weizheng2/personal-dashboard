@@ -93,6 +93,11 @@ ul {
   justify-content: end;
 }
 
+/* A press on an event can be the start of a drag. */
+.event:active {
+  opacity: 1;
+}
+
 @media (min-width: 60rem) {
   section.card {
     --hour: 2rem;
@@ -204,8 +209,10 @@ ul {
     background: none;
   }
 
-  .slots button:hover {
-    background: var(--soft);
+  @media (hover: hover) {
+    .slots button:hover {
+      background: var(--soft);
+    }
   }
 
   .slots button:focus-visible {
