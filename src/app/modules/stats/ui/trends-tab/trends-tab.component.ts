@@ -21,7 +21,7 @@ export class TrendsTab {
   readonly stats = input.required<Stats>();
 
   protected readonly charts = computed(() => {
-    const { period, dates, summary, previous, habits, trends } = this.stats();
+    const { dates, summary, previous, habits, trends } = this.stats();
     const before = new Map(previous.habits.map((habit) => [habit.tracker.id, habit]));
     return summary.habits.flatMap(({ tracker, share, average }, index) => {
       const metric = habits[index];
@@ -47,11 +47,7 @@ export class TrendsTab {
             : describeChange(average, last?.average ?? null, (value) =>
                 describeValue(metric, value),
               ),
-          // A single day is easy to tell from the next one until there are too many.
-          lines:
-            isTick || period.kind === 'year'
-              ? [line]
-              : [{ values: metric.values, tone, look: 'faint' as const }, line],
+          lines: [line],
           max: isTick ? 100 : null,
           target: tracker.target.kind === 'check' || !isEveryDay ? null : tracker.target.amount,
           texts: dates.map((date, day) => {

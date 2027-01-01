@@ -65,11 +65,6 @@ svg {
   stroke-linejoin: round;
 }
 
-.line.faint {
-  opacity: 0.35;
-  stroke-width: 1;
-}
-
 .line.dashed {
   stroke-dasharray: 4 4;
 }

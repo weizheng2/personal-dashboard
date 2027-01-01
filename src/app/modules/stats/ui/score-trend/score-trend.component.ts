@@ -29,7 +29,7 @@ export class ScoreTrend {
     return dates.map((date, index) => {
       const value = score.values[index] ?? null;
       const felt = value === null ? 'no score' : `score ${value}`;
-      return `${formatShortDay(date)}: ${felt}, ${formatPercent(shares[index] ?? null)} kept`;
+      return `${formatShortDay(date)}: ${felt}, ${formatPercent(shares[index] ?? null)} of habits done`;
     });
   });
 }

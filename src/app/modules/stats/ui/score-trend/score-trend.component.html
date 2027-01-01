@@ -1,6 +1,6 @@
-<h2>Score and habits kept</h2>
+<h2>Day score and habits</h2>
 <app-line-chart
-  label="Score and habits kept over time"
+  label="Day score and habits over time"
   [idle]="'Each point is the average of ' + stats().trends.window + ' days'"
   [dates]="stats().dates"
   [lines]="lines()"
@@ -8,6 +8,5 @@
   [max]="max"
 />
 <p class="legend muted small">
-  <span class="key"></span> Score <span class="key" data-tone="2"></span> Habits kept, where 10 is
-  all
+  <span class="key"></span> Day score <span class="key" data-tone="2"></span> Habits
 </p>

@@ -8,7 +8,7 @@ export interface ChartLine {
   readonly values: readonly (number | null)[];
   /** The hue, or the accent when left out. */
   readonly tone?: number;
-  readonly look?: 'area' | 'faint' | 'dashed';
+  readonly look?: 'area' | 'dashed';
 }
 
 /** Gives the gradient of each chart an id of its own. */
