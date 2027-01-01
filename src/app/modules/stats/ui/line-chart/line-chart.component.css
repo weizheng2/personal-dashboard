@@ -1,0 +1,104 @@
+:host {
+  --height: 11rem;
+
+  display: block;
+}
+
+:host(.small) {
+  --height: 5.5rem;
+}
+
+/* Keeps its height, so the chart stays in place. */
+.shown {
+  min-height: 1.25rem;
+  overflow: hidden;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: 0.75rem;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 1rem;
+  height: var(--height);
+  line-height: 0;
+  text-align: right;
+}
+
+.plot {
+  position: relative;
+  height: var(--height);
+  touch-action: pan-y;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid,
+.line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.line.faint {
+  opacity: 0.35;
+  stroke-width: 1;
+}
+
+.line.dashed {
+  stroke-dasharray: 4 4;
+}
+
+.from {
+  stop-color: var(--accent);
+  stop-opacity: 0.32;
+}
+
+.to {
+  stop-color: var(--accent-end);
+  stop-opacity: 0.04;
+}
+
+.target {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--control);
+}
+
+.guide {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--control);
+}
+
+.ends {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+}

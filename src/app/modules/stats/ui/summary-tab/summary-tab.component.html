@@ -1,0 +1,79 @@
+<dl class="facts">
+  @for (fact of facts(); track fact.label) {
+    <div class="card wash" [attr.data-tone]="$index + 1">
+      <dt>{{ fact.label }}</dt>
+      <dd class="figure">{{ fact.value }}</dd>
+      <dd class="muted small">{{ fact.note }}</dd>
+    </div>
+  }
+</dl>
+
+<div class="graphs">
+  <app-score-trend [stats]="stats()" />
+  <app-weekday-bars [stats]="stats()" />
+</div>
+
+<div class="graphs">
+  <section class="card">
+    <div class="card-title">
+      <h2>Habits compared</h2>
+      <p class="muted small">Compared with {{ before() }}</p>
+    </div>
+    <div class="table" role="region" aria-label="Habits compared" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Habit</th>
+            <th scope="col">Kept</th>
+            <th scope="col">Before</th>
+            <th scope="col">Change</th>
+            <th scope="col">Average</th>
+            <th scope="col">Total</th>
+            <th scope="col">Longest run</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">
+                <span class="key" [attr.data-tone]="row.tone"></span>
+                {{ row.name }}
+              </th>
+              <td>
+                <strong>{{ row.kept }}</strong>
+              </td>
+              <td class="muted">{{ row.last }}</td>
+              <td>
+                @if (row.change; as change) {
+                  <span [class]="change.look">{{ change.text }}</span>
+                } @else {
+                  –
+                }
+              </td>
+              <td>{{ row.average }}</td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.run }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <h2>What goes together</h2>
+      <a class="small" routerLink="/stats/connections">Connections</a>
+    </div>
+    <ul>
+      @for (item of connections(); track item.id) {
+        <li>
+          <span>{{ item.text }}</span>
+          <strong>{{ item.value }}</strong>
+        </li>
+      } @empty {
+        <li class="muted">No clear connections yet. They need at least 20 days with both</li>
+      }
+    </ul>
+  </section>
+</div>

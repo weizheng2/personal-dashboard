@@ -1,0 +1,8 @@
+nav {
+  justify-self: start;
+}
+
+.card a {
+  color: inherit;
+  font-weight: 500;
+}

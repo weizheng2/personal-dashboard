@@ -1,0 +1,29 @@
+:host,
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* As many columns as fit, up to four. */
+ul {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(100%, 17rem), (100% - 3 * var(--space-4)) / 4), 1fr)
+  );
+}
+
+.card-title {
+  align-items: start;
+  margin-bottom: 0;
+}
+
+.figure {
+  font-size: 2.5rem;
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  font-weight: 500;
+}

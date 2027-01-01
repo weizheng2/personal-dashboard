@@ -1,0 +1,83 @@
+<div class="page">
+  <header class="page-header">
+    <h1>
+      {{ title() }}
+      @if (note()) {
+        <span class="muted">{{ note() }}</span>
+      }
+    </h1>
+    <div class="actions period">
+      <div class="tabs" role="group" aria-label="Period">
+        @for (item of kinds; track item.kind) {
+          <button
+            type="button"
+            [attr.aria-pressed]="item.kind === kind()"
+            (click)="choose(item.kind)"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </div>
+      <button type="button" class="button" (click)="back.set(0)">Latest</button>
+      <button
+        type="button"
+        class="button square"
+        aria-label="Previous period"
+        (click)="back.set(back() + 1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+      </button>
+      <button
+        type="button"
+        class="button square"
+        aria-label="Next period"
+        [disabled]="back() === 0"
+        (click)="back.set(back() - 1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Stats">
+    @for (item of tabs; track item.path) {
+      <a
+        [routerLink]="'/stats/' + item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  @if (!hasData()) {
+    <p class="card">
+      @if (back() > 0) {
+        Nothing was logged in this time.
+      } @else {
+        Nothing to show yet. Stats go up to yesterday, so log a habit or a score and come back
+        tomorrow. <a routerLink="/today">Log today</a>
+      }
+    </p>
+  } @else {
+    @switch (tab()) {
+      @case ('summary') {
+        <app-summary-tab [stats]="stats()" />
+      }
+      @case ('trends') {
+        <app-trends-tab [stats]="stats()" />
+      }
+      @case ('weekdays') {
+        <app-weekdays-tab [stats]="stats()" />
+      }
+      @case ('connections') {
+        <app-connections-tab [stats]="stats()" />
+      }
+      @case ('life') {
+        <app-life-tab [period]="period()" />
+      }
+      @case ('goals') {
+        <app-goals-tab [period]="period()" />
+      }
+    }
+  }
+</div>

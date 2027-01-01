@@ -1,0 +1,68 @@
+@if (areas().length === 0) {
+  <p class="card">
+    No weekly reviews in this time. Rate the parts of your life once a week to see how they move.
+    <a routerLink="/progress/week">Review this week</a>
+  </p>
+} @else {
+  <ul>
+    @for (item of areas(); track item.area) {
+      <li class="card">
+        <div class="card-title">
+          <div>
+            <h2>{{ item.name }}</h2>
+            <p class="muted small">{{ item.change }}</p>
+          </div>
+          <strong class="figure">{{ item.average }}</strong>
+        </div>
+        <app-line-chart
+          class="small"
+          [label]="item.name + ' over the weeks'"
+          [dates]="trends().mondays"
+          [lines]="item.lines"
+          [texts]="item.texts"
+          [max]="max"
+        />
+      </li>
+    }
+  </ul>
+
+  <section class="card">
+    <div class="card-title">
+      <h2>Parts of life compared</h2>
+      <p class="muted small">
+        How each moves with happiness, from −1 to 1, over at least {{ minimum }} weeks. In grey it
+        could be chance
+      </p>
+    </div>
+    <div class="table" role="region" aria-label="Parts of life compared" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Part of life</th>
+            <th scope="col">Average</th>
+            <th scope="col">Before</th>
+            <th scope="col">Change</th>
+            <th scope="col">Lowest to highest</th>
+            <th scope="col">With happiness</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.area) {
+            <tr>
+              <th scope="row">{{ row.name }}</th>
+              <td>
+                <strong>{{ row.average }}</strong>
+              </td>
+              <td class="muted">{{ row.previous }}</td>
+              <td>
+                <span [class]="row.look">{{ row.change }}</span>
+              </td>
+              <td>{{ row.range }}</td>
+              <td [class.muted]="!row.isClear">{{ row.happiness }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

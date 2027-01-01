@@ -85,7 +85,7 @@ describe('summarisePeriod', () => {
       ],
     });
     const month = summarisePeriod(dashboard, 'month', DECEMBER, TODAY);
-    expect(month.goodDays).toBe(2);
+    expect(month.goodDates).toHaveLength(2);
     expect(month.averageScore).toBe(6.5);
     expect(month.days).toHaveLength(31);
   });

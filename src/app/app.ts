@@ -37,6 +37,7 @@ export class App {
     },
     { path: '/progress', label: 'Progress', icon: 'M4 20v-6M9.3 20V9M14.7 20v-8M20 20V4' },
     { path: '/goals', label: 'Goals', icon: 'M5 21V4M5 4.5h13l-3 4.250 3 4.250H5' },
+    { path: '/stats', label: 'Stats', icon: 'M4 4v16h16M7.5 15.500l4-5 3.500 3 5-6.500' },
   ];
 
   constructor() {

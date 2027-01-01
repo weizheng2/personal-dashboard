@@ -9,7 +9,6 @@ import { formatPeriod } from '../format';
   selector: 'app-period-header',
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './period-header.component.html',
-  styleUrl: './period-header.component.css',
 })
 export class PeriodHeader {
   readonly kind = input.required<PeriodKind>();

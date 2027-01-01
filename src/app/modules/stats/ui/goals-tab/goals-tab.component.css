@@ -1,0 +1,20 @@
+:host,
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+td .track {
+  min-width: 4rem;
+  margin-top: var(--space-1);
+}
+
+a {
+  color: inherit;
+  font-weight: 500;
+}

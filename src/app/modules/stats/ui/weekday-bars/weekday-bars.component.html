@@ -1,0 +1,11 @@
+<h2>Habits kept by weekday</h2>
+<p class="muted small">{{ text() }}</p>
+<ol>
+  @for (bar of bars(); track bar.name) {
+    <li [class.best]="bar.isBest">
+      <span class="small">{{ bar.text }}</span>
+      <span class="bar"><span [style.--done.%]="bar.percent"></span></span>
+      <span class="muted small">{{ bar.name }}</span>
+    </li>
+  }
+</ol>

@@ -1,0 +1,39 @@
+ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  max-width: 2.5rem;
+  height: 9rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--soft);
+}
+
+.bar > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--control) 50%, var(--soft));
+  transform: translateY(calc(100% - var(--done)));
+  transition: transform 400ms ease-out;
+}
+
+.best .bar > span {
+  background: var(--accent);
+}
+
+.best > :first-child {
+  font-weight: 700;
+}

@@ -6,6 +6,7 @@ import { MAX_SCORE } from '../../domain/day-log';
 import { YearService } from '@modules/year/application/year.service';
 import { addDays, LocalDate } from '@shared/domain/local-date';
 import { formatNearDay } from '@shared/ui/format';
+import { areaPath, linePath } from '@shared/ui/line-path';
 
 const DAYS = 14;
 
@@ -48,10 +49,10 @@ export class LastDays {
   protected readonly lines = computed(() => {
     const days = this.days();
     return {
-      score: pathOf(days.map((day) => day.score)),
-      area: areaOf(days.map((day) => day.score)),
+      score: linePath(days.map((day) => day.score)),
+      area: areaPath(days.map((day) => day.score)),
       // Today isn't over, so the line doesn't drop to what is kept so far.
-      habits: pathOf(days.slice(0, -1).map((day) => day.habits)),
+      habits: linePath(days.slice(0, -1).map((day) => day.habits)),
     };
   });
 
@@ -61,28 +62,4 @@ export class LastDays {
     const date = this.pointed() ?? this.chosen() ?? addDays(this.today(), -1);
     return this.days().find((day) => day.date === date) ?? null;
   });
-}
-
-/** A line through heights from 0 to 100, one unit apart, that breaks where there is none. */
-function pathOf(heights: readonly (number | null)[]): string {
-  return heights
-    .map((height, index) => {
-      if (height === null) return '';
-      const isStart = (heights[index - 1] ?? null) === null;
-      return `${isStart ? 'M' : 'L'}${index + 0.5} ${100 - height}`;
-    })
-    .join('');
-}
-
-/** The space under the same line, closed at the bottom of each part. */
-function areaOf(heights: readonly (number | null)[]): string {
-  return heights
-    .map((height, index) => {
-      if (height === null) return '';
-      const x = index + 0.5;
-      const isStart = (heights[index - 1] ?? null) === null;
-      const isEnd = (heights[index + 1] ?? null) === null;
-      return `${isStart ? `M${x} 100` : ''}L${x} ${100 - height}${isEnd ? `L${x} 100Z` : ''}`;
-    })
-    .join('');
 }

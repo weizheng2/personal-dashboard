@@ -31,14 +31,17 @@ export interface PeriodHabit {
   readonly categories: readonly CategoryTotal[];
 }
 
-export interface PeriodSummary {
-  readonly kind: PeriodKind;
-  readonly first: LocalDate;
+export interface DaysSummary {
   readonly days: readonly PeriodDay[];
   readonly habits: readonly PeriodHabit[];
-  readonly goodDays: number;
+  readonly goodDates: readonly LocalDate[];
   readonly averageScore: number | null;
   readonly share: number | null;
+}
+
+export interface PeriodSummary extends DaysSummary {
+  readonly kind: PeriodKind;
+  readonly first: LocalDate;
 }
 
 /** Expects the first day of the week, month or year. */
@@ -48,7 +51,14 @@ export function summarisePeriod(
   first: LocalDate,
   today: LocalDate,
 ): PeriodSummary {
-  const dates = daysOf(kind, first);
+  return { kind, first, ...summariseDays(dashboard, daysOf(kind, first), today) };
+}
+
+export function summariseDays(
+  dashboard: Dashboard,
+  dates: readonly LocalDate[],
+  today: LocalDate,
+): DaysSummary {
   const shownDates = new Set(dates);
   const scoreOf = dayScorer(dashboard, today);
   const days = dates.map((date) => ({
@@ -63,11 +73,9 @@ export function summarisePeriod(
   );
   const results = shown.map((tracker) => resultOf(tracker, dates, today));
   return {
-    kind,
-    first,
     days,
     habits: shown.map((tracker) => habitOf(tracker, dates, today)),
-    goodDays: dates.filter((date) => date <= today && isGoodDay(scoreOf(date))).length,
+    goodDates: dates.filter((date) => date <= today && isGoodDay(scoreOf(date))),
     averageScore: mean(days.flatMap(({ score }) => (score === null ? [] : [score]))),
     share: ratio({
       done: sum(results.map(({ done }) => done)),

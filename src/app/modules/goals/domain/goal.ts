@@ -84,13 +84,22 @@ export function sharedUnit(trackers: readonly Tracker[]): string | null {
   return first !== undefined && units.every((unit) => unit === first) ? first : null;
 }
 
+/** What each day adds to a goal, in the shared unit or as one for each time a habit was kept. */
+export function habitAmounts(
+  trackers: readonly Tracker[],
+  from: LocalDate,
+): { date: LocalDate; amount: number }[] {
+  const isCounted = sharedUnit(trackers) === null;
+  return trackers
+    .flatMap((tracker) =>
+      isCounted
+        ? keptDays(tracker).map((date) => ({ date, amount: 1 }))
+        : tracker.entries.map(({ date, amount }) => ({ date, amount })),
+    )
+    .filter(({ date }) => date >= from);
+}
+
 function habitTotal(trackers: readonly Tracker[], from: LocalDate): number {
-  const amounts = trackers.flatMap((tracker) =>
-    sharedUnit(trackers) === null
-      ? keptDays(tracker)
-          .filter((day) => day >= from)
-          .map(() => 1)
-      : tracker.entries.filter((entry) => entry.date >= from).map((entry) => entry.amount),
-  );
-  return Math.round(amounts.reduce((total, amount) => total + amount, 0) * 100) / 100;
+  const total = habitAmounts(trackers, from).reduce((sum, { amount }) => sum + amount, 0);
+  return Math.round(total * 100) / 100;
 }

@@ -4,7 +4,8 @@ import { DayLog } from '@modules/today/domain/day-log';
 import { Category, Entry, scheduleOf, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
 
-const HISTORY_DAYS = 300;
+const HISTORY_DAYS = 400;
+const WEEKS = 52;
 const RECAPS = [
   '',
   'Slow morning, good afternoon.',
@@ -25,20 +26,20 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       tracker('stretch', 'Stretch', {
         why: 'A back that never complains',
         status: 'focus',
-        entries: log(today, (ago) => (ago > 0 && ago % 13 !== 9 && ago % 17 !== 12 ? 1 : null)),
+        entries: log(today, (ago) => (ago > 0 && chance(ago, 1) < 0.8 ? 1 : null)),
       }),
       tracker('practice', 'Practice', {
         why: 'A little every day adds up',
         target: { kind: 'atLeast', amount: 20, unit: 'min', step: 5 },
         status: 'focus',
         categories: PRACTICE,
-        entries: log(today, (ago) => (ago % 9 === 4 ? null : 10 + ((ago * 7) % 8) * 5), PRACTICE),
+        entries: log(today, practiceOn, PRACTICE),
       }),
       tracker('coffee', 'Coffee', {
         why: 'Better sleep',
         status: 'focus',
         target: { kind: 'atMost', amount: 2, unit: 'cups', step: 1 },
-        entries: log(today, (ago) => (ago % 11 === 6 ? null : (ago * 3) % 4)),
+        entries: log(today, coffeeOn),
       }),
       tracker('sketch', 'Sketch', {
         schedule: scheduleOf(3),
@@ -50,11 +51,11 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       }),
       tracker('sleep', 'Sleep', {
         target: { kind: 'atLeast', amount: 7, unit: 'hours', step: 0.5 },
-        entries: log(today, (ago) => 6.5 + ((ago * 5) % 4) / 2),
+        entries: log(today, sleepOn),
       }),
       tracker('move', 'Move', {
         target: { kind: 'atLeast', amount: 30, unit: 'min', step: 5 },
-        entries: log(today, (ago) => 15 + ((ago * 7) % 5) * 10),
+        entries: log(today, moveOn),
       }),
     ],
     goals: [
@@ -119,8 +120,10 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         measure: { kind: 'once', done: false },
       },
     ],
-    days: Array.from({ length: 60 }, (_, index) => sampleDay(today, 60 - index)),
-    weeks: [6, 5, 4, 3, 2, 1].map((weeksAgo) => ({
+    days: Array.from({ length: HISTORY_DAYS }, (_, index) =>
+      sampleDay(today, HISTORY_DAYS - index),
+    ),
+    weeks: Array.from({ length: WEEKS }, (_, index) => WEEKS - index).map((weeksAgo) => ({
       monday: addDays(monday, -7 * weeksAgo),
       balance: sampleBalance(weeksAgo),
     })),
@@ -128,22 +131,59 @@ export function sampleDashboard(today: LocalDate): Dashboard {
 }
 
 function sampleBalance(weeksAgo: number): Balance {
+  const rate = (middle: number, seed: number) =>
+    middle + Math.round(chance(weeksAgo, seed) * 3) - 1;
+  const [health, social, experiences] = [rate(6, 11), rate(5, 12), rate(5, 13)];
   return {
-    career: 7,
-    health: 6 + (weeksAgo % 3),
-    skills: 8,
-    social: 5 + (weeksAgo % 2),
-    love: 6,
-    experiences: 3 + (weeksAgo % 4),
-    finance: 5,
-    happiness: 6 + (weeksAgo % 2),
+    career: rate(6, 14),
+    health,
+    skills: rate(7, 15),
+    social,
+    love: rate(6, 16),
+    experiences,
+    finance: rate(5, 17),
+    happiness: Math.round((health + social + experiences) / 3) + 1,
   };
+}
+
+/** Looks random from 0 to 1, but is the same every time. */
+function chance(index: number, seed: number): number {
+  const value = Math.sin(index * 12.9898 + seed * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+// Coffee costs sleep, and sleep and moving make a better day, so that Stats has something to find.
+
+function coffeeOn(daysAgo: number): number {
+  return Math.floor(chance(daysAgo, 2) * 4);
+}
+
+function sleepOn(daysAgo: number): number {
+  return roundToHalf(8 - coffeeOn(daysAgo) * 0.4 + (chance(daysAgo, 3) - 0.5) * 2);
+}
+
+function moveOn(daysAgo: number): number {
+  return 10 + Math.round((sleepOn(daysAgo) - 6 + chance(daysAgo, 4) * 4) * 2) * 5;
+}
+
+function practiceOn(daysAgo: number): number | null {
+  const isBusy = daysAgo % 7 === 2 || chance(daysAgo, 5) < 0.1;
+  return isBusy ? null : 10 + Math.round(chance(daysAgo, 6) * 8) * 5;
+}
+
+function roundToHalf(value: number): number {
+  return Math.round(value * 2) / 2;
 }
 
 function sampleDay(today: LocalDate, daysAgo: number): DayLog {
   return {
     date: addDays(today, -daysAgo),
-    score: 5 + ((daysAgo * 7) % 9) / 2,
+    score: roundToHalf(
+      Math.min(
+        10,
+        3.5 + (sleepOn(daysAgo) - 6) * 0.9 + moveOn(daysAgo) / 30 + chance(daysAgo, 7) * 2.5,
+      ),
+    ),
     recap: RECAPS[daysAgo % RECAPS.length] ?? '',
   };
 }

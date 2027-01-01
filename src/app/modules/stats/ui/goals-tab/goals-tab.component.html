@@ -1,0 +1,62 @@
+@if (rows().length === 0) {
+  <p class="card">No goals yet. <a routerLink="/goals">Add your first goal</a></p>
+} @else {
+  <section class="card">
+    <div class="card-title">
+      <h2>Goals compared</h2>
+      <p class="muted small">{{ lately() }}</p>
+    </div>
+    <div class="table" role="region" aria-label="Goals compared" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Goal</th>
+            <th scope="col">Done</th>
+            <th scope="col">Left</th>
+            <th scope="col">Needed a week</th>
+            <th scope="col">Pace a week</th>
+            <th scope="col">Done by</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">{{ row.name }}</th>
+              <td>
+                <strong>{{ row.done }}</strong>
+                <span class="track"><span [style.--done.%]="row.percent"></span></span>
+              </td>
+              <td>{{ row.left }}</td>
+              <td>{{ row.needed }}</td>
+              <td>{{ row.pace }}</td>
+              <td>{{ row.finish }}</td>
+              <td>
+                <span class="tag">{{ row.status }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <ul>
+    @for (chart of charts(); track chart.id) {
+      <li class="card">
+        <div class="card-title">
+          <h2>{{ chart.name }}</h2>
+          <span class="tag">{{ chart.status }}</span>
+        </div>
+        <app-line-chart
+          [label]="chart.name + ' over time'"
+          [idle]="chart.text"
+          [dates]="chart.dates"
+          [lines]="chart.lines"
+          [texts]="chart.texts"
+          [target]="chart.target"
+        />
+      </li>
+    }
+  </ul>
+}

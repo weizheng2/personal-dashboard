@@ -1,0 +1,28 @@
+:host,
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.card-title {
+  align-items: start;
+  margin-bottom: 0;
+}
+
+.result {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+
+.result .figure {
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+@media (min-width: 60rem) {
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

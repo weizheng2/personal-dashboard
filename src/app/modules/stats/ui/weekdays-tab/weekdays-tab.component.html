@@ -1,0 +1,43 @@
+<dl class="facts">
+  @for (fact of facts(); track fact.label) {
+    <div class="card wash" [attr.data-tone]="$index + 1">
+      <dt>{{ fact.label }}</dt>
+      <dd class="figure">{{ fact.value }}</dd>
+      <dd class="muted small">{{ fact.note }}</dd>
+    </div>
+  }
+</dl>
+
+<div class="parts">
+  <section class="card">
+    <h2>Every habit by weekday</h2>
+    <p class="muted small">How often it was kept, with the best day in bold</p>
+    <div class="table" role="region" aria-label="Every habit by weekday" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Habit</th>
+            @for (day of weekdays; track day) {
+              <th scope="col">{{ day }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">{{ row.name }}</th>
+              @for (cell of row.cells; track cell.day) {
+                <td>
+                  <span [class.best]="cell.isBest" [style.--strength.%]="cell.strength">{{
+                    cell.text
+                  }}</span>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <app-weekday-bars [stats]="stats()" />
+</div>

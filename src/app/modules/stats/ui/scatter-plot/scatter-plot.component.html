@@ -1,0 +1,16 @@
+<p class="small muted">{{ y().name }}</p>
+<div class="chart muted">
+  <div class="scale">
+    <span>{{ scale().top }}</span>
+    <span>{{ scale().bottom }}</span>
+  </div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" [attr.aria-label]="label()">
+    <path class="dots" [attr.d]="dots()" />
+    <path class="line" [attr.d]="line()" />
+  </svg>
+  <div class="ends">
+    <span>{{ scale().left }}</span>
+    <span>{{ x().name }}</span>
+    <span>{{ scale().right }}</span>
+  </div>
+</div>

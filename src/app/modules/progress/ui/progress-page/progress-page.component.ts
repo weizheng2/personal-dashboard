@@ -43,7 +43,11 @@ export class ProgressPage {
     const score = (value: number | null) => (value === null ? '–' : String(roundTo(value, 1)));
     const hadAny = previous.share !== null || previous.averageScore !== null;
     return [
-      { label: 'Good days', value: String(summary.goodDays), last: String(previous.goodDays) },
+      {
+        label: 'Good days',
+        value: String(summary.goodDates.length),
+        last: String(previous.goodDates.length),
+      },
       {
         label: 'Average score',
         value: score(summary.averageScore),

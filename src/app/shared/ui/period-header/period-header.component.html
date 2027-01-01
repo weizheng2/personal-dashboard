@@ -5,8 +5,8 @@
       <span class="muted">{{ year() }}</span>
     }
   </h1>
-  <div class="actions">
-    <nav aria-label="Period">
+  <div class="actions period">
+    <nav class="tabs" aria-label="Period">
       @for (tab of tabs(); track tab.link) {
         <a [routerLink]="tab.link" routerLinkActive="active" ariaCurrentWhenActive="page">{{
           tab.label

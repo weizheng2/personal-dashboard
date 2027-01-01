@@ -1,0 +1,46 @@
+<p class="shown small muted" aria-live="polite">{{ shown() }}</p>
+<div class="chart">
+  <div class="scale muted" aria-hidden="true">
+    @for (value of scale(); track $index) {
+      <span>{{ value }}</span>
+    }
+  </div>
+  <div
+    class="plot"
+    role="img"
+    tabindex="0"
+    [attr.aria-label]="label()"
+    (pointermove)="point($event)"
+    (pointerdown)="point($event)"
+    (pointerleave)="pointed.set(null)"
+    (blur)="pointed.set(null)"
+    (keydown)="step($event)"
+  >
+    <svg [attr.viewBox]="view()" preserveAspectRatio="none" aria-hidden="true">
+      <path class="grid" [attr.d]="grid()" />
+      @for (shape of shapes(); track $index) {
+        @if (shape.area) {
+          <g [attr.data-tone]="shape.tone">
+            <linearGradient [attr.id]="gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="from" />
+              <stop offset="1" class="to" />
+            </linearGradient>
+            <path class="under" [attr.d]="shape.area" [attr.fill]="'url(#' + gradient + ')'" />
+          </g>
+        }
+        <path [class]="'line ' + shape.look" [attr.data-tone]="shape.tone" [attr.d]="shape.line" />
+      }
+    </svg>
+    @if (targetHeight() !== null) {
+      <span class="target" [style.top.%]="targetHeight()"></span>
+    }
+    @if (guide() !== null) {
+      <span class="guide" [style.left.%]="guide()"></span>
+    }
+  </div>
+  <div class="ends muted" aria-hidden="true">
+    @for (end of ends(); track $index) {
+      <span>{{ end }}</span>
+    }
+  </div>
+</div>

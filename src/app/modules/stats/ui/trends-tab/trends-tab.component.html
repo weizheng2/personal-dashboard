@@ -1,0 +1,26 @@
+<app-score-trend [stats]="stats()" />
+<ul>
+  @for (chart of charts(); track chart.id) {
+    <li class="card">
+      <div class="card-title">
+        <div>
+          <h2>{{ chart.name }}</h2>
+          <p class="muted small">{{ chart.asked }}</p>
+        </div>
+        <p class="result">
+          <strong class="figure">{{ chart.figure }}</strong>
+          <span class="muted small">{{ chart.change }}</span>
+        </p>
+      </div>
+      <app-line-chart
+        class="small"
+        [label]="chart.name + ' over time'"
+        [dates]="stats().dates"
+        [lines]="chart.lines"
+        [texts]="chart.texts"
+        [max]="chart.max"
+        [target]="chart.target"
+      />
+    </li>
+  }
+</ul>

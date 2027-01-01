@@ -1,0 +1,105 @@
+<div class="parts">
+  <section class="card">
+    <div class="card-title">
+      <h2>How everything moves together</h2>
+      <div class="tabs" role="group" aria-label="Compare with">
+        @for (item of lags; track item.lag) {
+          <button
+            type="button"
+            [attr.aria-pressed]="item.lag === lag()"
+            (click)="lag.set(item.lag)"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    </div>
+    <p class="muted small">
+      1 means that both rise together, −1 that one falls when the other rises, and 0 that there is
+      no link. Cells without colour could be chance.
+      @if (lag() === 1) {
+        Each row is a day, and each column the day after it.
+      }
+    </p>
+    <div class="table" role="region" aria-label="Connections" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            @for (metric of metrics(); track metric.id) {
+              <th scope="col">{{ metric.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.metric?.id) {
+            <tr>
+              <th scope="row">{{ row.metric?.name }}</th>
+              @for (cell of row.cells; track cell.y.id) {
+                <td>
+                  @if (cell.isSelf) {
+                    <span class="self" aria-hidden="true"></span>
+                  } @else {
+                    <button
+                      type="button"
+                      [class.negative]="cell.isNegative"
+                      [class.muted]="!cell.isClear"
+                      [style.--strength.%]="cell.strength"
+                      [attr.aria-label]="cell.label"
+                      [attr.aria-pressed]="cell.isChosen"
+                      (click)="pick(cell.x, cell.y)"
+                    >
+                      {{ cell.text }}
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (detail(); as detail) {
+    <section class="card detail" aria-live="polite">
+      <div class="card-title">
+        <div>
+          <h2>{{ detail.title }}</h2>
+          <p class="muted small">{{ detail.days }}</p>
+        </div>
+        <strong class="figure">{{ detail.value }}</strong>
+      </div>
+      <p>{{ detail.text }}</p>
+      @if (detail.halves.length > 0) {
+        <app-scatter-plot [x]="detail.x" [y]="detail.y" [pairs]="detail.pairs" />
+        <h3 class="small">{{ detail.y.name }} on average</h3>
+        <ul class="bars">
+          @for (half of detail.halves; track half.label) {
+            <li>
+              <span>{{ half.label }}</span>
+              <strong>{{ half.text }}</strong>
+              <span class="track"><span [style.--done.%]="half.percent"></span></span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="card found">
+    <h2>The strongest connections</h2>
+    <p class="muted small">Moving together doesn't show that one causes the other</p>
+    <ol class="bars strongest">
+      @for (item of listed(); track item.x.id + item.y.id) {
+        <li [attr.data-tone]="item.isNegative ? 2 : 1">
+          <span>{{ item.text }}</span>
+          <strong>{{ item.value }}</strong>
+          <span class="track"><span [style.--done.%]="item.percent"></span></span>
+        </li>
+      } @empty {
+        <li class="muted">None yet. They need at least {{ minimum }} days with both</li>
+      }
+    </ol>
+  </section>
+</div>
