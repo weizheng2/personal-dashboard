@@ -7,6 +7,8 @@ import { LocalDate } from '@shared/domain/local-date';
 import { formatNearDay } from '@shared/ui/format';
 import { recapText } from './recap-text';
 
+const COPIED = 'Copied';
+
 /** How the day felt, in a number and a few words. */
 @Component({
   selector: 'app-day-card',
@@ -41,6 +43,7 @@ export class DayCard {
   );
   /** Goes away once the text is no longer what was copied. */
   protected readonly message = linkedSignal({ source: this.text, computation: () => '' });
+  protected readonly isCopied = computed(() => this.message() === COPIED);
 
   /** Returns what the field should show, which can differ from what was typed. */
   protected rate(value: string): string {
@@ -57,7 +60,7 @@ export class DayCard {
     try {
       if (!this.window) return;
       await this.window.navigator.clipboard.writeText(this.text());
-      this.message.set('Copied');
+      this.message.set(COPIED);
     } catch {
       this.message.set("The browser didn't allow copying");
     }

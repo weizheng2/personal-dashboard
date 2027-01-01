@@ -17,20 +17,39 @@
     <span class="muted">/ {{ maxScore }}</span>
   </span>
 </label>
-<textarea
-  #recap
-  class="input"
-  rows="2"
-  [attr.aria-label]="'Recap of ' + name()"
-  placeholder="What went well, what didn't"
-  [maxLength]="maxRecap"
-  [value]="log().recap"
-  (input)="write(recap.value)"
-></textarea>
-<div class="actions">
-  <button type="button" class="button copy" (click)="copy()">Copy</button>
-  @if (closeLabel()) {
-    <button type="button" class="button" (click)="closed.emit()">{{ closeLabel() }}</button>
-  }
-  <span class="muted small" role="status">{{ message() }}</span>
+<div class="recap">
+  <textarea
+    #recap
+    class="input"
+    rows="2"
+    [attr.aria-label]="'Recap of ' + name()"
+    placeholder="What went well, what didn't"
+    [maxLength]="maxRecap"
+    [value]="log().recap"
+    (input)="write(recap.value)"
+  ></textarea>
+  <button
+    type="button"
+    class="copy"
+    [class.copied]="isCopied()"
+    title="Copy the day"
+    aria-label="Copy the day"
+    (click)="copy()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (isCopied()) {
+        <path d="m5 12.500 4.500 4.500L19 7.500" />
+      } @else {
+        <path d="M9 9h11v11H9zM5 15H4V4h11v1" />
+      }
+    </svg>
+  </button>
 </div>
+<p class="muted small" role="status" [class.visually-hidden]="isCopied() || !message()">
+  {{ message() }}
+</p>
+@if (closeLabel()) {
+  <div>
+    <button type="button" class="button close" (click)="closed.emit()">{{ closeLabel() }}</button>
+  </div>
+}

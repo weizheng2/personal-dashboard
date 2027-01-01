@@ -45,6 +45,11 @@ a {
 }
 
 @media (min-width: 72rem) {
+  /* As high as the habits in the usual layout. */
+  app-day-card {
+    min-height: 11rem;
+  }
+
   .below {
     grid-template-columns: minmax(0, 1fr) 18rem;
     align-content: stretch;

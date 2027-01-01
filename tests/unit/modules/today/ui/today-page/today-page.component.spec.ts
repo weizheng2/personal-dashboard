@@ -142,7 +142,7 @@ describe('TodayPage', () => {
     expect(writeText).toHaveBeenCalledWith(
       'Wednesday 30 December\n1 of 1 habits done\nStretch: done, 2-day streak\nThe day: 7.5/10\n\nA calm day.',
     );
-    expect(page.querySelector('app-day-card [role=status]')?.textContent).toBe('Copied');
+    expect(page.querySelector('app-day-card [role=status]')?.textContent.trim()).toBe('Copied');
 
     await rate('');
     expect(score.value).toBe('');
