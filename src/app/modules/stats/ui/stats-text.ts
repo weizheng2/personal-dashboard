@@ -1,5 +1,12 @@
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
-import { formatPercent, formatShortDate, roundTo } from '@shared/ui/format';
+import {
+  formatMonth,
+  formatPercent,
+  formatPeriod,
+  formatShortDate,
+  roundTo,
+} from '@shared/ui/format';
+import { shiftPeriod } from '@shared/domain/period';
 import { Metric } from '../domain/metric';
 import { Span, StatsPeriod } from '../domain/stats-period';
 
@@ -14,11 +21,10 @@ export const LONG_WEEKDAYS = [
   'Sunday',
 ] as const;
 
-/** "2 Oct to 31 Dec", or "2026" for a whole year or one that isn't over. */
-export function titleOf({ kind, first, last }: StatsPeriod): string {
-  return kind === 'year'
-    ? first.slice(0, 4)
-    : `${formatShortDate(first)} to ${formatShortDate(last)}`;
+/** "December", "Oct to Dec" or "2026". */
+export function titleOf({ kind, first }: StatsPeriod): string {
+  if (kind !== 'quarter') return formatPeriod(kind, first);
+  return `${formatMonth(first)} to ${formatMonth(shiftPeriod('month', first, 2))}`;
 }
 
 /** "2 Oct to 31 Dec 2026", or "2026" for a whole year. */

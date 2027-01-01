@@ -42,21 +42,21 @@ export class StatsPage {
     { path: 'goals', label: 'Goals' },
   ] as const satisfies readonly { path: StatsTab; label: string }[];
   protected readonly kinds: readonly { readonly kind: StatsKind; readonly label: string }[] = [
-    { kind: 'weeks', label: '4 weeks' },
-    { kind: 'months', label: '3 months' },
+    { kind: 'month', label: 'Month' },
+    { kind: 'quarter', label: '3 months' },
     { kind: 'year', label: 'Year' },
   ];
 
-  protected readonly kind = signal<StatsKind>('months');
+  protected readonly kind = signal<StatsKind>('quarter');
   /** How many periods before the latest one. */
   protected readonly back = signal(0);
   protected readonly period = computed(() => this.service.period(this.kind(), this.back()));
   protected readonly title = computed(() => titleOf(this.period()));
-  /** The year of the dates, or how far a year has come. */
+  /** The year, and how far it has come when it isn't over. */
   protected readonly note = computed(() => {
     const { kind, last, isPartial } = this.period();
-    if (kind !== 'year') return last.slice(0, 4);
-    return isPartial ? `to ${formatShortDate(last)}` : '';
+    const year = kind === 'year' ? '' : last.slice(0, 4);
+    return isPartial ? `${year} to ${formatShortDate(last)}`.trim() : year;
   });
 
   protected readonly stats = computed(() => this.service.over(this.period()));

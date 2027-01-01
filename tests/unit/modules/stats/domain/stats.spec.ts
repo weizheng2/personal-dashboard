@@ -2,13 +2,19 @@ import { statsOver } from '@modules/stats/domain/stats';
 import { areaTrends } from '@modules/stats/domain/area-trend';
 import { extremes, keptValues, weekdayMeans } from '@modules/stats/domain/weekday';
 import { UNRATED } from '@modules/progress/domain/week-plan';
-import { statsPeriod } from '@modules/stats/domain/stats-period';
+import { StatsPeriod } from '@modules/stats/domain/stats-period';
 import { localDate } from '@shared/domain/local-date';
 import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 
 /** A Wednesday. */
 const TODAY = localDate('2026-12-30');
-const FOUR_WEEKS = statsPeriod('weeks', 0, TODAY);
+const FOUR_WEEKS: StatsPeriod = {
+  kind: 'month',
+  first: localDate('2026-12-02'),
+  last: localDate('2026-12-29'),
+  previous: { first: localDate('2026-11-04'), last: localDate('2026-12-01') },
+  isPartial: false,
+};
 
 describe('statsOver', () => {
   it('should cover whole weeks up to yesterday and compare them with the ones before', () => {

@@ -61,17 +61,17 @@ describe('StatsPage', () => {
       );
     expect(cells()[0]).toBe('60%');
     expect(cells()[3]).toBe('7 hours');
-    press(page, '4 weeks');
+    press(page, 'Month');
     await fixture.whenStable();
     expect(cells()[2]).not.toBe('–');
-    expect(page.querySelector('app-summary-tab .figure')?.textContent).toBe('64%');
+    expect(page.querySelector('app-summary-tab .figure')?.textContent).toBe('62%');
   });
 
   it('should name its dates and go back in time', async () => {
     const { page, fixture } = await open('summary');
     const title = () => page.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim();
     const later = () => page.querySelector<HTMLButtonElement>('[aria-label="Next period"]');
-    expect(title()).toBe('30 Sept to 29 Dec 2026');
+    expect(title()).toBe('Oct to Dec 2026 to 29 Dec');
     expect(later()?.disabled).toBe(true);
     press(page, 'Year');
     await fixture.whenStable();

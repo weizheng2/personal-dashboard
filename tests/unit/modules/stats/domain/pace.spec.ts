@@ -1,11 +1,17 @@
 import { Goal } from '@modules/goals/domain/goal';
 import { goalPace } from '@modules/stats/domain/pace';
-import { statsPeriod } from '@modules/stats/domain/stats-period';
+import { StatsPeriod } from '@modules/stats/domain/stats-period';
 import { LocalDate, localDate } from '@shared/domain/local-date';
 import { aGoal, aTracker, daysFrom } from '@tests/support/builders';
 
 const TODAY = localDate('2026-12-30');
-const FOUR_WEEKS = statsPeriod('weeks', 0, TODAY);
+const FOUR_WEEKS: StatsPeriod = {
+  kind: 'month',
+  first: localDate('2026-12-02'),
+  last: localDate('2026-12-29'),
+  previous: { first: localDate('2026-11-04'), last: localDate('2026-12-01') },
+  isPartial: false,
+};
 /** An hour a day for the 20 days before today. */
 const tracker = aTracker({
   target: { kind: 'atLeast', amount: 1, unit: 'hours', step: 1 },
