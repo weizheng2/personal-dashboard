@@ -115,10 +115,10 @@ describe('levelOf', () => {
     ({ kind, amount, unit: 'hours', step: 1 }) as const;
 
   it.each([
-    [target('atLeast', 10), [null, 1, 5, 9, 10, 13, 20], [0, 1, 2, 3, 4, 5, 6]],
-    [target('atMost', 10), [null, 20, 15, 12, 10, 7, 0], [0, 1, 2, 3, 4, 5, 6]],
-    [target('atMost', 0), [0, 1], [6, 1]],
-    [{ kind: 'check' } as const, [null, 1], [0, 6]],
+    [target('atLeast', 10), [null, 1, 5, 9, 10, 12, 13], [0, 1, 2, 2, 3, 3, 4]],
+    [target('atMost', 10), [null, 20, 15, 11, 10, 8, 7, 0], [0, 1, 2, 2, 3, 3, 4, 4]],
+    [target('atMost', 0), [0, 1], [4, 1]],
+    [{ kind: 'check' } as const, [null, 1], [0, 4]],
   ])('should be stronger the better a day went', (goal, amounts, levels) => {
     expect(amounts.map((amount) => levelOf(goal, amount))).toEqual(levels);
   });
@@ -129,7 +129,7 @@ describe('trackerDays', () => {
     const dates = [yesterday, today, localDate('2026-12-31')];
     const tracker = aTracker({ entries: ticks([yesterday]) });
     expect(trackerDays(tracker, dates, today)).toEqual([
-      { date: yesterday, amount: 1, level: 6, isKept: true, isToday: false, isFuture: false },
+      { date: yesterday, amount: 1, level: 4, isKept: true, isToday: false, isFuture: false },
       { date: today, amount: null, level: 0, isKept: false, isToday: true, isFuture: false },
       { date: '2026-12-31', amount: null, level: 0, isKept: false, isToday: false, isFuture: true },
     ]);

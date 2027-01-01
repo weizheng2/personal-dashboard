@@ -63,7 +63,7 @@ describe('StatsPage', () => {
     expect(cells()[3]).toBe('7 hours');
     press(page, 'Month');
     await fixture.whenStable();
-    expect(cells()[2]).not.toBe('–');
+    expect(cells()[1]).not.toBe('–');
     expect(page.querySelector('app-summary-tab .figure')?.textContent).toBe('62%');
   });
 

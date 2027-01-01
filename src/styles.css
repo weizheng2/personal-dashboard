@@ -223,14 +223,27 @@
   --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
 }
 
-/* For text on the accent when it is a little lighter than usual. */
+/* One hue in four steps for how a day went. The last goes past the accent, to stand out from it. */
 :root,
 [data-accent] {
-  --on-strong: light-dark(var(--ink), var(--on-accent-base));
+  --level-1: color-mix(in oklab, var(--accent-base) 20%, var(--card));
+  --level-2: color-mix(in oklab, var(--accent-base) 48%, var(--card));
+  --level-3: var(--accent-base);
+  --level-4: light-dark(
+    color-mix(in oklab, var(--accent-base) 68%, black),
+    color-mix(in oklab, var(--accent-base) 42%, white)
+  );
 }
 
+/* Nothing is darker than black, so these end at the accent. */
 [data-accent='ink'] {
-  --on-strong: var(--on-accent-base);
+  --level-1: color-mix(in oklab, var(--accent-base) 28%, var(--card));
+  --level-2: light-dark(
+    color-mix(in oklab, var(--accent-base) 48%, var(--card)),
+    color-mix(in oklab, var(--accent-base) 42%, var(--card))
+  );
+  --level-3: color-mix(in oklab, var(--accent-base) 74%, var(--card));
+  --level-4: var(--accent-base);
 }
 
 [data-tone='1'] {

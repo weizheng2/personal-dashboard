@@ -50,8 +50,8 @@ export function lookOf(change: number): Change['look'] {
 export function changeInPoints(share: number | null, last: number | null): Change | null {
   if (share === null || last === null) return null;
   const points = Math.round(share * 100) - Math.round(last * 100);
-  const text = points === 0 ? 'same' : `${points > 0 ? '+' : '−'}${Math.abs(points)}%`;
-  return { text, look: lookOf(points) };
+  if (points === 0) return null;
+  return { text: `${points > 0 ? '+' : '−'}${Math.abs(points)}%`, look: lookOf(points) };
 }
 
 /** "Today", "Friday" within the coming week, or "12 Jun". */

@@ -43,3 +43,19 @@ aside {
     grid-column: 1 / -1;
   }
 }
+
+/* A week of habits is narrow, so what the time went to fits beside it. */
+@media (min-width: 90rem) {
+  .week:has(.splits) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .week > :not(app-period-habits, .splits) {
+    grid-column: 1 / -1;
+  }
+
+  .week .splits {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}
