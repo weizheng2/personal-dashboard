@@ -17,7 +17,6 @@ export const ARTWORKS: Readonly<Record<Accent, Artwork>> = {
   lagoon: { title: 'Low Tide at Pourville', artist: 'Claude Monet' },
   sea: { title: 'The Cliffs at Beg-ar-Fry', artist: 'Maxime Maufra' },
   aurora: { title: 'A View from Moel Cynwich', artist: 'William Turner of Oxford' },
-  lilac: { title: 'Water Lilies (Agapanthus)', artist: 'Claude Monet' },
   rose: { title: 'The Pink Cloud', artist: 'Henri-Edmond Cross' },
   ink: { title: 'Point Judith, Rhode Island', artist: 'Martin Johnson Heade' },
 };

@@ -22,22 +22,7 @@
     </fieldset>
     <fieldset class="field" [disabled]="!hasData()">
       <legend><h2>Colour</h2></legend>
-      <div class="accents">
-        @for (option of accents; track option) {
-          <label [attr.data-accent]="option">
-            <input
-              type="radio"
-              name="accent"
-              class="visually-hidden"
-              [value]="option"
-              [checked]="option === accent()"
-              (change)="chooseAccent(option)"
-            />
-            <span class="swatch"></span>
-            {{ option === 'ink' ? 'No colour' : option }}
-          </label>
-        }
-      </div>
+      <app-accent-picker name="settings-accent" />
       <p class="muted small painting">
         Today shows {{ artwork().title }}, by {{ artwork().artist }}
       </p>

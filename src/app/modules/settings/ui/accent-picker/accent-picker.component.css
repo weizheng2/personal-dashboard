@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+label {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 5rem;
+  padding: var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+label:has(:checked) {
+  background: var(--soft);
+}
+
+label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+.swatch {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tone-3), var(--tone-1), var(--tone-4), var(--tone-2));
+}
+
+:checked + .swatch {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px var(--ink);
+}
+
+:host(.list) {
+  display: grid;
+  gap: 0;
+}
+
+:host(.list) label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+}
+
+:host(.list) .swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+:host(.list) :checked + .swatch {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--ink);
+}
+
+@media (hover: hover) {
+  label:hover {
+    background: var(--soft);
+  }
+}

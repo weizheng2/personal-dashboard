@@ -3,13 +3,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AppearanceService } from '@modules/settings/application/appearance.service';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
-import { YearService } from '@modules/year/application/year.service';
+import { AccentMenu } from '@modules/settings/ui/accent-menu/accent-menu.component';
 
 const CLOCK_INTERVAL = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AccentMenu, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:visibilitychange)': 'refresh()' },
@@ -19,7 +19,6 @@ export class App {
   private readonly today = inject(TodayService);
   private readonly appearance = inject(AppearanceService);
 
-  protected readonly year = inject(YearService);
   protected readonly status = this.store.status;
   protected readonly saveFailed = this.store.saveFailed;
 

@@ -38,14 +38,14 @@ describe('SettingsPage', () => {
 
   it('should change the accent', async () => {
     const { page, fixture, store } = await open();
-    page.querySelector<HTMLInputElement>('input[value=lilac]')?.click();
+    page.querySelector<HTMLInputElement>('input[value=rose]')?.click();
     await fixture.whenStable();
-    expect(store.dashboard().accent).toBe('lilac');
+    expect(store.dashboard().accent).toBe('rose');
   });
 
   it('should explain why a file is rejected and change nothing', async () => {
     const { page, choose, store } = await open();
-    await choose('{"version":14,"theme":"sepia"}');
+    await choose('{"version":15,"theme":"sepia"}');
     expect(page.querySelector('[role=alert]')?.textContent).toContain('theme should be one of');
     expect(store.dashboard()).toEqual(aDashboard());
   });

@@ -183,21 +183,6 @@
   --heat-4: light-dark(#7d2f6c, #f9bfa6);
 }
 
-[data-accent='lilac'] {
-  --tone-1: light-dark(#8b74d8, #ab98e6);
-  --on-tone-1: #121317;
-  --tone-2: light-dark(#b03f8c, #e25c9c);
-  --on-tone-2: light-dark(#ffffff, #121317);
-  --tone-3: light-dark(#2f62c4, #5f93ee);
-  --on-tone-3: light-dark(#ffffff, #121317);
-  --tone-4: light-dark(#0a8a78, #45c4be);
-  --on-tone-4: light-dark(#ffffff, #121317);
-  --heat-1: light-dark(#c9dcf7, #33285f);
-  --heat-2: light-dark(#a3a9ec, #5f4ea8);
-  --heat-3: light-dark(#8b74d8, #a58fe4);
-  --heat-4: light-dark(#553391, #bfe0f6);
-}
-
 [data-accent='ink'] {
   --tone-1: light-dark(#121317, #f1f2f4);
   --on-tone-1: light-dark(#ffffff, #121317);
@@ -657,6 +642,40 @@ a:active {
   padding: 0;
   font-size: 1.25rem;
   line-height: 1;
+}
+
+/* An icon in the bar at the top. */
+.tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+}
+
+.tool.active,
+.tool[aria-expanded='true'] {
+  background: var(--soft);
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--soft);
+  }
+}
+
+.tool svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .button svg {

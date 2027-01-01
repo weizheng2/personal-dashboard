@@ -2,15 +2,16 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AppearanceService } from '../../application/appearance.service';
 import { BackupService } from '../../application/backup.service';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
-import { Accent, ACCENTS, Dashboard, Theme } from '@modules/dashboard/domain/dashboard';
+import { Dashboard, Theme } from '@modules/dashboard/domain/dashboard';
 import { InvalidDashboardError } from '@modules/dashboard/domain/dashboard.parser';
+import { AccentPicker } from '../accent-picker/accent-picker.component';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
 import { countOf } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ConfirmButton],
+  imports: [AccentPicker, ConfirmButton],
   templateUrl: './settings-page.component.html',
   styleUrl: './settings-page.component.css',
 })
@@ -26,8 +27,6 @@ export class SettingsPage {
     { value: 'dark', label: 'Dark' },
   ];
   protected readonly theme = this.appearance.theme;
-  protected readonly accents = ACCENTS;
-  protected readonly accent = this.appearance.accent;
   protected readonly artwork = this.appearance.artwork;
   protected readonly hasData = computed(() => this.store.status() === 'ready');
 
@@ -43,10 +42,6 @@ export class SettingsPage {
 
   protected chooseTheme(theme: Theme): void {
     void this.appearance.chooseTheme(theme);
-  }
-
-  protected chooseAccent(accent: Accent): void {
-    void this.appearance.chooseAccent(accent);
   }
 
   protected export(): void {

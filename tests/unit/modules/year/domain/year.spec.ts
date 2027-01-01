@@ -1,12 +1,6 @@
 import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
-import {
-  daysLeftInYear,
-  dayScorer,
-  goodDayStreak,
-  isGoodDay,
-  yearOf,
-} from '@modules/year/domain/year';
+import { dayScorer, isGoodDay, yearOf } from '@modules/year/domain/year';
 
 const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
@@ -52,12 +46,6 @@ describe('good days', () => {
   ])('should judge %i of %i as %s', (done, total, expected) => {
     expect(isGoodDay({ done, total })).toBe(expected);
   });
-
-  it('should keep the streak alive until today is over', () => {
-    const tracker = aTracker({ entries: ticks(daysFrom('2026-12-20', '2026-12-29')) });
-    expect(goodDayStreak(aDashboard({ trackers: [tracker] }), TODAY)).toBe(10);
-    expect(goodDayStreak(aDashboard({ trackers: [tracker] }), localDate('2026-12-31'))).toBe(0);
-  });
 });
 
 describe('yearOf', () => {
@@ -74,10 +62,5 @@ describe('yearOf', () => {
       ratio: 0,
     });
     expect(yearOf(aDashboard(), 2028, TODAY).months[1]).toHaveLength(29);
-  });
-
-  it('should count the days left', () => {
-    expect(daysLeftInYear(TODAY)).toBe(1);
-    expect(daysLeftInYear(localDate('2027-01-01'))).toBe(364);
   });
 });

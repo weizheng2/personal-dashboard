@@ -8,20 +8,7 @@
     }
   </nav>
   @if (status() === 'ready') {
-    <dl>
-      <div>
-        <dt>Good days</dt>
-        <dd>{{ year.thisYear().goodDays }}</dd>
-      </div>
-      <div>
-        <dt>Streak</dt>
-        <dd>{{ year.streak() }}</dd>
-      </div>
-      <div>
-        <dt>Days left</dt>
-        <dd>{{ year.daysLeft() }}</dd>
-      </div>
-    </dl>
+    <app-accent-menu />
     <button
       type="button"
       class="tool"

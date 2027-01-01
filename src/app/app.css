@@ -76,55 +76,12 @@ nav a.active svg {
   color: var(--accent);
 }
 
-dl {
-  display: flex;
-  gap: var(--space-4);
-  margin-right: auto;
-}
-
-dl div {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-1);
-  white-space: nowrap;
-}
-
-dt {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-dd {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1;
-}
-
-.tool {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
+a.tool {
   color: var(--ink);
 }
 
-@media (hover: hover) {
-  .tool:hover {
-    background: var(--soft);
-  }
-}
-
-.tool.active {
-  background: var(--soft);
-}
-
-/* Without data there are no figures to push it to the edge. */
-nav + .tool {
+/* The first tool pushes them all to the edge. */
+nav + * {
   margin-left: auto;
 }
 
@@ -143,14 +100,6 @@ main {
 }
 
 @media (max-width: 24rem) {
-  dl {
-    gap: var(--space-3);
-  }
-
-  dt {
-    font-size: 0.75rem;
-  }
-
   nav a {
     font-size: 0.6875rem;
   }
@@ -200,21 +149,7 @@ main {
     display: none;
   }
 
-  dl {
-    margin: 0 var(--space-3) 0 auto;
-  }
-
   main {
     padding: var(--space-4) var(--space-5);
-  }
-}
-
-@media (min-width: 60rem) and (max-width: 72rem) {
-  dl {
-    display: none;
-  }
-
-  dl + .tool {
-    margin-left: auto;
   }
 }

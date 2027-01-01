@@ -12,6 +12,5 @@ describe('YearService', () => {
     expect(service.thisYear().goodDays).toBe(0);
     await TestBed.inject(TrackersService).toggle('tracker-1', localDate('2026-12-30'));
     expect(service.thisYear().goodDays).toBe(1);
-    expect(service.streak()).toBe(1);
   });
 });

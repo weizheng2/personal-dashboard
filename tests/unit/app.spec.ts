@@ -17,18 +17,13 @@ describe('App', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('should show the year in figures and switch away from the look of the device', async () => {
+  it('should apply the colour and switch away from the look of the device', async () => {
     const { store } = await setupApplication(aDashboard({ accent: 'sea' }), undefined, [
       provideRouter([]),
     ]);
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    expect([...element.querySelectorAll('dd')].map((dd) => dd.textContent)).toEqual([
-      '0',
-      '0',
-      '1',
-    ]);
     expect(document.documentElement.dataset['accent']).toBe('sea');
 
     const toggle = element.querySelector<HTMLButtonElement>('[role=switch]');
@@ -37,6 +32,28 @@ describe('App', () => {
     await fixture.whenStable();
     expect(store.dashboard().theme).toBe('light');
     expect(toggle?.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('should change the colour from the bar, and close the list with Escape', async () => {
+    const { store } = await setupApplication(aDashboard(), undefined, [provideRouter([])]);
+    const fixture = TestBed.createComponent(App);
+    const element = fixture.nativeElement as HTMLElement;
+    document.body.append(element);
+    await fixture.whenStable();
+    const button = element.querySelector<HTMLButtonElement>('[aria-label=Colour]');
+    button?.click();
+    await fixture.whenStable();
+    element.querySelector<HTMLInputElement>('input[value=forest]')?.click();
+    await fixture.whenStable();
+    expect(store.dashboard().accent).toBe('forest');
+    expect(document.documentElement.dataset['accent']).toBe('forest');
+
+    const chosen = element.querySelector('input[value=forest]');
+    chosen?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(element.querySelector('app-accent-picker')).toBeNull();
+    expect(document.activeElement).toBe(button);
+    element.remove();
   });
 
   it('should apply the chosen theme to the page', async () => {

@@ -1,0 +1,12 @@
+:host {
+  position: relative;
+}
+
+.card {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 12rem;
+  padding: var(--space-2);
+  box-shadow: var(--shadow-floating);
+}

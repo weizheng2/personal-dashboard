@@ -1,0 +1,19 @@
+<button
+  type="button"
+  class="tool"
+  aria-label="Colour"
+  title="Colour"
+  [attr.aria-expanded]="isOpen()"
+  (click)="isOpen.set(!isOpen())"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M12 3a9 9 0 0 0 0 18c1.400 0 2-.900 2-1.900 0-1.300-1-1.600-1-2.700 0-1 .800-1.900 2-1.900h2.200a3.800 3.800 0 0 0 3.800-3.800C21 6.400 17 3 12 3M7.500 12h.010M9.500 7.800h.010M14.500 7.800h.010"
+    />
+  </svg>
+</button>
+@if (isOpen()) {
+  <div class="card">
+    <app-accent-picker name="menu-accent" [isList]="true" />
+  </div>
+}

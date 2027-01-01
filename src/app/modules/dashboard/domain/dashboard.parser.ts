@@ -68,6 +68,11 @@ function upgrade(source: Source): Source {
     const sorted = [...trackers.filter(isInFocus), ...trackers.filter((t) => !isInFocus(t))];
     return upgrade({ ...source, version: 14, trackers: sorted });
   }
+  // The lilac colours are gone.
+  if (source['version'] === 14) {
+    const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
+    return upgrade({ ...source, version: 15, accent });
+  }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }

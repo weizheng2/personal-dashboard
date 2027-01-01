@@ -1,0 +1,14 @@
+@for (option of options; track option.value) {
+  <label [attr.data-accent]="option.value">
+    <input
+      type="radio"
+      class="visually-hidden"
+      [name]="name()"
+      [value]="option.value"
+      [checked]="option.value === accent()"
+      (change)="choose(option.value)"
+    />
+    <span class="swatch"></span>
+    {{ option.name }}
+  </label>
+}

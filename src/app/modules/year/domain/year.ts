@@ -1,6 +1,5 @@
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { addDays, daysBetween, localDate, LocalDate } from '@shared/domain/local-date';
-import { countRuns } from '@modules/trackers/domain/streak';
 import { keptDays } from '@modules/trackers/domain/tracker';
 
 export interface DayScore {
@@ -69,17 +68,4 @@ export function yearOf(dashboard: Dashboard, year: number, today: LocalDate): Ye
     });
   }
   return { months, goodDays };
-}
-
-/** Good days in a row, up to a year back. Today can only add to it, because it isn't over yet. */
-export function goodDayStreak(dashboard: Dashboard, today: LocalDate): number {
-  const scoreOf = dayScorer(dashboard, today);
-  const good = Array.from({ length: 366 }, (_, index) => addDays(today, index - 365)).filter(
-    (day) => isGoodDay(scoreOf(day)),
-  );
-  return countRuns(good, today, 1).current;
-}
-
-export function daysLeftInYear(today: LocalDate): number {
-  return daysBetween(today, localDate(`${today.slice(0, 4)}-12-31`));
 }

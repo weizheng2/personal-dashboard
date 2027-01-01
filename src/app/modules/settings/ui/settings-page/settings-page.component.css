@@ -68,49 +68,8 @@
   display: none;
 }
 
-.accents {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+app-accent-picker {
   margin-top: var(--space-2);
-}
-
-.accents label {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  width: 5rem;
-  padding: var(--space-3) 0 var(--space-2);
-  border-radius: var(--radius-control);
-  font-size: var(--text-small);
-  font-weight: 500;
-  text-transform: capitalize;
-  cursor: pointer;
-}
-
-.accents label:has(:checked) {
-  background: var(--soft);
-}
-
-.accents label:has(:focus-visible) {
-  outline: 2px solid var(--ink);
-}
-
-.accents label[data-accent='ink'] {
-  text-transform: none;
-}
-
-.swatch {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--tone-3), var(--tone-1), var(--tone-4), var(--tone-2));
-}
-
-:checked + .swatch {
-  box-shadow:
-    0 0 0 3px var(--card),
-    0 0 0 5px var(--ink);
 }
 
 fieldset + fieldset {

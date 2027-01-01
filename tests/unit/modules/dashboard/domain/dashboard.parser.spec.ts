@@ -51,6 +51,11 @@ describe('parseDashboard', () => {
     expect(upgraded).toEqual(aDashboard({ trackers: [b, a] }));
   });
 
+  it('should replace the lilac of version 14', () => {
+    const old = { ...aDashboard(), accent: 'lilac', version: 14 };
+    expect(parseDashboard(old)).toEqual(aDashboard({ accent: 'aurora' }));
+  });
+
   it('should drop the events of version 11 and keep the rest', () => {
     const old = { ...aDashboard(), version: 11, events: [{ id: 'event-1', title: 'Swim' }] };
     expect(parseDashboard(old)).toEqual(aDashboard());
