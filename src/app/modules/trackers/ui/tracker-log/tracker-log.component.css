@@ -23,6 +23,23 @@ strong {
   max-width: 65%;
 }
 
+p.small {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* On one line, so that the card keeps its height. The whole text is in the title. */
 .split {
   width: 0;

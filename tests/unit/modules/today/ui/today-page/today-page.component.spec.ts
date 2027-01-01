@@ -41,7 +41,7 @@ describe('TodayPage', () => {
     expect([step, whole].map((button) => button?.textContent.trim())).toEqual(['+15', '+25']);
     whole?.click();
     await fixture.whenStable();
-    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 of 25 pages');
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 / 25 pages');
     expect(page.querySelector('.done-today')?.textContent).toBe('1/1');
   });
 
@@ -74,7 +74,7 @@ describe('TodayPage', () => {
     await type('70');
     expect(field.value).toBe('1h10');
     expect(page.querySelector('.split')?.textContent).toBe('Maths 30 min, Art 1 h 10 min');
-    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 40 min of 30 min');
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 40 min / 30 min');
     await type('a while');
     expect(field.value).toBe('1h10');
   });

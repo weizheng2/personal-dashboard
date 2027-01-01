@@ -2,7 +2,14 @@
   <div class="top">
     <div class="logged muted">
       <p class="small">
-        {{ dayName() }}: <strong>{{ total() }}</strong>
+        @if (measure.isTime) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.500 2" />
+          </svg>
+        }
+        <span [class.visually-hidden]="isToday()">{{ dayName() }}:</span>
+        <strong>{{ total() }}</strong>
       </p>
       @if (split()) {
         <p class="split" [title]="split()">{{ split() }}</p>

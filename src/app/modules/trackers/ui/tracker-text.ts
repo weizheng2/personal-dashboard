@@ -13,14 +13,14 @@ export function describeTimes(times: number): string {
   return times === 1 ? 'Once a week' : `${times} times a week`;
 }
 
-/** "45 of 25 min", "1 h 10 min of 25 min", "2 of at most 3 hours" or "Not logged". */
+/** "45 / 25 min", "1 h 10 min / 25 min", "2 / 3 hours" or "Not logged". */
 export function describeAmount(target: Target, amount: number | null): string {
   if (amount === null) return 'Not logged';
   if (target.kind === 'check') return 'Done';
-  const { unit, kind } = target;
+  const { unit } = target;
   const isLong = unit === 'min' && Math.max(amount, target.amount) >= 60;
   const done = isLong ? describeTotal(amount, unit) : amount;
-  return `${done} of ${kind === 'atMost' ? 'at most ' : ''}${describeTotal(target.amount, unit)}`;
+  return `${done} / ${describeTotal(target.amount, unit)}`;
 }
 
 /** "45 min" or "10 h 40 min". Other units stay as they are. */

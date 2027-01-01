@@ -25,6 +25,7 @@ export class TrackerLog {
   readonly large = input(false);
 
   protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.day()));
+  protected readonly isToday = computed(() => this.day() === this.today());
   protected readonly dayName = computed(() => formatNearDay(this.day(), this.today()));
   protected readonly total = computed(() =>
     describeAmount(this.tracker().target, amountOn(this.tracker(), this.day())),
@@ -46,6 +47,7 @@ export class TrackerLog {
     return {
       unit,
       isMinutes,
+      isTime: isMinutes || unit === 'hours',
       step,
       less: `${step} ${unit} less, ${name}`,
       adds: adds.map((add) => ({

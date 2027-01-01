@@ -74,8 +74,8 @@ describe('ProgressPage', () => {
     amount.value = '40';
     amount.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    expect(page.querySelector('app-tracker-log p')?.textContent.trim()).toBe(
-      'Yesterday: 40 of 25 min',
+    expect(page.querySelector('app-tracker-log p')?.textContent.trim()).toMatch(
+      /^Yesterday:\s*40 \/ 25 min$/,
     );
     expect(store.dashboard().trackers[0]?.entries).toEqual([
       { date: '2026-12-29', categoryId: 'maths', amount: 40 },
