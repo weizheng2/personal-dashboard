@@ -79,6 +79,13 @@ describe('parseDashboard', () => {
     expect(upgraded('pages', 5, 'active')).toMatchObject({ steps: [5] });
   });
 
+  it('should drop the whys of the habits in version 16', () => {
+    const trackers = [{ ...aTracker(), why: 'Better sleep' }];
+    expect(parseDashboard({ ...aDashboard(), trackers, version: 16 })).toEqual(
+      aDashboard({ trackers: [aTracker()] }),
+    );
+  });
+
   it('should only accept places on the grid', () => {
     const at = (column: number) =>
       aDashboard({ trackers: [aTracker({ place: { column, row: 0, columns: 4, rows: 5 } })] });

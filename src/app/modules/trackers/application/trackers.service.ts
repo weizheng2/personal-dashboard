@@ -4,7 +4,6 @@ import {
   entryAmount,
   isDueOn,
   isKeptOn,
-  isOpenOn,
   nextTone,
   Place,
   scheduleOf,
@@ -18,7 +17,7 @@ import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { newId } from '@shared/application/new-id';
 import { TodayService } from '@modules/today/application/today.service';
 
-export interface TrackerDraft extends Pick<Tracker, 'name' | 'why' | 'target' | 'status'> {
+export interface TrackerDraft extends Pick<Tracker, 'name' | 'target' | 'status'> {
   readonly timesPerWeek: number;
   /** A new category has no id yet. */
   readonly categories: readonly { readonly id?: string; readonly name: string }[];
@@ -37,7 +36,7 @@ export class TrackersService {
   readonly progress = computed(() => this.progressOn(this.today()));
 
   /** A past day only asks for what was already being logged. */
-  progressOn(day: LocalDate): { done: number; total: number; open: Tracker[] } {
+  progressOn(day: LocalDate): { done: number; total: number } {
     const today = this.today();
     const due = this.current().filter(
       (tracker) =>
@@ -46,7 +45,6 @@ export class TrackersService {
     return {
       done: due.filter((tracker) => isKeptOn(tracker, day)).length,
       total: due.length,
-      open: due.filter((tracker) => isOpenOn(tracker, day)),
     };
   }
 
@@ -132,7 +130,6 @@ export class TrackersService {
 
 function fromDraft({
   name,
-  why,
   target,
   status,
   timesPerWeek,
@@ -140,7 +137,6 @@ function fromDraft({
 }: TrackerDraft): TrackerDetails {
   return {
     name: name.trim(),
-    why: why.trim(),
     target,
     status,
     schedule: scheduleOf(timesPerWeek),

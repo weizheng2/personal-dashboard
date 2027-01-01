@@ -94,6 +94,8 @@ function upgrade(source: Source): Source {
     });
     return upgrade({ ...source, version: 16, trackers, goals, todos: [] });
   }
+  // Habits no longer have a why.
+  if (source['version'] === 16) return upgrade({ ...source, version: 17 });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -124,7 +126,6 @@ function parseTracker(value: unknown, path: string): Tracker {
   return {
     id: text(source['id'], `${path}.id`),
     name: text(source['name'], `${path}.name`),
-    why: anyText(source['why'], `${path}.why`),
     target: parseTarget(source['target'], `${path}.target`),
     schedule: parseSchedule(source['schedule'], `${path}.schedule`),
     status: oneOf(STATUSES, source['status'], `${path}.status`),

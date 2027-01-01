@@ -55,7 +55,6 @@ export interface Place {
 export interface Tracker {
   readonly id: string;
   readonly name: string;
-  readonly why: string;
   readonly target: Target;
   readonly schedule: Schedule;
   readonly status: Status;
@@ -168,12 +167,6 @@ export function isDueOn(tracker: Tracker, day: LocalDate): boolean {
   if (tracker.schedule.kind === 'daily' || isKeptOn(tracker, day)) return true;
   const { done, target } = weekProgress(tracker, day);
   return done < target;
-}
-
-/** Whether there is still something to do about it. Going over a limit can't be undone. */
-export function isOpenOn(tracker: Tracker, day: LocalDate): boolean {
-  if (!isDueOn(tracker, day) || isKeptOn(tracker, day)) return false;
-  return tracker.target.kind !== 'atMost' || amountOn(tracker, day) === null;
 }
 
 /** The hue for a place in a list, from 1 and starting again after the last. */

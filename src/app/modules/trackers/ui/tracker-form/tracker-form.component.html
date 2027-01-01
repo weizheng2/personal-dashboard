@@ -1,31 +1,18 @@
 <form class="card form" (submit)="submit($event)">
-  <div class="row">
-    <label class="field">
-      Habit
-      <input
-        #nameInput
-        name="name"
-        required
-        pattern=".*\S.*"
-        title="Give the habit a name"
-        maxlength="60"
-        autocomplete="off"
-        [value]="name()"
-        (input)="name.set(nameInput.value)"
-      />
-    </label>
-    <label class="field">
-      Why (optional)
-      <input
-        #whyInput
-        name="why"
-        maxlength="200"
-        autocomplete="off"
-        [value]="why()"
-        (input)="why.set(whyInput.value)"
-      />
-    </label>
-  </div>
+  <label class="field">
+    Habit
+    <input
+      #nameInput
+      name="name"
+      required
+      pattern=".*\S.*"
+      title="Give the habit a name"
+      maxlength="60"
+      autocomplete="off"
+      [value]="name()"
+      (input)="name.set(nameInput.value)"
+    />
+  </label>
   <div class="row">
     <label class="field">
       What counts

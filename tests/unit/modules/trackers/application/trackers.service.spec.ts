@@ -8,7 +8,6 @@ import { TrackerDraft, TrackersService } from '@modules/trackers/application/tra
 const today = localDate('2026-12-30');
 const draft: TrackerDraft = {
   name: ' Study ',
-  why: '',
   target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [5] },
   status: 'focus',
   timesPerWeek: 3,
@@ -68,10 +67,9 @@ describe('TrackersService', () => {
     const tracker = aTracker({ entries: ticks(days('2026-12-29')) });
     await setupApplication(aDashboard({ trackers: [tracker] }));
     const service = TestBed.inject(TrackersService);
-    const { why, target, status } = tracker;
+    const { target, status } = tracker;
     await service.edit('tracker-1', {
       name: 'Yoga',
-      why,
       target,
       status,
       timesPerWeek: 7,

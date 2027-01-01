@@ -4,7 +4,6 @@ import {
   changeTracker,
   isDueOn,
   isKeptOn,
-  isOpenOn,
   keptDays,
   scheduleOf,
   setAmount,
@@ -89,18 +88,10 @@ describe('Tracker', () => {
 
   it('should stop asking for a weekly tracker once the week is reached', () => {
     const schedule = scheduleOf(1);
-    expect(isOpenOn(aTracker({ schedule }), today)).toBe(true);
+    expect(isDueOn(aTracker({ schedule }), today)).toBe(true);
     const reached = aTracker({ schedule, entries: ticks([yesterday]) });
     expect(isDueOn(reached, today)).toBe(false);
     expect(isDueOn(reached, yesterday)).toBe(true);
-  });
-
-  it('should have nothing left to do about a limit once it is logged', () => {
-    const tracker = aTracker({ target: measured('atMost', 60) });
-    expect(isOpenOn(tracker, today)).toBe(true);
-    const over = setAmount(tracker, today, null, 90, today);
-    expect(isOpenOn(over, today)).toBe(false);
-    expect(isDueOn(over, today)).toBe(true);
   });
 
   it('should count only the current week in its progress', () => {

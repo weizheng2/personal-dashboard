@@ -7,7 +7,6 @@ export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
   return {
     id: 'tracker-1',
     name: 'Stretch',
-    why: '',
     target: { kind: 'check' },
     schedule: { kind: 'daily' },
     status: 'active',

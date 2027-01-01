@@ -4,7 +4,7 @@ import { Todo } from '@modules/todos/domain/todo';
 import { Tracker } from '@modules/trackers/domain/tracker';
 import { WeekPlan } from '@modules/progress/domain/week-plan';
 
-export const DASHBOARD_VERSION = 16;
+export const DASHBOARD_VERSION = 17;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];

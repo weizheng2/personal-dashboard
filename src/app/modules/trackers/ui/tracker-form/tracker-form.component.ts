@@ -58,7 +58,6 @@ export class TrackerForm {
   });
 
   protected readonly name = linkedSignal(() => this.tracker()?.name ?? '');
-  protected readonly why = linkedSignal(() => this.tracker()?.why ?? '');
   protected readonly kind = linkedSignal<TargetKind>(() => this.tracker()?.target.kind ?? 'check');
   protected readonly amount = linkedSignal(() => this.measured()?.amount ?? 30);
   protected readonly unit = linkedSignal(() => this.measured()?.unit ?? 'min');
@@ -132,7 +131,6 @@ export class TrackerForm {
     if (!this.name().trim() || !target) return;
     this.saved.emit({
       name: this.name(),
-      why: this.why(),
       target,
       status: this.status(),
       timesPerWeek: this.timesPerWeek(),

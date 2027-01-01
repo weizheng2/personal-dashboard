@@ -24,19 +24,16 @@ export function sampleDashboard(today: LocalDate): Dashboard {
     ...EMPTY_DASHBOARD,
     trackers: [
       tracker('stretch', 'Stretch', {
-        why: 'A back that never complains',
         status: 'focus',
         entries: log(today, (ago) => (ago > 0 && chance(ago, 1) < 0.8 ? 1 : null)),
       }),
       tracker('practice', 'Practice', {
-        why: 'A little every day adds up',
         target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5, 10, 30] },
         status: 'focus',
         categories: PRACTICE,
         entries: log(today, practiceOn, PRACTICE),
       }),
       tracker('coffee', 'Coffee', {
-        why: 'Better sleep',
         status: 'focus',
         target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [1] },
         entries: log(today, coffeeOn),
@@ -205,7 +202,6 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
   return {
     id: `sample-${id}`,
     name,
-    why: '',
     target: { kind: 'check' },
     schedule: scheduleOf(7),
     status: 'active',
