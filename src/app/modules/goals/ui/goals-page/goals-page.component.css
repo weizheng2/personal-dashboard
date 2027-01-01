@@ -14,7 +14,6 @@ article header {
   align-items: start;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-4);
 }
 
 .figures {
@@ -27,16 +26,6 @@ article header {
 
 .due {
   margin-top: var(--space-3);
-}
-
-app-goal-picture {
-  margin: -0.75rem -0.75rem 0;
-}
-
-@media (min-width: 48rem) {
-  app-goal-picture {
-    margin: -1rem -1rem 0;
-  }
 }
 
 .progress {

@@ -121,25 +121,6 @@
       (change)="setDue(dueInput.value)"
     />
   </label>
-  <fieldset class="field">
-    <legend>Picture</legend>
-    <div class="pictures">
-      @for (option of pictures; track option) {
-        <label>
-          <input
-            type="radio"
-            name="picture"
-            class="visually-hidden"
-            [value]="option"
-            [checked]="option === picture()"
-            (change)="picture.set(option)"
-          />
-          <app-goal-picture [picture]="option" [ratio]="1" />
-          <span class="small">{{ option }}</span>
-        </label>
-      }
-    </div>
-  </fieldset>
   <div class="actions">
     <button type="submit" class="button primary">Save goal</button>
     <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>

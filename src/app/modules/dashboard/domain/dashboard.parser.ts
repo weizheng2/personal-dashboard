@@ -1,6 +1,6 @@
 import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
-import { Goal, GOAL_PICTURES, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
+import { Goal, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
 import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/progress/domain/week-plan';
 import {
@@ -53,6 +53,8 @@ function upgrade(source: Source): Source {
   }
   // The calendar is gone (ADR-013), and unknown properties are left out.
   if (source['version'] === 11) return upgrade({ ...source, version: 12 });
+  // Goals lost their picture.
+  if (source['version'] === 12) return upgrade({ ...source, version: 13 });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -124,7 +126,6 @@ function parseGoal(value: unknown, path: string): Goal {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
     note: anyText(source['note'], `${path}.note`),
-    picture: oneOf(GOAL_PICTURES, source['picture'], `${path}.picture`),
     due: dayOrNull(source['due'], `${path}.due`),
     measure: parseMeasure(source['measure'], `${path}.measure`),
   };

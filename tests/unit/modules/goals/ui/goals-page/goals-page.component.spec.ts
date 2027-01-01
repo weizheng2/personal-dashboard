@@ -16,14 +16,15 @@ async function open(dashboard = aDashboard()) {
 }
 
 describe('GoalsPage', () => {
-  it('should fill the picture as steps are ticked', async () => {
+  it('should fill the bar as steps are ticked', async () => {
     const { page, fixture } = await open();
-    const colour = page.querySelector<HTMLElement>('.colour');
-    expect(colour?.style.clipPath).toContain('50%');
+    const done = () =>
+      page.querySelector<HTMLElement>('.track > span')?.style.getPropertyValue('--done');
+    expect(done()).toBe('50%');
     page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
     await fixture.whenStable();
     expect(page.querySelector('.progress')?.textContent).toContain('Finished');
-    expect(colour?.style.clipPath).not.toContain('50%');
+    expect(done()).toBe('100%');
   });
 
   it('should count down to the date until the goal is finished', async () => {

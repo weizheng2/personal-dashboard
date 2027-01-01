@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { Goal, GoalPicture, goalProgress, GoalStep, Measure, toggleStep } from '../domain/goal';
+import { Goal, goalProgress, GoalStep, Measure, toggleStep } from '../domain/goal';
 import { LocalDate } from '@shared/domain/local-date';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { newId } from '@shared/application/new-id';
@@ -7,7 +7,6 @@ import { newId } from '@shared/application/new-id';
 export interface GoalDraft {
   readonly title: string;
   readonly note: string;
-  readonly picture: GoalPicture;
   readonly due: LocalDate | null;
   /** Steps without an id are new. */
   readonly measure:
@@ -59,7 +58,6 @@ function fromDraft(draft: GoalDraft): Omit<Goal, 'id'> {
   return {
     title: draft.title.trim(),
     note: draft.note.trim(),
-    picture: draft.picture,
     due: draft.due,
     measure: measureOf(draft.measure),
   };

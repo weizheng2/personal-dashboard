@@ -16,7 +16,7 @@
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
-  /* The dark end of the goal pictures. */
+  /* Behind the painting, until it is there. */
   --shade: #14151a;
 
   --space-1: 0.25rem;

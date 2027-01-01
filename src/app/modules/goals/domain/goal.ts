@@ -1,9 +1,6 @@
 import { keptDays, Tracker } from '@modules/trackers/domain/tracker';
 import { LocalDate } from '@shared/domain/local-date';
 
-export const GOAL_PICTURES = ['peak', 'track', 'home', 'workshop', 'garden', 'gym'] as const;
-export type GoalPicture = (typeof GOAL_PICTURES)[number];
-
 export const MEASURES = ['steps', 'habits', 'once'] as const;
 export type MeasureKind = (typeof MEASURES)[number];
 
@@ -29,7 +26,6 @@ export interface Goal {
   readonly id: string;
   readonly title: string;
   readonly note: string;
-  readonly picture: GoalPicture;
   readonly due: LocalDate | null;
   readonly measure: Measure;
 }

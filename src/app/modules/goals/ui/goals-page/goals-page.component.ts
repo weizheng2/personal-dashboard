@@ -16,12 +16,11 @@ import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.componen
 import { countOf, formatNearDay, roundTo } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
 import { UndoStep } from '../undo-step/undo-step.component';
-import { GoalPictureView } from '../goal-picture/goal-picture.component';
 import { GoalForm } from '../goal-form/goal-form.component';
 
 @Component({
   selector: 'app-goals-page',
-  imports: [ConfirmButton, GoalForm, GoalPictureView, UndoStep],
+  imports: [ConfirmButton, GoalForm, UndoStep],
   templateUrl: './goals-page.component.html',
   styleUrl: './goals-page.component.css',
 })

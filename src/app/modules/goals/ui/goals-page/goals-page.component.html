@@ -29,7 +29,6 @@
           />
         } @else {
           <article class="card" [attr.data-goal]="item.goal.id">
-            <app-goal-picture [picture]="item.goal.picture" [ratio]="item.percent / 100" />
             <header>
               <div>
                 <h2>{{ item.goal.title }}</h2>

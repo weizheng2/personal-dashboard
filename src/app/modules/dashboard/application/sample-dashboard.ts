@@ -62,7 +62,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-trail',
         title: 'Walk a long trail',
         note: 'Four days, one backpack and no signal.',
-        picture: 'peak',
         due: addDays(today, 160),
         measure: {
           kind: 'steps',
@@ -79,7 +78,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-garden',
         title: 'Grow a balcony garden',
         note: 'Herbs first, tomatoes later.',
-        picture: 'garden',
         due: addDays(today, 90),
         measure: {
           kind: 'steps',
@@ -95,7 +93,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-stool',
         title: 'Build a wooden stool',
         note: '',
-        picture: 'workshop',
         due: null,
         measure: {
           kind: 'steps',
@@ -106,7 +103,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-hours',
         title: 'Practise for 150 hours',
         note: '',
-        picture: 'home',
         due: addDays(today, 60),
         measure: {
           kind: 'habits',
@@ -119,7 +115,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         id: 'sample-race',
         title: 'Run 10 km without stopping',
         note: '',
-        picture: 'track',
         due: null,
         measure: { kind: 'once', done: false },
       },

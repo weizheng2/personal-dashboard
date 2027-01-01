@@ -11,27 +11,17 @@ import {
 } from '@angular/core';
 import { GoalDraft } from '../../application/goals.service';
 import { isLocalDate } from '@shared/domain/local-date';
-import {
-  Goal,
-  GOAL_PICTURES,
-  GoalPicture,
-  GoalStep,
-  linkedTrackers,
-  MeasureKind,
-  sharedUnit,
-} from '../../domain/goal';
+import { Goal, GoalStep, linkedTrackers, MeasureKind, sharedUnit } from '../../domain/goal';
 import { TodayService } from '@modules/today/application/today.service';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { MAX_AMOUNT } from '@modules/trackers/domain/tracker';
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
-import { GoalPictureView } from '../goal-picture/goal-picture.component';
 import { injectFocus } from '@shared/ui/inject-focus';
 
 type StepDraft = Omit<GoalStep, 'id'> & { readonly id?: string };
 
 @Component({
   selector: 'app-goal-form',
-  imports: [GoalPictureView],
   templateUrl: './goal-form.component.html',
   styleUrl: './goal-form.component.css',
 })
@@ -43,7 +33,6 @@ export class GoalForm {
   readonly saved = output<GoalDraft>();
   readonly cancelled = output();
 
-  protected readonly pictures = GOAL_PICTURES;
   protected readonly maxAmount = MAX_AMOUNT;
   protected readonly trackers = inject(TrackersService).trackers;
   private readonly today = inject(TodayService).today;
@@ -55,7 +44,6 @@ export class GoalForm {
 
   protected readonly title = linkedSignal(() => this.goal()?.title ?? '');
   protected readonly note = linkedSignal(() => this.goal()?.note ?? '');
-  protected readonly picture = linkedSignal<GoalPicture>(() => this.goal()?.picture ?? 'peak');
   protected readonly due = linkedSignal(() => this.goal()?.due ?? null);
 
   private readonly measure = computed(() => this.goal()?.measure);
@@ -78,7 +66,7 @@ export class GoalForm {
     sharedUnit(linkedTrackers(this.trackerIds(), this.trackers())),
   );
   protected readonly amountLabel = computed(() => `Total, in ${this.unit() ?? 'days kept'}`);
-  /** Minutes in hours, which are easier to picture. */
+  /** Minutes in hours, which are easier to imagine. */
   protected readonly amountHint = computed(() =>
     this.unit() === 'min' && this.amount() >= 60 ? describeTotal(this.amount(), 'min') : '',
   );
@@ -129,7 +117,6 @@ export class GoalForm {
     this.saved.emit({
       title: this.title(),
       note: this.note(),
-      picture: this.picture(),
       due: this.due(),
       measure,
     });
