@@ -50,17 +50,19 @@
                   <p class="due muted small">{{ item.due }}</p>
                 }
               } @else {
-                <div class="figures">
+                <div class="bar">
                   <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+                  <span class="track"><span [style.--done.%]="item.percent"></span></span>
+                </div>
+                <div class="figures">
+                  <p class="progress">{{ item.text }}</p>
+                  @if (item.hint) {
+                    <p class="muted small">{{ item.hint }}</p>
+                  }
                   @if (item.due) {
-                    <p class="muted small">{{ item.due }}</p>
+                    <p class="due muted small">{{ item.due }}</p>
                   }
                 </div>
-                <span class="track"><span [style.--done.%]="item.percent"></span></span>
-                <p class="progress">{{ item.text }}</p>
-                @if (item.hint) {
-                  <p class="muted small">{{ item.hint }}</p>
-                }
               }
             </div>
             <div class="steps">

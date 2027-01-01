@@ -29,30 +29,44 @@ article header {
   grid-area: measure;
 }
 
+.measure:empty {
+  display: none;
+}
+
 .steps {
   grid-area: steps;
 }
 
-/* One line for each goal. */
-@media (min-width: 60rem) {
-  article {
-    grid-template: 'name measure steps edit' auto / 1fr 1.5fr 1.25fr auto;
-    align-items: start;
-    column-gap: var(--space-6);
-  }
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The same width for 5% and 100%, so that the bars start below each other. */
+.figure {
+  min-width: 4.5rem;
+  font-size: 3rem;
+}
+
+.track {
+  flex: 1;
 }
 
 .figures {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .progress {
-  margin: var(--space-3) 0 var(--space-1);
   font-weight: 600;
+}
+
+.figures .due {
+  margin-left: auto;
 }
 
 label {
