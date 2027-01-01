@@ -16,6 +16,10 @@
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
+  /* For what went up or down. Soft, because every colour family has to go with them. */
+  --good: light-dark(#2f6b4a, #9fd3b3);
+  --bad: light-dark(#9c423d, #f0aca5);
+
   /* Behind the painting, until it is there. */
   --shade: #14151a;
 
@@ -431,6 +435,16 @@ a:active {
   font-weight: 500;
   /* Equal-width figures also widen the hyphen in "8-day". */
   font-variant-numeric: normal;
+}
+
+.tag.good {
+  background: color-mix(in srgb, var(--good) 14%, var(--card));
+  color: var(--good);
+}
+
+.tag.bad {
+  background: color-mix(in srgb, var(--bad) 14%, var(--card));
+  color: var(--bad);
 }
 
 .track {

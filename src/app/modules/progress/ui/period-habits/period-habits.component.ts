@@ -17,8 +17,9 @@ import { Target, Tracker } from '@modules/trackers/domain/tracker';
 import { TrackerDay } from '@modules/trackers/domain/tracker-days';
 import { TrackerLog } from '@modules/trackers/ui/tracker-log/tracker-log.component';
 import { addDays, daysBetween, LocalDate, startOfWeek } from '@shared/domain/local-date';
-import { describeTotal, describeTracker } from '@modules/trackers/ui/tracker-text';
+import { describeTotal, describeTracker, shortAmount } from '@modules/trackers/ui/tracker-text';
 import {
+  changeInPoints,
   countOf,
   formatMonth,
   formatPeriod,
@@ -114,16 +115,15 @@ export class PeriodHabits {
       const { best, unit } = streakOf(tracker, this.today());
       return {
         tracker,
-        tone: this.service.tones().get(tracker.id),
         description: describeTracker(tracker),
         days: days.map((day) => ({
           ...day,
           title: titleOf(day, target),
-          text: hasAmounts && day.amount !== null ? String(day.amount) : '',
+          text: hasAmounts && day.amount !== null ? shortAmount(day.amount, target.unit) : '',
         })),
         summary: `Kept on ${countOf(keptDays, 'day')}`,
         share: formatPercent(share),
-        change: changeOf(share, last?.share ?? null),
+        change: changeInPoints(share, last?.share ?? null),
         facts: [
           ...(isYear ? [{ label: 'Days kept', value: String(keptDays) }] : []),
           {
@@ -254,16 +254,5 @@ export class PeriodHabits {
 function titleOf({ date, amount, isKept }: TrackerDay, target: Target): string {
   const day = formatShortDay(date);
   if (target.kind === 'check') return `${day}: ${isKept ? 'done' : 'not done'}`;
-  return `${day}: ${amount === null ? 'not logged' : `${amount} ${target.unit}`}`;
-}
-
-/** The difference in points, such as "+6%". */
-function changeOf(
-  share: number | null,
-  last: number | null,
-): { points: number; text: string } | null {
-  if (share === null || last === null) return null;
-  const points = Math.round(share * 100) - Math.round(last * 100);
-  if (points === 0) return { points, text: 'same' };
-  return { points, text: points > 0 ? `+${points}%` : `−${-points}%` };
+  return `${day}: ${amount === null ? 'not logged' : describeTotal(amount, target.unit)}`;
 }

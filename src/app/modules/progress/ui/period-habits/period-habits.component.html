@@ -31,7 +31,6 @@
   @for (habit of habits(); track habit.tracker.id; let row = $index) {
     <li
       [attr.data-habit]="habit.tracker.id"
-      [attr.data-tone]="habit.tone"
       [class.dragged]="drag()?.id === habit.tracker.id"
       [class.drop-before]="drag()?.overId === habit.tracker.id && drag()?.isUp"
       [class.drop-after]="drag()?.overId === habit.tracker.id && !drag()?.isUp"
@@ -110,14 +109,7 @@
             <dd class="share">
               {{ habit.share }}
               @if (habit.change; as change) {
-                <span class="change small">
-                  @if (change.points !== 0) {
-                    <svg viewBox="0 0 24 24" aria-hidden="true" [class.down]="change.points < 0">
-                      <path d="M12 19V5M6 11l6-6 6 6" />
-                    </svg>
-                  }
-                  {{ change.text }}
-                </span>
+                <span class="small" [class]="change.look">{{ change.text }}</span>
               }
             </dd>
           </div>

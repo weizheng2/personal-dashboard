@@ -100,23 +100,6 @@ app-habit-editor {
   justify-items: start;
 }
 
-.change {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  color: var(--muted);
-}
-
-.change svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  stroke-width: 2.5;
-}
-
-.change .down {
-  transform: rotate(180deg);
-}
-
 h3 {
   font-size: var(--text-body);
   font-weight: 600;
@@ -188,10 +171,6 @@ dt {
 
 dd {
   font-weight: 600;
-}
-
-dd .small {
-  font-weight: 400;
 }
 
 .week .boxes {

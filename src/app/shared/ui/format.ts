@@ -34,6 +34,26 @@ export function formatPercent(share: number | null): string {
   return share === null ? '–' : `${Math.round(share * 100)}%`;
 }
 
+export interface Change {
+  readonly text: string;
+  /** The classes that show it. */
+  readonly look: 'tag good' | 'tag bad' | 'muted';
+}
+
+/** How more of something good looks, or less of it. */
+export function lookOf(change: number): Change['look'] {
+  if (change === 0) return 'muted';
+  return change > 0 ? 'tag good' : 'tag bad';
+}
+
+/** The difference between two shares in points, such as "+6%". */
+export function changeInPoints(share: number | null, last: number | null): Change | null {
+  if (share === null || last === null) return null;
+  const points = Math.round(share * 100) - Math.round(last * 100);
+  const text = points === 0 ? 'same' : `${points > 0 ? '+' : '−'}${Math.abs(points)}%`;
+  return { text, look: lookOf(points) };
+}
+
 /** "Today", "Friday" within the coming week, or "12 Jun". */
 export function formatNearDay(day: LocalDate, today: LocalDate): string {
   const distance = daysBetween(today, day);

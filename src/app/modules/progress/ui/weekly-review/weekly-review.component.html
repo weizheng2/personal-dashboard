@@ -2,7 +2,7 @@
   <app-balance-radar [balance]="balance()" />
   <div>
     <div class="card-title">
-      <h2 id="review-title">Weekly review</h2>
+      <h2 id="review-title">{{ heading() }}</h2>
       <p class="muted small">
         @if (summary(); as summary) {
           {{ summary.average.toFixed(1) }} average, {{ summary.lowest }} lowest{{ source() }}

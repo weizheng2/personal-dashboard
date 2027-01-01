@@ -24,9 +24,9 @@ output {
   font-weight: 600;
 }
 
-.ratings p {
-  row-gap: var(--space-2);
-  padding-bottom: var(--space-2);
+/* As tall as a slider, so that nothing moves between a week and a month. */
+.ratings .track {
+  margin-block: 0.6875rem;
 }
 
 input,

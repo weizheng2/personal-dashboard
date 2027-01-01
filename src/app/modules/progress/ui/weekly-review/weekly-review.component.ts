@@ -11,6 +11,12 @@ import {
 } from '../../domain/week-plan';
 import { BalanceRadar } from '../balance-radar/balance-radar.component';
 
+const HEADINGS: Readonly<Record<PeriodKind, string>> = {
+  week: 'Weekly review',
+  month: 'Monthly review',
+  year: 'Yearly review',
+};
+
 const TITLES: Readonly<Record<BalanceArea, string>> = {
   career: 'Career',
   health: 'Health',
@@ -37,6 +43,7 @@ export class WeeklyReview {
   readonly first = input.required<LocalDate>();
 
   protected readonly areas = BALANCE_AREAS.map((id) => ({ id, title: TITLES[id] }));
+  protected readonly heading = computed(() => HEADINGS[this.kind()]);
   protected readonly isWeek = computed(() => this.kind() === 'week');
   private readonly weeks = computed(() =>
     this.isWeek()
