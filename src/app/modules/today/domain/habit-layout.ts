@@ -16,6 +16,14 @@ export interface Cell {
   readonly row: number;
 }
 
+/** Where each side is, in columns and rows. */
+export interface Edges {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
 /** Where each habit is. One without a place gets the first one that is free. */
 export function arrange(habits: readonly Habit[]): Place[] {
   const places = habits.map(({ place }) => place);
@@ -59,32 +67,51 @@ export function nudge(places: readonly Place[], index: number, by: Cell): Place[
 }
 
 /**
- * What is right beside it gets wider or narrower along, as long as it stays wide enough, and what is
- * right below it follows its lower edge.
+ * Moves some of its edges. What touches the left, right or upper edge gets smaller or larger along, as
+ * long as it stays large enough and has the room, and what is right below follows the lower edge.
  */
 export function resize(
   places: readonly Place[],
   habits: readonly Pick<Habit, 'isLarge'>[],
   index: number,
-  size: Pick<Place, 'columns' | 'rows'>,
+  to: Partial<Edges>,
 ): Place[] {
   const start = placeAt(places, index);
   const smallest = (at: number) => SMALLEST[habits[at]?.isLarge ? 'large' : 'small'];
-  const resized = {
-    ...start,
-    columns: Math.max(smallest(index).columns, Math.min(COLUMNS - start.column, size.columns)),
-    rows: Math.max(smallest(index).rows, size.rows),
-  };
-  const followed = pullUp(places, index, Math.max(0, start.rows - resized.rows));
-  const next = followed.map((place, at) => {
-    if (at === index) return resized;
-    const isBeside = place.column === right(start) && sharesRows(place, start);
-    const columns = right(place) - right(resized);
-    return isBeside && columns >= smallest(at).columns
-      ? { ...place, column: right(resized), columns }
-      : place;
+  const { columns: minColumns, rows: minRows } = smallest(index);
+  const highest = places.map((place, at) => {
+    if (at === index || !sharesColumns(place, start) || bottom(place) > start.row) return 0;
+    return bottom(place) === start.row ? place.row + smallest(at).rows : bottom(place);
   });
-  return settle(next, { index, at: start.row });
+  const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+  const left = clamp(to.left ?? start.column, 0, right(start) - minColumns);
+  const end = clamp(to.right ?? right(start), left + minColumns, COLUMNS);
+  const top = clamp(
+    to.top ?? start.row,
+    Math.min(start.row, Math.max(...highest)),
+    Math.max(start.row, bottom(start) - minRows),
+  );
+  const low = Math.max(top + minRows, to.bottom ?? bottom(start));
+  const resized = { column: left, row: top, columns: end - left, rows: low - top };
+
+  const pulled = pullUp(places, index, Math.max(0, bottom(start) - low));
+  const isFree = (place: Place, at: number) =>
+    pulled.every((other, i) => i === at || i === index || !overlaps(other, place));
+  const next = pulled.map((place, at) => {
+    if (at === index) return resized;
+    if (bottom(place) === start.row && sharesColumns(place, start)) {
+      const above = { ...place, rows: Math.max(smallest(at).rows, top - place.row) };
+      return isFree(above, at) ? above : place;
+    }
+    if (!sharesRows(place, start)) return place;
+    const isAfter = place.column === right(start);
+    if (!isAfter && right(place) !== start.column) return place;
+    const beside = isAfter
+      ? { ...place, column: end, columns: right(place) - end }
+      : { ...place, columns: left - place.column };
+    return beside.columns >= smallest(at).columns && isFree(beside, at) ? beside : place;
+  });
+  return settle(next, { index, at: top });
 }
 
 /** What stands on a habit goes up when there is less of it, and so does what stands on that. */
@@ -112,8 +139,7 @@ function settle(places: readonly Place[], first?: { index: number; at: number })
   const settled: { place: Place; index: number }[] = [];
   for (const { place, index } of order) {
     let free = { ...place, row: Math.max(0, place.row) };
-    const inTheWay = () =>
-      settled.filter((other) => sharesColumns(other.place, free) && sharesRows(other.place, free));
+    const inTheWay = () => settled.filter((other) => overlaps(other.place, free));
     for (let found = inTheWay(); found.length > 0; found = inTheWay()) {
       free = { ...free, row: Math.max(...found.map((other) => bottom(other.place))) };
     }
@@ -142,7 +168,7 @@ function firstFree(size: Pick<Place, 'columns' | 'rows'>, taken: readonly Place[
   for (let row = 0; ; row++) {
     for (let column = 0; column + size.columns <= COLUMNS; column++) {
       const place = { ...size, column, row };
-      if (!taken.some((other) => sharesColumns(other, place) && sharesRows(other, place))) {
+      if (!taken.some((other) => overlaps(other, place))) {
         return place;
       }
     }
@@ -167,6 +193,10 @@ function replace(places: readonly Place[], index: number, place: Place): Place[]
 function contains(place: Place, { column, row }: Cell): boolean {
   const isInColumns = column >= place.column && column < right(place);
   return isInColumns && row >= place.row && row < bottom(place);
+}
+
+function overlaps(a: Place, b: Place): boolean {
+  return sharesColumns(a, b) && sharesRows(a, b);
 }
 
 function sharesColumns(a: Place, b: Place): boolean {

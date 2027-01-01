@@ -3,7 +3,7 @@ import { TrackersService } from '@modules/trackers/application/trackers.service'
 import { COLUMNS, Place } from '@modules/trackers/domain/tracker';
 import { injectFocus } from '@shared/ui/inject-focus';
 import { trackDrag } from '@shared/ui/track-drag';
-import { arrange, Cell, move, nudge, resize } from '../../domain/habit-layout';
+import { arrange, Cell, Edges, move, nudge, resize } from '../../domain/habit-layout';
 import { HabitCard } from '../habit-card/habit-card.component';
 
 /** Of a row without the gap, in rem, as in the styles. */
@@ -16,7 +16,21 @@ const STEPS: Readonly<Record<string, Cell>> = {
   ArrowDown: { column: 0, row: 1 },
 };
 
-type Side = 'width' | 'height' | 'both';
+type Side = keyof Edges;
+
+const SIDES: readonly { name: Side; label: string; isUpright: boolean }[] = [
+  { name: 'left', label: 'Left', isUpright: true },
+  { name: 'right', label: 'Right', isUpright: true },
+  { name: 'top', label: 'Top', isUpright: false },
+  { name: 'bottom', label: 'Bottom', isUpright: false },
+];
+
+const CORNERS: readonly { name: string; sides: readonly Side[] }[] = [
+  { name: 'top-left', sides: ['top', 'left'] },
+  { name: 'top-right', sides: ['top', 'right'] },
+  { name: 'bottom-left', sides: ['bottom', 'left'] },
+  { name: 'bottom-right', sides: ['bottom', 'right'] },
+];
 
 /** The habits of today. While editing they can be moved and resized, but not logged. */
 @Component({
@@ -46,6 +60,8 @@ export class HabitBoard {
   private dragListeners: AbortController | null = null;
 
   protected readonly maxColumns = COLUMNS;
+  protected readonly sides = SIDES;
+  protected readonly corners = CORNERS;
   /** In reading order, which only changes after a drop: a dragged element has to stay in place. */
   protected readonly habits = computed(() => {
     const places = this.places();
@@ -91,32 +107,42 @@ export class HabitBoard {
     this.focusOn(index, '.mover');
   }
 
-  protected startResize(down: PointerEvent, index: number, item: HTMLElement, side: Side): void {
+  protected startResize(
+    down: PointerEvent,
+    index: number,
+    item: HTMLElement,
+    sides: readonly Side[],
+  ): void {
     const grid = this.gridOf(item);
     const places = this.places();
     const start = places[index];
     if (down.button !== 0 || !grid || !start) return;
     down.preventDefault();
-    // What is inside can make it taller than the rows it takes.
-    const height = item.offsetHeight + grid.gap;
+    const edges = {
+      ...edgesOf(start),
+      // What is inside can make it taller than the rows it takes.
+      bottom: start.row + (item.offsetHeight + grid.gap) / grid.row,
+    };
     this.follow(down, index, (pointer) => {
-      const columns = Math.round(start.columns + (pointer.pageX - down.pageX) / grid.column);
-      const rows = Math.round((height + pointer.pageY - down.pageY) / grid.row);
-      return resize(places, this.list(), index, {
-        columns: side === 'height' ? start.columns : columns,
-        rows: side === 'width' ? start.rows : rows,
+      const columns = (pointer.pageX - down.pageX) / grid.column;
+      const rows = (pointer.pageY - down.pageY) / grid.row;
+      const to = sides.map((side) => {
+        const by = side === 'left' || side === 'right' ? columns : rows;
+        return [side, Math.round(edges[side] + by)];
       });
+      return resize(places, this.list(), index, Object.fromEntries(to) as Partial<Edges>);
     });
   }
 
   protected resizeWithKeys(event: KeyboardEvent, index: number, side: Side): void {
     const step = STEPS[event.key];
     const start = this.places()[index];
-    if (!step || !start || (side === 'width' ? step.column : step.row) === 0) return;
+    if (!step || !start) return;
+    const by = side === 'left' || side === 'right' ? step.column : step.row;
+    if (by === 0) return;
     event.preventDefault();
-    const size = { columns: start.columns + step.column, rows: start.rows + step.row };
-    this.save(resize(this.places(), this.list(), index, size));
-    this.focusOn(index, side === 'width' ? '.edge.right' : '.edge.bottom');
+    this.save(resize(this.places(), this.list(), index, { [side]: edgesOf(start)[side] + by }));
+    this.focusOn(index, `.edge.${side}`);
   }
 
   private follow(
@@ -157,4 +183,8 @@ export class HabitBoard {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     return { column: (list.clientWidth + gap) / COLUMNS, row: ROW_HEIGHT * rem + gap, gap };
   }
+}
+
+function edgesOf({ column, row, columns, rows }: Place): Edges {
+  return { left: column, right: column + columns, top: row, bottom: row + rows };
 }

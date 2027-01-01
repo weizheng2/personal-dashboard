@@ -97,7 +97,7 @@ describe('TodayPage', () => {
       await fixture.whenStable();
     };
     expect(page.querySelector('.mover, .edge')).toBeNull();
-    await click('Edit habits');
+    await click('Habits layout');
     await press('[data-habit=a] .mover', 'ArrowRight');
     expect(names()).toEqual(['Read', 'Study']);
     expect(document.activeElement).toBe(page.querySelector('[data-habit=a] .mover'));
@@ -107,6 +107,9 @@ describe('TodayPage', () => {
     await press('[data-habit=b] .edge.right', 'ArrowLeft');
     await press('[data-habit=b] .edge.bottom', 'ArrowDown');
     expect([size('right'), size('bottom')]).toEqual([3, 6]);
+    await press('[data-habit=b] .edge.right', 'ArrowRight');
+    await press('[data-habit=b] .edge.left', 'ArrowRight');
+    expect(size('left')).toBe(3);
     await click('Reset layout');
     expect([size('right'), size('bottom')]).toEqual([4, 5]);
     expect(names()).toEqual(['Study', 'Read']);

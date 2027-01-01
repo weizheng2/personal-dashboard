@@ -75,17 +75,42 @@ describe('nudge', () => {
 
 describe('resize', () => {
   it('should make what is beside it narrower, until that gets too narrow', () => {
-    const wider = resize(usual, habits, 0, { columns: 5, rows: 10 });
+    const wider = resize(usual, habits, 0, { right: 5 });
     expect(wider.slice(0, 2)).toEqual([place(0, 0, 5), place(5, 0, 3)]);
-    const widest = resize(usual, habits, 0, { columns: 6, rows: 10 });
+    const widest = resize(usual, habits, 0, { right: 6 });
     expect(widest.slice(0, 2)).toEqual([place(0, 0, 6), place(4, 10)]);
   });
 
-  it('should change the height of only one, and not below the smallest', () => {
-    const taller = resize(usual, habits, 2, { columns: 4, rows: 8 });
+  it('should do the same on the left', () => {
+    const wider = resize(usual, habits, 1, { left: 3 });
+    expect(wider.slice(0, 2)).toEqual([place(0, 0, 3), place(3, 0, 5)]);
+    const narrower = resize(usual, habits, 1, { left: 5 });
+    expect(narrower.slice(0, 2)).toEqual([place(0, 0, 5), place(5, 0, 3)]);
+  });
+
+  it('should move what is below the lower edge along, and not get too low', () => {
+    const taller = resize(usual, habits, 2, { bottom: 8 });
     expect(taller).toEqual([...usual.slice(0, 2), place(8, 0, 4, 8), place(8, 8, 4, 5)]);
-    expect(resize(taller, habits, 2, { columns: 4, rows: 5 })).toEqual(usual);
-    const smallest = resize(usual, habits, 2, { columns: 0, rows: 0 });
-    expect(smallest[2]).toEqual(place(8, 0, 2, 5));
+    expect(resize(taller, habits, 2, { bottom: 5 })).toEqual(usual);
+    expect(resize(usual, habits, 2, { right: 0, bottom: 0 })[2]).toEqual(place(8, 0, 2, 5));
+  });
+
+  it('should move the border with what is above, as far as that one can go', () => {
+    const lower = resize(resize(usual, habits, 3, { bottom: 15 }), habits, 3, { top: 7 });
+    expect(lower.slice(2)).toEqual([place(8, 0, 4, 7), place(8, 7, 4, 8)]);
+    const higher = resize(lower, habits, 3, { top: 0 });
+    expect(higher.slice(2)).toEqual([place(8, 0, 4, 5), place(8, 5, 4, 10)]);
+  });
+
+  it('should not let another one grow over a third', () => {
+    const places = [place(0, 0, 8, 10), place(8, 0, 4, 5), place(8, 5, 4, 10)];
+    const three = [large, small, small];
+    const narrower = resize(places, three, 2, { left: 10 });
+    expect(narrower).toEqual([place(0, 0, 8, 10), place(8, 0, 4, 5), place(10, 5, 2, 10)]);
+  });
+
+  it('should change two sides from a corner', () => {
+    const [, , , last] = resize(usual, habits, 3, { left: 9, bottom: 12 });
+    expect(last).toEqual(place(9, 5, 3, 7));
   });
 });

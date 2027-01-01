@@ -68,47 +68,90 @@ li {
     touch-action: none;
   }
 
-  .edge::before {
+  /* A bar in the middle of each side, and a dot on each corner, on the line itself. */
+  .edge::before,
+  .corner::before {
     content: '';
     border-radius: 1rem;
     background: var(--ink);
+    box-shadow: 0 0 0 2px var(--card);
   }
 
+  .left,
   .right {
-    inset: 0 0 1.25rem auto;
-    width: 1.25rem;
+    inset-block: 1rem;
+    width: 1rem;
     cursor: ew-resize;
   }
 
-  .right::before {
-    width: 0.25rem;
-    height: 2rem;
-  }
-
+  .top,
   .bottom {
-    inset: auto 1.25rem 0 0;
-    height: 1.25rem;
+    inset-inline: 1rem;
+    height: 1rem;
     cursor: ns-resize;
   }
 
-  .bottom::before {
-    width: 2rem;
+  .left {
+    left: calc(1px - 0.5rem);
+  }
+
+  .right {
+    right: calc(1px - 0.5rem);
+  }
+
+  .top {
+    top: calc(1px - 0.5rem);
+  }
+
+  .bottom {
+    bottom: calc(1px - 0.5rem);
+  }
+
+  :is(.left, .right)::before {
+    width: 0.25rem;
+    height: 1.5rem;
+  }
+
+  :is(.top, .bottom)::before {
+    width: 1.5rem;
     height: 0.25rem;
   }
 
+  /* Where the round corner of the card is, which is a little inside the square one. */
   .corner {
-    right: 0;
-    bottom: 0;
+    --inset: calc(var(--radius) * 0.293 - 0.625rem);
     width: 1.25rem;
     height: 1.25rem;
     cursor: nwse-resize;
   }
 
   .corner::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border: solid var(--ink);
-    border-width: 0 0.1875rem 0.1875rem 0;
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .top-right,
+  .bottom-left {
+    cursor: nesw-resize;
+  }
+
+  .top-left,
+  .top-right {
+    top: var(--inset);
+  }
+
+  .bottom-left,
+  .bottom-right {
+    bottom: var(--inset);
+  }
+
+  .top-left,
+  .bottom-left {
+    left: var(--inset);
+  }
+
+  .top-right,
+  .bottom-right {
+    right: var(--inset);
   }
 }
