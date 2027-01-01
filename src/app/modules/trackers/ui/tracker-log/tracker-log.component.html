@@ -1,8 +1,13 @@
 @if (measure(); as measure) {
   <div class="top">
-    <p class="muted small">
-      {{ dayName() }}: <strong>{{ total() }}</strong>
-    </p>
+    <div class="logged muted">
+      <p class="small">
+        {{ dayName() }}: <strong>{{ total() }}</strong>
+      </p>
+      @if (split()) {
+        <p class="split" [title]="split()">{{ split() }}</p>
+      }
+    </div>
     @if (categories().length > 0) {
       <select
         #categoryInput
@@ -18,9 +23,6 @@
       </select>
     }
   </div>
-  @if (split()) {
-    <p class="split muted small">{{ split() }}</p>
-  }
   <div class="stepper" [class.large]="large()">
     <button
       type="button"

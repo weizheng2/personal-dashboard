@@ -36,7 +36,7 @@
             aria-valuemin="1"
             [attr.aria-valuemax]="side.isUpright ? maxColumns : null"
             (pointerdown)="startResize($event, habit.index, item, [side.name])"
-            (keydown)="resizeWithKeys($event, habit.index, side.name)"
+            (keydown)="resizeWithKeys($event, habit.index, item, side.name)"
           ></div>
         }
         @for (corner of corners; track corner.name) {

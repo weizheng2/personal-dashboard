@@ -106,12 +106,12 @@ describe('TodayPage', () => {
       Number(page.querySelector(`[data-habit=b] .edge.${side}`)?.getAttribute('aria-valuenow'));
     await press('[data-habit=b] .edge.right', 'ArrowLeft');
     await press('[data-habit=b] .edge.bottom', 'ArrowDown');
-    expect([size('right'), size('bottom')]).toEqual([3, 6]);
+    expect([size('right'), size('bottom')]).toEqual([3, 5]);
     await press('[data-habit=b] .edge.right', 'ArrowRight');
     await press('[data-habit=b] .edge.left', 'ArrowRight');
     expect(size('left')).toBe(3);
     await click('Reset layout');
-    expect([size('right'), size('bottom')]).toEqual([4, 5]);
+    expect([size('right'), size('bottom')]).toEqual([4, 4]);
     expect(names()).toEqual(['Study', 'Read']);
     await click('Done');
     expect(page.querySelector('.mover, .edge')).toBeNull();

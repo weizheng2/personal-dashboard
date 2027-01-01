@@ -123,6 +123,7 @@ export class HabitBoard {
       // What is inside can make it taller than the rows it takes.
       bottom: start.row + (item.offsetHeight + grid.gap) / grid.row,
     };
+    const habits = this.measure(item);
     this.follow(down, index, (pointer) => {
       const columns = (pointer.pageX - down.pageX) / grid.column;
       const rows = (pointer.pageY - down.pageY) / grid.row;
@@ -130,18 +131,24 @@ export class HabitBoard {
         const by = side === 'left' || side === 'right' ? columns : rows;
         return [side, Math.round(edges[side] + by)];
       });
-      return resize(places, this.list(), index, Object.fromEntries(to) as Partial<Edges>);
+      return resize(places, habits, index, Object.fromEntries(to) as Partial<Edges>);
     });
   }
 
-  protected resizeWithKeys(event: KeyboardEvent, index: number, side: Side): void {
+  protected resizeWithKeys(
+    event: KeyboardEvent,
+    index: number,
+    item: HTMLElement,
+    side: Side,
+  ): void {
     const step = STEPS[event.key];
     const start = this.places()[index];
     if (!step || !start) return;
     const by = side === 'left' || side === 'right' ? step.column : step.row;
     if (by === 0) return;
     event.preventDefault();
-    this.save(resize(this.places(), this.list(), index, { [side]: edgesOf(start)[side] + by }));
+    const to = { [side]: edgesOf(start)[side] + by };
+    this.save(resize(this.places(), this.measure(item), index, to));
     this.focusOn(index, `.edge.${side}`);
   }
 
@@ -173,6 +180,22 @@ export class HabitBoard {
 
   private focusOn(index: number, control: string): void {
     this.focus(`[data-habit=${JSON.stringify(this.list()[index]?.tracker.id)}] ${control}`);
+  }
+
+  /** The habits with the rows that their content needs. */
+  private measure(item: HTMLElement): { isLarge: boolean; minRows: number }[] {
+    const grid = this.gridOf(item);
+    return this.list().map(({ tracker, isLarge }) => {
+      const card = item.parentElement?.querySelector<HTMLElement>(
+        `[data-habit=${JSON.stringify(tracker.id)}] app-habit-card`,
+      );
+      if (!grid || !card) return { isLarge, minRows: 0 };
+      // A card is as tall as its place, except for a moment here.
+      card.style.height = 'auto';
+      const minRows = Math.ceil((card.offsetHeight + grid.gap) / grid.row);
+      card.style.height = '';
+      return { isLarge, minRows };
+    });
   }
 
   /** The size of a column and a row in pixels, each with the gap after it. */

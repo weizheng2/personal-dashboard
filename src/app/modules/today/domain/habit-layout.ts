@@ -1,13 +1,15 @@
 import { COLUMNS, Place } from '@modules/trackers/domain/tracker';
 
 /** In columns and rows. Two small habits are as tall as a large one. */
-const USUAL = { large: { columns: 4, rows: 10 }, small: { columns: 4, rows: 5 } } as const;
-const SMALLEST = { large: { columns: 3, rows: 9 }, small: { columns: 2, rows: 5 } } as const;
+const USUAL = { large: { columns: 4, rows: 8 }, small: { columns: 4, rows: 4 } } as const;
+const SMALLEST = { large: { columns: 3, rows: 6 }, small: { columns: 2, rows: 4 } } as const;
 
 export interface Habit {
   readonly isLarge: boolean;
   /** `null` until something is moved. */
   readonly place: Place | null;
+  /** What its content needs, when that is known. */
+  readonly minRows?: number;
 }
 
 /** A column and a row. */
@@ -72,12 +74,15 @@ export function nudge(places: readonly Place[], index: number, by: Cell): Place[
  */
 export function resize(
   places: readonly Place[],
-  habits: readonly Pick<Habit, 'isLarge'>[],
+  habits: readonly Pick<Habit, 'isLarge' | 'minRows'>[],
   index: number,
   to: Partial<Edges>,
 ): Place[] {
   const start = placeAt(places, index);
-  const smallest = (at: number) => SMALLEST[habits[at]?.isLarge ? 'large' : 'small'];
+  const smallest = (at: number) => {
+    const { columns, rows } = SMALLEST[habits[at]?.isLarge ? 'large' : 'small'];
+    return { columns, rows: Math.max(rows, habits[at]?.minRows ?? 0) };
+  };
   const { columns: minColumns, rows: minRows } = smallest(index);
   const highest = places.map((place, at) => {
     if (at === index || !sharesColumns(place, start) || bottom(place) > start.row) return 0;

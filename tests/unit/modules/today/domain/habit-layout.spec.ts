@@ -14,15 +14,20 @@ const usual = [place(0, 0), place(4, 0), place(8, 0, 4, 5), place(8, 5, 4, 5)];
 
 describe('arrange', () => {
   it('should put two small habits beside the large ones', () => {
-    expect(arrange(habits)).toEqual(usual);
+    expect(arrange(habits)).toEqual([
+      place(0, 0, 4, 8),
+      place(4, 0, 4, 8),
+      place(8, 0, 4, 4),
+      place(8, 4, 4, 4),
+    ]);
   });
 
   it('should give a new habit the first free place', () => {
     const placed = { isLarge: true, place: place(0, 0, 8) };
     expect(arrange([small, placed, large])).toEqual([
-      place(8, 0, 4, 5),
+      place(8, 0, 4, 4),
       place(0, 0, 8),
-      place(8, 5),
+      place(8, 4, 4, 8),
     ]);
   });
 
@@ -92,14 +97,16 @@ describe('resize', () => {
     const taller = resize(usual, habits, 2, { bottom: 8 });
     expect(taller).toEqual([...usual.slice(0, 2), place(8, 0, 4, 8), place(8, 8, 4, 5)]);
     expect(resize(taller, habits, 2, { bottom: 5 })).toEqual(usual);
-    expect(resize(usual, habits, 2, { right: 0, bottom: 0 })[2]).toEqual(place(8, 0, 2, 5));
+    expect(resize(usual, habits, 2, { right: 0, bottom: 0 })[2]).toEqual(place(8, 0, 2, 4));
+    const measured = habits.map((habit) => ({ ...habit, minRows: 5 }));
+    expect(resize(usual, measured, 2, { bottom: 0 })[2]).toEqual(place(8, 0, 4, 5));
   });
 
   it('should move the border with what is above, as far as that one can go', () => {
     const lower = resize(resize(usual, habits, 3, { bottom: 15 }), habits, 3, { top: 7 });
     expect(lower.slice(2)).toEqual([place(8, 0, 4, 7), place(8, 7, 4, 8)]);
     const higher = resize(lower, habits, 3, { top: 0 });
-    expect(higher.slice(2)).toEqual([place(8, 0, 4, 5), place(8, 5, 4, 10)]);
+    expect(higher.slice(2)).toEqual([place(8, 0, 4, 4), place(8, 4, 4, 11)]);
   });
 
   it('should not let another one grow over a third', () => {
