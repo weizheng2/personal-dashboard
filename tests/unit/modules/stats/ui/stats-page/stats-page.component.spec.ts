@@ -60,7 +60,7 @@ describe('StatsPage', () => {
         cell.textContent.trim(),
       );
     expect(cells()[0]).toBe('60%');
-    expect(cells()[3]).toBe('7 hours');
+    expect(cells()[3]).toBe('7 h');
     press(page, 'Month');
     await fixture.whenStable();
     expect(cells()[1]).not.toBe('–');
@@ -94,7 +94,7 @@ describe('StatsPage', () => {
     const detail = page.querySelector('.detail');
     expect(detail?.textContent).toContain('When Coffee is higher, Sleep tends to be lower');
     expect([...(detail?.querySelectorAll('.bars strong') ?? [])].map((b) => b.textContent)).toEqual(
-      ['6 hours', '8.5 hours'],
+      ['6 h', '8.5 h'],
     );
 
     press(page, 'Next day');

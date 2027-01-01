@@ -13,7 +13,7 @@ export function describeTimes(times: number): string {
   return times === 1 ? 'Once a week' : `${times} times a week`;
 }
 
-/** "45 / 25 min", "1 h 10 min / 25 min", "2 / 3 hours" or "Not logged". */
+/** "45 / 25 min", "1 h 10 min / 25 min", "2 / 3 h" or "Not logged". */
 export function describeAmount(target: Target, amount: number | null): string {
   if (amount === null) return 'Not logged';
   if (target.kind === 'check') return 'Done';
@@ -23,10 +23,12 @@ export function describeAmount(target: Target, amount: number | null): string {
   return `${done} / ${describeTotal(target.amount, unit)}`;
 }
 
-/** "45 min" or "10 h 40 min". Other units stay as they are. */
+/** "45 min", "10 h 40 min" or "7.5 h". Other units stay as they are. */
 export function describeTotal(amount: number, unit: string): string {
   const rounded = Math.round(amount);
-  if (unit !== 'min' || rounded < 60) return `${Math.round(amount * 100) / 100} ${unit}`;
+  if (unit !== 'min' || rounded < 60) {
+    return `${Math.round(amount * 100) / 100} ${unit === 'hours' ? 'h' : unit}`;
+  }
   const [hours, minutes] = [Math.floor(rounded / 60), rounded % 60];
   return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 }

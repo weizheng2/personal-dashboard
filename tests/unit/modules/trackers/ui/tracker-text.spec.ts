@@ -23,6 +23,7 @@ describe('minutes', () => {
     const target = { kind: 'atLeast', amount: 30, unit: 'min', steps: [5] } as const;
     expect(describeAmount(target, 45)).toBe('45 / 30 min');
     expect(describeAmount(target, 70)).toBe('1 h 10 min / 30 min');
+    expect(describeAmount({ ...target, amount: 7, unit: 'hours' }, 7.5)).toBe('7.5 / 7 h');
     expect(shortAmount(70, 'pages')).toBe('70');
   });
 });
