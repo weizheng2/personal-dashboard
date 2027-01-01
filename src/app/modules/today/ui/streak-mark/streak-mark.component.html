@@ -1,0 +1,5 @@
+@if (path(); as path) {
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" [attr.d]="path" /></svg>
+  <span aria-hidden="true">{{ streak().current }}</span>
+  <span class="visually-hidden">{{ text() }}</span>
+}

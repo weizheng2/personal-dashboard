@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
 
-/** One day as a small box, filled when it is done. */
+/** One day as a small box, stronger the better it went. */
 @Component({
   selector: 'app-day-box',
   host: {
     'aria-hidden': 'true',
-    '[class.done]': 'done()',
+    '[attr.data-level]': 'level()',
     '[class.today]': 'today()',
     '[class.future]': 'future()',
   },
@@ -13,7 +13,8 @@ import { Component, input } from '@angular/core';
   styleUrl: './day-box.component.css',
 })
 export class DayBox {
-  readonly done = input.required<boolean>();
+  /** From 0 for nothing to 4. */
+  readonly level = input.required<number>();
   readonly today = input(false);
   readonly future = input(false);
 }

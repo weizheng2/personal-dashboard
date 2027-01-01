@@ -5,8 +5,20 @@
   background: var(--box);
 }
 
-:host(.done) {
-  background: var(--accent);
+:host([data-level='1']) {
+  background: var(--level-1);
+}
+
+:host([data-level='2']) {
+  background: var(--level-2);
+}
+
+:host([data-level='3']) {
+  background: var(--level-3);
+}
+
+:host([data-level='4']) {
+  background: var(--level-4);
 }
 
 :host(.today) {

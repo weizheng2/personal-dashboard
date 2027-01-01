@@ -54,3 +54,10 @@ input {
 input::-webkit-inner-spin-button {
   appearance: none;
 }
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}

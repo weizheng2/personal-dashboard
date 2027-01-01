@@ -61,7 +61,10 @@
     [attr.aria-pressed]="isKept()"
     (click)="toggle()"
   >
-    {{ isKept() ? 'Done today' : 'Mark today' }}
+    @if (isKept()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
+    }
+    Done
     <span class="visually-hidden">: {{ tracker().name }}</span>
   </button>
 }

@@ -212,25 +212,27 @@
 
 /* One hue in four steps for how a day went. The last goes past the accent, to stand out from it. */
 :root,
-[data-accent] {
-  --level-1: color-mix(in oklab, var(--accent-base) 20%, var(--card));
-  --level-2: color-mix(in oklab, var(--accent-base) 48%, var(--card));
-  --level-3: var(--accent-base);
+[data-accent],
+[data-tone] {
+  --level-1: color-mix(in oklab, var(--accent) 20%, var(--card));
+  --level-2: color-mix(in oklab, var(--accent) 48%, var(--card));
+  --level-3: var(--accent);
   --level-4: light-dark(
-    color-mix(in oklab, var(--accent-base) 68%, black),
-    color-mix(in oklab, var(--accent-base) 42%, white)
+    color-mix(in oklab, var(--accent) 68%, black),
+    color-mix(in oklab, var(--accent) 42%, white)
   );
 }
 
 /* Nothing is darker than black, so these end at the accent. */
-[data-accent='ink'] {
-  --level-1: color-mix(in oklab, var(--accent-base) 28%, var(--card));
+[data-accent='ink'],
+[data-accent='ink'] [data-tone] {
+  --level-1: color-mix(in oklab, var(--accent) 28%, var(--card));
   --level-2: light-dark(
-    color-mix(in oklab, var(--accent-base) 48%, var(--card)),
-    color-mix(in oklab, var(--accent-base) 42%, var(--card))
+    color-mix(in oklab, var(--accent) 48%, var(--card)),
+    color-mix(in oklab, var(--accent) 42%, var(--card))
   );
-  --level-3: color-mix(in oklab, var(--accent-base) 74%, var(--card));
-  --level-4: var(--accent-base);
+  --level-3: color-mix(in oklab, var(--accent) 74%, var(--card));
+  --level-4: var(--accent);
 }
 
 [data-tone='1'] {
@@ -390,6 +392,9 @@ a:active {
 .card.wash {
   --soft: color-mix(in srgb, var(--ink) 8%, transparent);
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* The card already has some of the hue, so the light steps need more of it. */
+  --level-1: color-mix(in oklab, var(--accent) 38%, var(--card));
+  --level-2: color-mix(in oklab, var(--accent) 62%, var(--card));
   background: linear-gradient(
     135deg,
     color-mix(in oklab, var(--accent) 18%, var(--card)),
