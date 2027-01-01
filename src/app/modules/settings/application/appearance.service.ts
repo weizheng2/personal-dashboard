@@ -11,7 +11,8 @@ export class AppearanceService {
   readonly accent = computed(() => this.store.dashboard().accent);
   readonly artwork = computed(() => ({
     ...ARTWORKS[this.accent()],
-    src: `art/${this.accent()}.webp`,
+    wide: `art/${this.accent()}-wide.avif`,
+    small: `art/${this.accent()}-small.avif`,
   }));
 
   async chooseTheme(theme: Theme): Promise<void> {

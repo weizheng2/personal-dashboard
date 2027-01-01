@@ -1,5 +1,8 @@
 <div class="scene">
-  <img [src]="picture().src" [style.object-position]="'50% ' + picture().focus" alt="" />
+  <picture>
+    <source media="(min-width: 40rem)" [srcset]="picture().wide" />
+    <img fetchpriority="high" [src]="picture().small" alt="" />
+  </picture>
   <div>
     <h1>{{ weekday() }}</h1>
     <p class="date">{{ date() }}</p>

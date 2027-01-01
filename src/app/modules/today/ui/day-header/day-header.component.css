@@ -17,10 +17,13 @@
   color: #fff;
 }
 
-img {
+picture {
   position: absolute;
   inset: 0;
   z-index: -2;
+}
+
+img {
   width: 100%;
   height: 100%;
   object-fit: cover;
