@@ -76,27 +76,15 @@ figcaption {
 }
 
 dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3) var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 dt {
   color: var(--muted);
   font-size: var(--text-small);
-}
-
-dd {
-  overflow-wrap: anywhere;
-}
-
-/* Two lines, like what is beside it. */
-.done {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: start;
-  align-items: baseline;
-  column-gap: var(--space-2);
 }
 
 .done-today {
@@ -106,9 +94,8 @@ dd {
 .beads {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
   gap: 0.25rem;
-  margin-top: var(--space-2);
+  margin-left: var(--space-2);
 }
 
 .beads > span {
@@ -150,20 +137,6 @@ dd {
   }
 
   .tools {
-    flex: none;
-  }
-
-  /* Each as wide as its text, from the left. */
-  dl {
-    display: flex;
-    gap: var(--space-6);
-  }
-
-  dl > * {
-    max-width: 32rem;
-  }
-
-  .done {
     flex: none;
   }
 }

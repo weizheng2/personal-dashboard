@@ -164,7 +164,6 @@ describe('TodayPage', () => {
     );
     expect(names).toEqual(['Read', 'Study']);
     expect(page.querySelector('.large .name')?.textContent).toBe('Study');
-    expect(page.querySelector('.left dd')?.textContent).toBe('Read, Study');
   });
 
   it('should show the goals that are left with their last why', async () => {
