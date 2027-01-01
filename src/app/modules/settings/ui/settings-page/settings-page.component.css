@@ -1,11 +1,19 @@
-.page {
-  gap: var(--space-5);
-  max-width: 40rem;
+.form {
+  align-content: start;
 }
 
-section + section {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--line);
+@media (min-width: 60rem) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+  }
+
+  .look {
+    grid-row: span 2;
+  }
 }
 
 .segments {
@@ -81,7 +89,7 @@ section + section {
 }
 
 .accents label:has(:checked) {
-  background: var(--card);
+  background: var(--soft);
 }
 
 .accents label:has(:focus-visible) {

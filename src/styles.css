@@ -46,6 +46,9 @@
   font-variant-numeric: tabular-nums;
   background: var(--paper);
 
+  /* A scrollbar on every page, so that they all have the same width. */
+  overflow-y: scroll;
+
   /* Keeps focused controls clear of the bars. */
   scroll-padding: 5.5rem 0;
 }

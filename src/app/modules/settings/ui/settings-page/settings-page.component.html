@@ -1,7 +1,7 @@
 <div class="page">
   <header class="page-header"><h1>Settings</h1></header>
 
-  <section>
+  <section class="card look">
     <fieldset class="field" [disabled]="!hasData()">
       <legend><h2>Appearance</h2></legend>
       <div class="segments">
@@ -44,7 +44,7 @@
     </fieldset>
   </section>
 
-  <section class="form">
+  <section class="card form">
     <div>
       <h2>Backup</h2>
       <p class="muted">
@@ -86,7 +86,7 @@
     <p class="message" role="status">{{ message() }}</p>
   </section>
 
-  <section class="form">
+  <section class="card form">
     <div>
       <h2>Start again</h2>
       <p class="muted">Replaces everything in this browser with the sample data</p>
