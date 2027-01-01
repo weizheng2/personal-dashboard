@@ -28,7 +28,7 @@
             (confirmed)="remove(item.goal.id)"
           />
         } @else {
-          <article class="card" [attr.data-goal]="item.goal.id">
+          <article class="card" [class.once]="item.isOnce" [attr.data-goal]="item.goal.id">
             <header>
               <h2>{{ item.goal.title }}</h2>
               @if (item.goal.note) {

@@ -14,7 +14,8 @@ article {
     'name edit' auto
     'measure measure' auto
     'steps steps' auto / minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
+  padding-block: var(--space-4);
 }
 
 article header {
@@ -27,6 +28,7 @@ article header {
 
 .measure {
   grid-area: measure;
+  margin-top: var(--space-2);
 }
 
 .measure:empty {
@@ -37,6 +39,10 @@ article header {
   grid-area: steps;
 }
 
+.steps:has(li) {
+  margin-top: var(--space-2);
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -45,8 +51,8 @@ article header {
 
 /* The same width for 5% and 100%, so that the bars start below each other. */
 .figure {
-  min-width: 4.5rem;
-  font-size: 3rem;
+  min-width: 3.75rem;
+  font-size: 2.5rem;
 }
 
 .track {
@@ -58,7 +64,7 @@ article header {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 var(--space-3);
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .progress {
@@ -100,5 +106,43 @@ app-confirm-button {
 @media (hover: hover) {
   .more:hover {
     color: var(--ink);
+  }
+}
+
+/* Lower where there is a mouse and room beside each other. */
+@media (min-width: 60rem) {
+  article header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    align-self: center;
+  }
+
+  article.once {
+    grid-template:
+      'name steps edit' auto
+      'measure measure measure' auto / minmax(0, 1fr) auto auto;
+  }
+
+  .once .steps {
+    margin-top: 0;
+  }
+
+  .edit {
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    font-size: var(--text-small);
+  }
+
+  .steps {
+    display: flex;
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  label,
+  .more {
+    min-height: 2.25rem;
   }
 }
