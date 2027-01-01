@@ -1,7 +1,7 @@
 import { LocalDate } from '@shared/domain/local-date';
 
-/** Few on purpose: it is for what is on your mind now, not for everything (ADR-018). */
-export const MAX_TODOS = 5;
+/** Few on purpose, so that they have to be chosen (ADR-019). */
+export const MAX_TODOS = 3;
 export const MAX_TODO_LENGTH = 60;
 
 export interface Todo {

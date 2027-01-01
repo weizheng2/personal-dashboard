@@ -1,18 +1,19 @@
-<h2 id="todo-title">To do</h2>
+<div class="card-title">
+  <h2 id="todo-title">Most important today</h2>
+  @if (!service.isFull()) {
+    <button type="button" class="icon add" title="Add" aria-label="Add a task" (click)="open()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+  }
+</div>
 <ul>
   @for (todo of service.todos(); track todo.id) {
     <li [class.done]="todo.doneOn">
       <input
-        type="checkbox"
-        [attr.aria-label]="'Done: ' + todo.text"
-        [checked]="todo.doneOn"
-        (change)="service.toggle(todo.id)"
-      />
-      <input
         #textInput
         class="text"
         autocomplete="off"
-        aria-label="To do"
+        aria-label="Task"
         [maxLength]="maxLength"
         [title]="todo.text"
         [value]="todo.text"
@@ -20,25 +21,45 @@
       />
       <button
         type="button"
+        class="icon tick"
+        title="Done"
+        [attr.aria-label]="'Done: ' + todo.text"
+        [attr.aria-pressed]="todo.doneOn !== null"
+        (click)="service.toggle(todo.id)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12.500 4.500 4.500L19 7.500" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="icon bin"
         title="Delete"
         [attr.aria-label]="'Delete ' + todo.text"
         (click)="remove(todo.id)"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.800 12.500h9.400L17.500 7M10.200 10.500v5.500M13.800 10.500v5.500"
+          />
+        </svg>
       </button>
     </li>
   }
-  @if (!service.isFull()) {
+  @if (isAdding()) {
     <li>
       <input
         #newInput
         class="text new"
         autocomplete="off"
-        placeholder="Add something short"
-        aria-label="Add a to-do"
+        aria-label="New task"
         [maxLength]="maxLength"
         (change)="add(newInput)"
+        (blur)="isAdding.set(false)"
+        (keydown.escape)="cancel(newInput)"
       />
     </li>
+  } @else if (service.todos().length === 0) {
+    <li class="muted">Up to three, added with the plus</li>
   }
 </ul>

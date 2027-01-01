@@ -22,7 +22,6 @@
     }
   </app-day-header>
   <app-goal-line />
-  <app-todo-list />
 
   <div class="main">
     @if (hasHabits()) {
@@ -31,13 +30,16 @@
       <p class="card">No habits to log. <a routerLink="/progress">Add your first habit</a></p>
     }
 
-    <section class="card year" aria-labelledby="year-title">
-      <div class="card-title">
-        <h2 id="year-title">{{ yearTitle() }}</h2>
-        <a class="small" routerLink="/progress/year">Year</a>
-      </div>
-      <app-year-grid [year]="year()" [hasLegend]="false" />
-    </section>
+    <div class="below">
+      <section class="card year" aria-labelledby="year-title">
+        <div class="card-title">
+          <h2 id="year-title">{{ yearTitle() }}</h2>
+          <a class="small" routerLink="/progress/year">Year</a>
+        </div>
+        <app-year-grid [year]="year()" [hasLegend]="false" />
+      </section>
+      <app-todo-list />
+    </div>
   </div>
 
   <aside aria-label="The day">
