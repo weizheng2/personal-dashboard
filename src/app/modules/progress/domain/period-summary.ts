@@ -1,9 +1,9 @@
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { logOn } from '@modules/today/domain/day-log';
+import { Streak, streakOf } from '@modules/trackers/domain/streak';
 import { TrackerDay, trackerDays } from '@modules/trackers/domain/tracker-days';
 import { keptDays, Tracker, weeklyTarget } from '@modules/trackers/domain/tracker';
-import { dayScorer, isGoodDay } from '@modules/year/domain/year';
-import { daysBetween, LocalDate } from '@shared/domain/local-date';
+import { LocalDate } from '@shared/domain/local-date';
 import { daysOf, PeriodKind } from '@shared/domain/period';
 
 export interface PeriodDay {
@@ -25,8 +25,8 @@ export interface PeriodHabit {
   readonly share: number | null;
   /** The amount of a logged day. */
   readonly average: number | null;
-  /** How many days a miss lasted, for a daily tracker that was picked up again in the period. */
-  readonly missedInARow: number | null;
+  /** The longest one within the period. */
+  readonly streak: Pick<Streak, 'best' | 'unit'>;
   /** All of them, the largest first. Empty for a tracker without categories. */
   readonly categories: readonly CategoryTotal[];
 }
@@ -34,7 +34,6 @@ export interface PeriodHabit {
 export interface DaysSummary {
   readonly days: readonly PeriodDay[];
   readonly habits: readonly PeriodHabit[];
-  readonly goodDates: readonly LocalDate[];
   readonly averageScore: number | null;
   readonly share: number | null;
 }
@@ -60,7 +59,6 @@ export function summariseDays(
   today: LocalDate,
 ): DaysSummary {
   const shownDates = new Set(dates);
-  const scoreOf = dayScorer(dashboard, today);
   const days = dates.map((date) => ({
     date,
     score: logOn(dashboard.days, date).score,
@@ -75,7 +73,6 @@ export function summariseDays(
   return {
     days,
     habits: shown.map((tracker) => habitOf(tracker, dates, today)),
-    goodDates: dates.filter((date) => date <= today && isGoodDay(scoreOf(date))),
     averageScore: mean(days.flatMap(({ score }) => (score === null ? [] : [score]))),
     share: ratio({
       done: sum(results.map(({ done }) => done)),
@@ -85,14 +82,9 @@ export function summariseDays(
 }
 
 function habitOf(tracker: Tracker, dates: readonly LocalDate[], today: LocalDate): PeriodHabit {
-  const kept = keptDays(tracker);
   const days = trackerDays(tracker, dates, today);
   const shownDates = new Set(dates);
-  const gaps = kept.flatMap((day, index) => {
-    const previous = kept[index - 1];
-    const missed = previous === undefined ? 0 : daysBetween(previous, day) - 1;
-    return missed > 0 && shownDates.has(day) ? [missed] : [];
-  });
+  const entries = tracker.entries.filter(({ date }) => shownDates.has(date));
   return {
     tracker,
     days,
@@ -101,7 +93,7 @@ function habitOf(tracker: Tracker, dates: readonly LocalDate[], today: LocalDate
       tracker.target.kind === 'check'
         ? null
         : mean(days.flatMap(({ amount }) => (amount === null ? [] : [amount]))),
-    missedInARow: tracker.schedule.kind === 'daily' ? mean(gaps) : null,
+    streak: streakOf({ ...tracker, entries }, today),
     categories: categoriesOf(tracker, dates),
   };
 }

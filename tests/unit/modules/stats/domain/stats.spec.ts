@@ -27,8 +27,7 @@ describe('statsOver', () => {
     expect([stats.dates[0], stats.dates.at(-1)]).toEqual(['2026-12-02', '2026-12-29']);
     expect(stats.summary.share).toBe(0.75);
     expect(stats.previous.share).toBe(0.5);
-    expect(stats.longestRun).toBe(21);
-    expect(stats.runs.get('tracker-1')).toBe(21);
+    expect(stats.summary.habits[0]?.streak).toMatchObject({ best: 21, unit: 'day' });
   });
 
   it('should start a trend from the days before', () => {
@@ -48,7 +47,6 @@ describe('statsOver', () => {
     const stats = statsOver(aDashboard(), FOUR_WEEKS, TODAY);
     expect(stats.summary.share).toBeNull();
     expect(stats.shares.every((share) => share === null)).toBe(true);
-    expect(stats.longestRun).toBe(0);
   });
 });
 

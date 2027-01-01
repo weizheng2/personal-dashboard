@@ -1,6 +1,6 @@
 import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
-import { dayScorer, isGoodDay, yearOf } from '@modules/year/domain/year';
+import { dayScorer, yearOf } from '@modules/year/domain/year';
 
 const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
@@ -37,17 +37,6 @@ describe('dayScorer', () => {
   });
 });
 
-describe('good days', () => {
-  it.each([
-    [0, 0, false],
-    [0, 1, false],
-    [1, 2, true],
-    [1, 3, false],
-  ])('should judge %i of %i as %s', (done, total, expected) => {
-    expect(isGoodDay({ done, total })).toBe(expected);
-  });
-});
-
 describe('yearOf', () => {
   it('should have every day of the year in its month and nothing in the future', () => {
     const tracker = aTracker({ entries: ticks(daysFrom('2026-12-28', '2026-12-30')) });
@@ -55,7 +44,7 @@ describe('yearOf', () => {
     expect(year.months.map((month) => month.length)).toEqual([
       31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
     ]);
-    expect(year.goodDays).toBe(3);
+    expect(year.months.flat().filter(({ ratio }) => ratio === 1)).toHaveLength(3);
     expect(year.months[11]?.at(-1)).toMatchObject({
       date: '2026-12-31',
       isFuture: true,

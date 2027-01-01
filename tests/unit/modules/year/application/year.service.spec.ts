@@ -9,8 +9,9 @@ describe('YearService', () => {
   it('should follow the trackers as they are ticked', async () => {
     await setupApplication(aDashboard());
     const service = TestBed.inject(YearService);
-    expect(service.thisYear().goodDays).toBe(0);
+    const today = () => service.thisYear().months[11]?.[29]?.ratio;
+    expect(today()).toBe(0);
     await TestBed.inject(TrackersService).toggle('tracker-1', localDate('2026-12-30'));
-    expect(service.thisYear().goodDays).toBe(1);
+    expect(today()).toBe(1);
   });
 });

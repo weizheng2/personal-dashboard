@@ -29,7 +29,7 @@ describe('summarisePeriod', () => {
     expect(monthWith({ schedule, entries: all }, NOVEMBER).share).toBe(1);
   });
 
-  it('should average the logged days and how long a miss lasts', () => {
+  it('should average the logged days and find the best streak', () => {
     const target = { kind: 'atLeast', amount: 10, unit: 'min', step: 5 } as const;
     const amounts: [string, number][] = [
       ['2026-11-29', 10],
@@ -44,8 +44,13 @@ describe('summarisePeriod', () => {
     }));
     const [habit] = monthWith({ target, entries }).habits;
     expect(habit?.average).toBe(12);
-    // One day before 1 December, and three before the 5th.
-    expect(habit?.missedInARow).toBe(2);
+    expect(habit?.streak).toMatchObject({ best: 1, unit: 'day' });
+    const all = ticks([
+      ...daysFrom('2026-11-20', '2026-12-04'),
+      ...daysFrom('2026-12-10', '2026-12-12'),
+    ]);
+    // Only the four days of this month.
+    expect(monthWith({ entries: all }).habits[0]?.streak.best).toBe(4);
   });
 
   it('should add up the categories of this month, the largest first', () => {
@@ -77,7 +82,7 @@ describe('summarisePeriod', () => {
     expect(monthWith({ status: 'paused', entries }, NOVEMBER).habits).toHaveLength(1);
   });
 
-  it('should count good days and average the scores', () => {
+  it('should average the scores', () => {
     const dashboard = aDashboard({
       trackers: [aTracker({ entries: ticks(days('2026-12-01', '2026-12-02')) })],
       days: [
@@ -87,7 +92,6 @@ describe('summarisePeriod', () => {
       ],
     });
     const month = summarisePeriod(dashboard, 'month', DECEMBER, TODAY);
-    expect(month.goodDates).toHaveLength(2);
     expect(month.averageScore).toBe(6.5);
     expect(month.days).toHaveLength(31);
   });

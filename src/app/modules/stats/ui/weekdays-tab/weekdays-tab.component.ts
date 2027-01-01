@@ -37,7 +37,7 @@ export class WeekdaysTab {
       {
         label: 'Best for habits',
         value: kept ? WEEKDAYS[kept.best] : '–',
-        note: kept ? `${formatPercent(this.shares()[kept.best] ?? null)} kept` : 'All the same',
+        note: kept ? `${formatPercent(this.shares()[kept.best] ?? null)} done` : 'All the same',
       },
       {
         label: 'Best score',

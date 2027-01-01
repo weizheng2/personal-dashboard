@@ -27,7 +27,7 @@ describe('ProgressPage', () => {
     const { page, fixture, store } = await open(aDashboard({ trackers: [aTracker({ entries })] }));
     expect(page.querySelector('h1')?.textContent).toContain('December');
     expect(page.querySelector('app-period-habits dd')?.textContent.trim()).toMatch(
-      /^100%\s+\+50%$/,
+      /^100%\s*\+50%$/,
     );
     expect(page.querySelectorAll('app-period-habits li [data-level="4"]')).toHaveLength(30);
     expect(page.querySelector<HTMLButtonElement>('[data-day="2026-12-31"]')?.disabled).toBe(true);
@@ -159,7 +159,7 @@ describe('ProgressPage', () => {
     );
     expect(page.querySelectorAll('[data-box]')).toHaveLength(365);
     expect(page.querySelectorAll('[data-box][data-level="4"]')).toHaveLength(2);
-    expect(page.querySelector('dl:not(.facts)')?.textContent).toContain('4 days');
+    expect(page.querySelector('dl:not(.facts)')?.textContent).toContain('Best streak2 days');
     expect(page.querySelectorAll('app-year-scores .grid [data-level="4"]')).toHaveLength(1);
     box(0, '2026-12-30')?.focus();
     document.activeElement?.dispatchEvent(

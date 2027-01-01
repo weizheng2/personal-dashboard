@@ -112,6 +112,11 @@ app-habit-editor {
   white-space: nowrap;
 }
 
+/* As wide as 100%, so that the changes are below each other. */
+.share > :first-child {
+  min-width: 2.75rem;
+}
+
 h3 {
   font-size: var(--text-body);
   font-weight: 600;

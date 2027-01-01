@@ -24,12 +24,12 @@
         <thead>
           <tr>
             <th scope="col">Habit</th>
-            <th scope="col">Kept</th>
+            <th scope="col">Done</th>
             <th scope="col">Before</th>
             <th scope="col">Change</th>
             <th scope="col">Average</th>
             <th scope="col">Total</th>
-            <th scope="col">Longest run</th>
+            <th scope="col">Best streak</th>
           </tr>
         </thead>
         <tbody>
@@ -40,7 +40,7 @@
                 {{ row.name }}
               </th>
               <td>
-                <strong>{{ row.kept }}</strong>
+                <strong>{{ row.done }}</strong>
               </td>
               <td class="muted">{{ row.last }}</td>
               <td>
@@ -52,7 +52,7 @@
               </td>
               <td>{{ row.average }}</td>
               <td>{{ row.total }}</td>
-              <td>{{ row.run }}</td>
+              <td>{{ row.streak }}</td>
             </tr>
           }
         </tbody>

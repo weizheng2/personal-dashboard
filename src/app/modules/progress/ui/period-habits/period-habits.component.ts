@@ -11,7 +11,6 @@ import {
 import { HabitEditor } from '../habit-editor/habit-editor.component';
 import { PeriodSummary } from '../../domain/period-summary';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
-import { streakOf } from '@modules/trackers/domain/streak';
 import { TodayService } from '@modules/today/application/today.service';
 import { Target, Tracker } from '@modules/trackers/domain/tracker';
 import { TrackerDay } from '@modules/trackers/domain/tracker-days';
@@ -106,13 +105,12 @@ export class PeriodHabits {
   );
 
   protected readonly habits = computed(() =>
-    this.summary().habits.map(({ tracker, days, share, average, missedInARow }) => {
+    this.summary().habits.map(({ tracker, days, share, average, streak }) => {
       const last = this.previous().habits.find((habit) => habit.tracker.id === tracker.id);
       const { target } = tracker;
       const isYear = this.kind() === 'year';
       const hasAmounts = this.kind() === 'week' && target.kind !== 'check';
       const keptDays = days.filter((day) => day.isKept).length;
-      const { best, unit } = streakOf(tracker, this.today());
       return {
         tracker,
         description: describeTracker(tracker),
@@ -121,11 +119,11 @@ export class PeriodHabits {
           title: titleOf(day, target),
           text: hasAmounts && day.amount !== null ? shortAmount(day.amount, target.unit) : '',
         })),
-        summary: `Kept on ${countOf(keptDays, 'day')}`,
+        summary: `Done on ${countOf(keptDays, 'day')}`,
         share: formatPercent(share),
         change: changeInPoints(share, last?.share ?? null),
         facts: [
-          ...(isYear ? [{ label: 'Days kept', value: String(keptDays) }] : []),
+          ...(isYear ? [{ label: 'Days done', value: String(keptDays) }] : []),
           {
             label: 'Average day',
             value:
@@ -134,10 +132,9 @@ export class PeriodHabits {
                 : describeTotal(roundTo(average, 1), target.unit),
           },
           {
-            label: 'A miss lasts',
-            value: missedInARow === null ? '–' : countOf(roundTo(missedInARow, 1), 'day'),
+            label: 'Best streak',
+            value: streak.best === 0 ? '–' : countOf(streak.best, streak.unit),
           },
-          ...(isYear ? [{ label: 'Best run ever', value: countOf(best, unit) }] : []),
         ],
       };
     }),

@@ -65,7 +65,7 @@ export class GoalForm {
   private readonly unit = computed(() =>
     sharedUnit(linkedTrackers(this.trackerIds(), this.trackers())),
   );
-  protected readonly amountLabel = computed(() => `Total, in ${this.unit() ?? 'days kept'}`);
+  protected readonly amountLabel = computed(() => `Total, in ${this.unit() ?? 'days done'}`);
   /** Minutes in hours, which are easier to imagine. */
   protected readonly amountHint = computed(() =>
     this.unit() === 'min' && this.amount() >= 60 ? describeTotal(this.amount(), 'min') : '',

@@ -33,11 +33,10 @@ export class SummaryTab {
   protected readonly before = computed(() => describeSpan(this.stats().period.previous));
 
   protected readonly facts = computed(() => {
-    const { summary, previous, dates, longestRun } = this.stats();
-    const hadAny = previous.share !== null;
+    const { summary, previous } = this.stats();
     return [
       {
-        label: 'Habits kept',
+        label: 'Habits done',
         value: formatPercent(summary.share),
         note: describeChange(summary.share, previous.share, formatPercent),
       },
@@ -48,31 +47,20 @@ export class SummaryTab {
           score.toFixed(1),
         ),
       },
-      {
-        label: 'Good days',
-        value: String(summary.goodDates.length),
-        note: `Of ${dates.length}. ${describeChange(
-          summary.goodDates.length,
-          hadAny ? previous.goodDates.length : null,
-          String,
-        )}`,
-      },
-      { label: 'Longest run', value: String(longestRun), note: 'Good days in a row' },
     ];
   });
 
   protected readonly rows = computed(() => {
-    const { summary, previous, habits, runs } = this.stats();
+    const { summary, previous, habits } = this.stats();
     const before = new Map(previous.habits.map((habit) => [habit.tracker.id, habit.share]));
-    return summary.habits.map(({ tracker, share, average, days }, index) => {
+    return summary.habits.map(({ tracker, share, average, days, streak }, index) => {
       const last = before.get(tracker.id) ?? null;
       const metric = habits[index];
-      const run = runs.get(tracker.id);
       return {
         id: tracker.id,
         name: tracker.name,
         tone: this.tones().get(tracker.id),
-        kept: formatPercent(share),
+        done: formatPercent(share),
         last: formatPercent(last),
         change: changeInPoints(share, last),
         average: metric && average !== null ? describeValue(metric, average) : '–',
@@ -80,7 +68,7 @@ export class SummaryTab {
           tracker.target.kind !== 'check' && metric
             ? describeTotal(sum(known(metric.values)), tracker.target.unit)
             : countOf(days.filter(({ isKept }) => isKept).length, 'day'),
-        run: run === undefined ? '–' : countOf(run, 'day'),
+        streak: streak.best === 0 ? '–' : countOf(streak.best, streak.unit),
       };
     });
   });

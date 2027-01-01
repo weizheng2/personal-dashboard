@@ -61,7 +61,7 @@ export class YearGrid {
   protected readonly weeks = computed(() => (this.days().at(-1)?.column ?? 1) - 1);
 }
 
-/** From 0 for nothing to 4 for everything. From 2 up it is a good day. */
+/** From 0 for nothing to 4 for everything. */
 function levelOf({ ratio }: YearDay): number {
   if (ratio === 0) return 0;
   if (ratio < 0.5) return 1;

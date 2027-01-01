@@ -27,7 +27,7 @@ function weeksOnTarget(days: readonly LocalDate[], target: number): LocalDate[] 
 }
 
 /** Expects sorted periods without repeats. */
-export function countRuns(
+function countRuns(
   periods: readonly LocalDate[],
   currentPeriod: LocalDate,
   periodLength: number,

@@ -44,17 +44,12 @@ export class ProgressPage {
     const hadAny = previous.share !== null || previous.averageScore !== null;
     return [
       {
-        label: 'Good days',
-        value: String(summary.goodDates.length),
-        last: String(previous.goodDates.length),
-      },
-      {
         label: 'Average score',
         value: score(summary.averageScore),
         last: score(previous.averageScore),
       },
       {
-        label: 'Habits kept',
+        label: 'Habits done',
         value: formatPercent(summary.share),
         last: formatPercent(previous.share),
       },

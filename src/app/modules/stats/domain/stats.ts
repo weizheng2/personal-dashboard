@@ -1,7 +1,6 @@
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { DaysSummary, summariseDays } from '@modules/progress/domain/period-summary';
 import { dayScorer } from '@modules/year/domain/year';
-import { countRuns } from '@modules/trackers/domain/streak';
 import { addDays, LocalDate } from '@shared/domain/local-date';
 import { hasData } from './connection';
 import { Metric, scoreMetric, trackerMetric } from './metric';
@@ -31,10 +30,6 @@ export interface Stats {
   readonly shares: readonly (number | null)[];
   /** The same values, smoothed. */
   readonly trends: Trends;
-  /** The most good days in a row. */
-  readonly longestRun: number;
-  /** The most days in a row that each habit was kept, by its id. Only for a habit of every day. */
-  readonly runs: ReadonlyMap<string, number>;
 }
 
 export function statsOver(dashboard: Dashboard, period: StatsPeriod, today: LocalDate): Stats {
@@ -64,24 +59,10 @@ export function statsOver(dashboard: Dashboard, period: StatsPeriod, today: Loca
       shares: trendOf(sharesOn(longer)),
       habits: summary.habits.map(({ tracker }) => trendOf(trackerMetric(tracker, longer).values)),
     },
-    longestRun: longestRun(summary.goodDates),
-    runs: new Map(
-      summary.habits
-        .filter(({ tracker }) => tracker.schedule.kind === 'daily')
-        .map(({ tracker, days }) => [
-          tracker.id,
-          longestRun(days.filter(({ isKept }) => isKept).map(({ date }) => date)),
-        ]),
-    ),
   };
 }
 
 /** What can be compared, without what was never logged. */
 export function metricsOf({ score, habits }: Stats): Metric[] {
   return [score, ...habits].filter(hasData);
-}
-
-function longestRun(days: readonly LocalDate[]): number {
-  const last = days.at(-1);
-  return last === undefined ? 0 : countRuns(days, last, 1).best;
 }

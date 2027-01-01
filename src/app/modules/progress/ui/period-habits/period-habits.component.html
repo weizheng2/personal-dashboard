@@ -104,9 +104,9 @@
         <p class="visually-hidden">{{ habit.summary }}</p>
         <dl>
           <div>
-            <dt>Kept</dt>
+            <dt>Done</dt>
             <dd class="share">
-              {{ habit.share }}
+              <span>{{ habit.share }}</span>
               @if (habit.change; as change) {
                 <span class="small" [class]="change.look">{{ change.text }}</span>
               }

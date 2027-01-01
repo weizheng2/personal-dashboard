@@ -11,14 +11,12 @@ export interface YearDay {
   readonly date: LocalDate;
   /** From 0 to 1: how much of the day's plan got done. */
   readonly ratio: number;
-  readonly isGood: boolean;
   readonly isToday: boolean;
   readonly isFuture: boolean;
 }
 
 export interface Year {
   readonly months: readonly (readonly YearDay[])[];
-  readonly goodDays: number;
 }
 
 /**
@@ -43,29 +41,21 @@ export function dayScorer(dashboard: Dashboard, today: LocalDate): (day: LocalDa
   };
 }
 
-export function isGoodDay(score: DayScore): boolean {
-  return score.done > 0 && score.done * 2 >= score.total;
-}
-
 export function yearOf(dashboard: Dashboard, year: number, today: LocalDate): Year {
   const scoreOf = dayScorer(dashboard, today);
   const first = localDate(`${year}-01-01`);
   const length = daysBetween(first, localDate(`${year + 1}-01-01`));
   const months: YearDay[][] = Array.from({ length: 12 }, () => []);
-  let goodDays = 0;
   for (let index = 0; index < length; index++) {
     const date = addDays(first, index);
     const isFuture = date > today;
     const score = isFuture ? { done: 0, total: 0 } : scoreOf(date);
-    const isGood = isGoodDay(score);
-    if (isGood) goodDays++;
     months[Number(date.slice(5, 7)) - 1]?.push({
       date,
       ratio: score.total === 0 ? 0 : score.done / score.total,
-      isGood,
       isToday: date === today,
       isFuture,
     });
   }
-  return { months, goodDays };
+  return { months };
 }
