@@ -30,10 +30,6 @@ h2 {
   font-size: 1.125rem;
 }
 
-:host(.large) app-streak-mark {
-  font-size: 2rem;
-}
-
 .top {
   display: flex;
   align-items: center;
