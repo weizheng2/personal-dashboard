@@ -2,28 +2,23 @@ import { Component, computed, input } from '@angular/core';
 import { Streak } from '@modules/trackers/domain/streak';
 import { countOf } from '@shared/ui/format';
 
-/** From how many days in a row, and its icon: a spark, a bolt, a flame, a fire and a crown. All are 20 high. */
+/** From how many days in a row, and a fire that grows: an outline, a flame and three flames. */
 const MARKS = [
   {
     from: 1,
-    path: 'M12 2c.8 5.600 4.400 9.200 10 10-5.600.8-9.200 4.400-10 10-.8-5.600-4.400-9.200-10-10 5.600-.8 9.200-4.400 10-10Z',
+    path: 'M12.5 2c.35 4.5 6 7 6 13.3a6.7 6.7 0 0 1 -13.4 0c0 -3 1.5 -4.8 3 -6.2c.2 1.9 .9 3 2 3.6c.45 -4 .2 -7.4 2.4 -10.7ZM12.7 8c.6 2.6 3.2 4.2 3.2 7.5a4.1 4.1 0 0 1-8.2 0c0-.6.1-1.1.3-1.6.7.7 1.600 1 2.800 1.100 1.300-1.900 1.500-4.600 1.900-7Z',
   },
-  { from: 3, path: 'M13.500 2 4.500 13.500H11L9.500 22l9.500-12h-6.500Z' },
   {
     from: 7,
-    path: 'M12.500 2c.35 4.500 6 7 6 13.300a6.700 6.700 0 0 1-13.400 0c0-3 1.500-4.800 3-6.200.2 1.900.9 3 2 3.600.45-4 .2-7.400 2.400-10.700Z',
+    path: 'M12.5 2c.35 4.5 6 7 6 13.3a6.7 6.7 0 0 1 -13.4 0c0 -3 1.5 -4.8 3 -6.2c.2 1.9 .9 3 2 3.6c.45 -4 .2 -7.4 2.4 -10.7Z',
   },
   {
     from: 30,
-    path: 'M12.500 2c.4 4.200 7 6.600 7 12.800a7.200 7.200 0 0 1-14.400 0c0-3.100 1.600-5 3.300-6.400.2 1.900.9 3.100 2.100 3.600.5-3.900.4-6.800 2-10ZM12 12.500c-.6 2-2.800 2.800-2.800 5.200a2.800 2.800 0 0 0 5.600 0c0-2.400-2.200-3.200-2.800-5.200Z',
-  },
-  {
-    from: 100,
-    path: 'M2 6.500 7.300 11 12 2.500 16.700 11 22 6.500 19.700 17.500H4.300ZM4.300 19h15.400v3H4.300Z',
+    path: 'M12 2c.5 3 3.2 4.600 3.900 7.600.800-.700 1.300-1.700 1.400-2.900C19.500 9 20.500 11.800 20.500 14.200a8.500 7.800 0 0 1-17 0c0-2.400 1-5 3.200-7.200.100 1.300.600 2.300 1.500 2.900C8.800 6.800 11.500 5 12 2ZM12 12c-.500 2-3 3-3 5.300a3 3 0 0 0 6 0c0-2.300-2.500-3.300-3-5.300Z',
   },
 ];
 
-/** How long a streak is, as a number and an icon that grows with it. */
+/** How long a streak is, as a number and a fire that grows with it. */
 @Component({
   selector: 'app-streak-mark',
   host: { '[title]': 'text()' },
