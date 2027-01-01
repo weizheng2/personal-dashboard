@@ -116,7 +116,7 @@ label.done span {
 }
 
 app-confirm-button {
-  margin-top: var(--space-3);
+  margin-left: auto;
 }
 
 .more {

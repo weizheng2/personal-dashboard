@@ -1,4 +1,4 @@
-import { Component, input, model, output } from '@angular/core';
+import { booleanAttribute, Component, input, model, output } from '@angular/core';
 import { injectFocus } from '../inject-focus';
 
 /** Asks once more, in place, before doing something that can't be undone. */
@@ -9,8 +9,8 @@ import { injectFocus } from '../inject-focus';
 })
 export class ConfirmButton {
   readonly label = input.required<string>();
-  /** The path of an icon to show instead of the label. */
-  readonly icon = input<string>();
+  /** Shows a red bin instead of the label. */
+  readonly bin = input(false, { transform: booleanAttribute });
   readonly question = input.required<string>();
   readonly confirmLabel = input.required<string>();
   readonly confirmed = output();

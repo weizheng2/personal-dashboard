@@ -106,6 +106,7 @@ describe('PeriodHabits', () => {
     const { button, fixture, store } = await open();
     button('Edit Stretch')?.click();
     await fixture.whenStable();
+    expect(button('Delete habit')?.closest('form')).not.toBeNull();
     button('Delete habit')?.click();
     await fixture.whenStable();
     expect(store.dashboard().trackers).toHaveLength(1);

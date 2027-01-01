@@ -20,13 +20,15 @@
             [goal]="item.goal"
             (saved)="edit(item.goal.id, $event)"
             (cancelled)="close()"
-          />
-          <app-confirm-button
-            label="Delete goal"
-            question="Delete this goal?"
-            confirmLabel="Delete"
-            (confirmed)="remove(item.goal.id)"
-          />
+          >
+            <app-confirm-button
+              bin
+              label="Delete goal"
+              question="Delete this goal?"
+              confirmLabel="Delete"
+              (confirmed)="remove(item.goal.id)"
+            />
+          </app-goal-form>
         } @else {
           <article
             class="card"
