@@ -102,6 +102,35 @@ describe('PeriodHabits', () => {
     });
   });
 
+  it('should start with one amount for a click, and add and remove others', async () => {
+    const tracker = aTracker({
+      target: { kind: 'atLeast', amount: 30, unit: 'min', steps: [10] },
+    });
+    const { page, button, fixture, store } = await open(aDashboard({ trackers: [tracker] }));
+    const press = async (text: string) => {
+      button(text)?.click();
+      await fixture.whenStable();
+    };
+    const fields = () => [...page.querySelectorAll<HTMLInputElement>('[name=step]')];
+    const fill = (value: string) => {
+      const field = fields().at(-1);
+      if (!field) throw new Error('The amount is missing');
+      expect(document.activeElement).toBe(field);
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    await press('Edit Stretch');
+    expect(fields()).toHaveLength(1);
+    await press('Add amount');
+    fill('5');
+    await press('Add amount');
+    fill('60');
+    expect(button('Add amount')).toBeUndefined();
+    await press('Remove amount 1');
+    await press('Save habit');
+    expect(store.dashboard().trackers[0]?.target).toMatchObject({ steps: [5, 60] });
+  });
+
   it('should ask before deleting', async () => {
     const { button, fixture, store } = await open();
     button('Edit Stretch')?.click();

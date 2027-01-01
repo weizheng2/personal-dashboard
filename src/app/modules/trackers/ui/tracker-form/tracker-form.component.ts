@@ -62,11 +62,9 @@ export class TrackerForm {
   protected readonly kind = linkedSignal<TargetKind>(() => this.tracker()?.target.kind ?? 'check');
   protected readonly amount = linkedSignal(() => this.measured()?.amount ?? 30);
   protected readonly unit = linkedSignal(() => this.measured()?.unit ?? 'min');
-  /** One for each field, where 0 is an empty one. */
-  protected readonly steps = linkedSignal<readonly number[]>(() => {
-    const steps = this.measured()?.steps ?? [5];
-    return Array.from({ length: MAX_STEPS }, (_, index) => steps[index] ?? 0);
-  });
+  /** An empty field is 0. */
+  protected readonly steps = linkedSignal<readonly number[]>(() => this.measured()?.steps ?? [5]);
+  protected readonly maxSteps = MAX_STEPS;
   protected readonly status = linkedSignal<Status>(() => this.tracker()?.status ?? 'active');
   protected readonly timesPerWeek = linkedSignal(() => {
     const tracker = this.tracker();
@@ -91,6 +89,16 @@ export class TrackerForm {
     this.steps.update((steps) => steps.map((step, at) => (at === index ? amount : step)));
   }
 
+  protected addStep(): void {
+    this.steps.update((steps) => [...steps, 0]);
+    this.focusLast('.amount input');
+  }
+
+  protected removeStep(index: number): void {
+    this.steps.update((steps) => steps.filter((_, at) => at !== index));
+    this.focusLast('.amount input');
+  }
+
   protected renameCategory(index: number, name: string): void {
     this.categories.update((categories) =>
       categories.map((category, position) =>
@@ -105,10 +113,13 @@ export class TrackerForm {
 
   protected addCategory(): void {
     this.categories.update((categories) => [...categories, { name: '' }]);
+    this.focusLast('.category input');
+  }
+
+  private focusLast(selector: string): void {
     afterNextRender(
       () => {
-        const inputs =
-          this.element.nativeElement.querySelectorAll<HTMLInputElement>('.category input');
+        const inputs = this.element.nativeElement.querySelectorAll<HTMLInputElement>(selector);
         inputs[inputs.length - 1]?.focus();
       },
       { injector: this.injector },
