@@ -22,14 +22,17 @@ export class GoalLine {
     this.service.goals().flatMap((goal) => {
       const ratio = this.service.progress().get(goal.id)?.ratio ?? 0;
       if (ratio === 1) return [];
+      const isOnce = goal.measure.kind === 'once';
       const left = goal.due ? daysBetween(this.today(), goal.due) : -1;
+      const due = left < 0 ? '' : left === 0 ? 'Due today' : countOf(left, 'day');
       return [
         {
           id: goal.id,
           title: goal.title,
-          why: goal.whys.at(-1) ?? '',
-          percent: goal.measure.kind === 'once' ? null : Math.floor(ratio * 100),
-          left: left < 0 ? '' : left === 0 ? 'Due today' : `${countOf(left, 'day')} left`,
+          why: goal.whys.at(-1) ?? 'No why yet',
+          percent: isOnce ? null : Math.floor(ratio * 100),
+          due,
+          dueTitle: left > 0 ? `${due} left` : due,
         },
       ];
     }),
