@@ -24,12 +24,32 @@ article.once {
     'measure measure measure' auto / minmax(0, 1fr) auto auto;
 }
 
+/* A finished goal is one low row in the colour of what went well. */
+.finished {
+  border-color: var(--good-back);
+  background: color-mix(in srgb, var(--good-back) 32%, var(--card));
+}
+
+.finished .tick {
+  border-color: transparent;
+  background: var(--good-back);
+  color: var(--good);
+}
+
+.result {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
 article header {
   grid-area: name;
 }
 
 .edit {
   grid-area: edit;
+  align-self: start;
 }
 
 .measure {
@@ -123,6 +143,10 @@ app-confirm-button {
     align-items: baseline;
     gap: 0 var(--space-3);
     align-self: center;
+  }
+
+  .finished:not(.expanded) {
+    grid-template: 'name steps edit' auto / minmax(0, 1fr) auto auto;
   }
 
   .edit {

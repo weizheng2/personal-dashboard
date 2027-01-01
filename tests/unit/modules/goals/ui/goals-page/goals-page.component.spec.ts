@@ -16,15 +16,15 @@ async function open(dashboard = aDashboard()) {
 }
 
 describe('GoalsPage', () => {
-  it('should fill the bar as steps are ticked', async () => {
+  it('should fill the bar as steps are ticked, and be one row when finished', async () => {
     const { page, fixture } = await open();
     const done = () =>
       page.querySelector<HTMLElement>('.track > span')?.style.getPropertyValue('--done');
     expect(done()).toBe('50%');
     page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
     await fixture.whenStable();
-    expect(page.querySelector('.progress')?.textContent).toContain('Finished');
-    expect(done()).toBe('100%');
+    expect(page.querySelector('.finished .result')?.textContent.trim()).toBe('Done All 2 steps');
+    expect(page.querySelector('.track')).toBeNull();
   });
 
   it('should count down to the date until the goal is finished', async () => {
@@ -33,7 +33,7 @@ describe('GoalsPage', () => {
     expect(page.querySelector('.figures')?.textContent).toContain('10 days left, 9 Jan 2027');
     page.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
     await fixture.whenStable();
-    expect(page.querySelector('.figures')?.textContent).not.toContain('left');
+    expect(page.querySelector('article')?.textContent).not.toContain('left');
   });
 
   it('should show only the next step until the list is opened', async () => {

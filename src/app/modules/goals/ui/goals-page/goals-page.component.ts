@@ -47,12 +47,17 @@ export class GoalsPage {
         goal,
         percent: Math.floor(progress.ratio * 100),
         isOnce,
+        isFinished: progress.ratio === 1,
         due: goal.due && progress.ratio < 1 ? this.describeDue(goal.due) : '',
         ...this.describe(goal, progress),
         isExpanded,
         steps: isExpanded || isOnce ? steps : next ? [next] : [],
         hasMore: !isOnce && steps.length > (next ? 1 : 0),
-        stepCount: steps.length,
+        moreLabel: !isExpanded
+          ? `Show all ${steps.length} steps`
+          : next
+            ? 'Show only the next step'
+            : 'Hide the steps',
       };
     }),
   );
@@ -64,8 +69,7 @@ export class GoalsPage {
     if (measure.kind === 'once') return { text: '', hint: '' };
     if (measure.kind === 'steps') {
       if (total === 0) return { text: 'No steps yet', hint: '' };
-      const text =
-        ratio === 1 ? `Finished, all ${total} steps done` : `${done} of ${total} steps done`;
+      const text = ratio === 1 ? `All ${total} steps` : `${done} of ${total} steps done`;
       return { text, hint: '' };
     }
     const linked = linkedTrackers(measure.trackerIds, this.trackers());
@@ -78,7 +82,7 @@ export class GoalsPage {
     const pace =
       ratio < 1 && left > 7 ? `, ${describe(roundTo(((total - done) / left) * 7, 1))} a week` : '';
     return {
-      text: `${ratio === 1 ? 'Finished, ' : ''}${describe(done)} of ${describe(total)}`,
+      text: `${describe(done)} of ${describe(total)}`,
       hint:
         `${names}, since ${formatNearDay(measure.from, this.today())}` +
         (ratio < 1 ? `. ${describe(roundTo(total - done, 2))} to go${pace}` : ''),

@@ -28,11 +28,20 @@
             (confirmed)="remove(item.goal.id)"
           />
         } @else {
-          <article class="card" [class.once]="item.isOnce" [attr.data-goal]="item.goal.id">
+          <article
+            class="card"
+            [class.once]="item.isOnce"
+            [class.finished]="item.isFinished"
+            [class.expanded]="item.isExpanded"
+            [attr.data-goal]="item.goal.id"
+          >
             <header>
               <h2>{{ item.goal.title }}</h2>
               @if (item.goal.note) {
                 <p class="muted">{{ item.goal.note }}</p>
+              }
+              @if (item.isFinished && !item.isOnce) {
+                <p class="result small"><span class="tag good">Done</span> {{ item.text }}</p>
               }
             </header>
             <button
@@ -44,27 +53,29 @@
             >
               Edit
             </button>
-            <div class="measure">
-              @if (item.isOnce) {
-                @if (item.due) {
-                  <p class="due muted small">{{ item.due }}</p>
-                }
-              } @else {
-                <div class="bar">
-                  <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
-                  <span class="track"><span [style.--done.%]="item.percent"></span></span>
-                </div>
-                <div class="figures">
-                  <p class="progress">{{ item.text }}</p>
-                  @if (item.hint) {
-                    <p class="muted small">{{ item.hint }}</p>
-                  }
+            @if (!item.isFinished) {
+              <div class="measure">
+                @if (item.isOnce) {
                   @if (item.due) {
                     <p class="due muted small">{{ item.due }}</p>
                   }
-                </div>
-              }
-            </div>
+                } @else {
+                  <div class="bar">
+                    <p class="figure" aria-hidden="true">{{ item.percent }}%</p>
+                    <span class="track"><span [style.--done.%]="item.percent"></span></span>
+                  </div>
+                  <div class="figures">
+                    <p class="progress">{{ item.text }}</p>
+                    @if (item.hint) {
+                      <p class="muted small">{{ item.hint }}</p>
+                    }
+                    @if (item.due) {
+                      <p class="due muted small">{{ item.due }}</p>
+                    }
+                  </div>
+                }
+              </div>
+            }
             <div class="steps">
               @if (item.isOnce) {
                 @for (step of item.steps; track step.id) {
@@ -72,7 +83,6 @@
                     type="button"
                     class="button square tick"
                     title="Done"
-                    [class.primary]="step.done"
                     [attr.aria-pressed]="step.done"
                     [attr.aria-label]="'Done: ' + item.goal.title"
                     (click)="toggleStep(item.goal.id, step.id)"
@@ -105,11 +115,7 @@
                   [attr.aria-expanded]="item.isExpanded"
                   (click)="toggleExpanded(item.goal.id)"
                 >
-                  {{
-                    item.isExpanded
-                      ? 'Show only the next step'
-                      : 'Show all ' + item.stepCount + ' steps'
-                  }}
+                  {{ item.moreLabel }}
                   <span class="visually-hidden">of {{ item.goal.title }}</span>
                 </button>
               }
