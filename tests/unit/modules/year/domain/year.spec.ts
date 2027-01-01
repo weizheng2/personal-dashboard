@@ -1,4 +1,4 @@
-import { aDashboard, anEvent, aTracker, daysFrom, ticks } from '@tests/support/builders';
+import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import {
   daysLeftInYear,
@@ -12,12 +12,8 @@ const TODAY = localDate('2026-12-30');
 const YESTERDAY = localDate('2026-12-29');
 
 describe('dayScorer', () => {
-  it('should count trackers, but not events', () => {
-    const dashboard = aDashboard({
-      trackers: [aTracker()],
-      events: [anEvent({ date: TODAY })],
-    });
-    expect(dayScorer(dashboard, TODAY)(TODAY)).toEqual({ done: 0, total: 1 });
+  it('should count a daily tracker that is still open', () => {
+    expect(dayScorer(aDashboard(), TODAY)(TODAY)).toEqual({ done: 0, total: 1 });
   });
 
   it('should not count a daily tracker before the first day it was logged', () => {

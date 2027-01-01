@@ -9,7 +9,6 @@ import { LocalDate } from '@shared/domain/local-date';
 import { countOf } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
 import { UndoStep } from '@modules/goals/ui/undo-step/undo-step.component';
-import { CalendarCard } from '../calendar-card/calendar-card.component';
 import { DayCard } from '../day-card/day-card.component';
 import { DayHeader } from '../day-header/day-header.component';
 import { HabitCard } from '../habit-card/habit-card.component';
@@ -17,7 +16,7 @@ import { LastDays } from '../last-days/last-days.component';
 
 @Component({
   selector: 'app-today-page',
-  imports: [CalendarCard, DayCard, DayHeader, HabitCard, LastDays, RouterLink, UndoStep, YearGrid],
+  imports: [DayCard, DayHeader, HabitCard, LastDays, RouterLink, UndoStep, YearGrid],
   templateUrl: './today-page.component.html',
   styleUrl: './today-page.component.css',
 })

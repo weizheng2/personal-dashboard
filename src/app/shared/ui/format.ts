@@ -34,12 +34,6 @@ export function formatPercent(share: number | null): string {
   return share === null ? '–' : `${Math.round(share * 100)}%`;
 }
 
-/** `17:05`, from minutes since midnight. */
-export function formatTime(minute: number): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(Math.floor(minute / 60) % 24)}:${pad(minute % 60)}`;
-}
-
 /** "Today", "Friday" within the coming week, or "12 Jun". */
 export function formatNearDay(day: LocalDate, today: LocalDate): string {
   const distance = daysBetween(today, day);

@@ -1,6 +1,6 @@
 # 009: Changing one day of a repeating event
 
-Status: accepted, 2026-12-31
+Status: replaced by [ADR-013](013-no-calendar.md), 2027-01-01
 
 ## Context
 

@@ -1,4 +1,3 @@
-import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { Balance } from '@modules/progress/domain/week-plan';
 import { DayLog } from '@modules/today/domain/day-log';
@@ -125,13 +124,6 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         measure: { kind: 'once', done: false },
       },
     ],
-    events: [
-      event('walk', 'Morning walk', today, 7 * 60, 45, 'daily'),
-      event('pottery', 'Pottery class', addDays(monday, 1), 18 * 60 + 30, 120, 'weekly'),
-      event('market', 'Farmers market', addDays(monday, 5), 10 * 60, 90, 'weekly'),
-      event('lunch', 'Lunch in the park', today, 13 * 60, 60, 'never'),
-      event('film', 'Film night', addDays(monday, 4), 20 * 60, 150, 'never'),
-    ],
     days: Array.from({ length: 60 }, (_, index) => sampleDay(today, 60 - index)),
     weeks: [6, 5, 4, 3, 2, 1].map((weeksAgo) => ({
       monday: addDays(monday, -7 * weeksAgo),
@@ -172,26 +164,6 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
     categories: [],
     entries: [],
     ...details,
-  };
-}
-
-function event(
-  id: string,
-  title: string,
-  date: LocalDate,
-  start: number,
-  minutes: number,
-  repeat: CalendarEvent['repeat'],
-): CalendarEvent {
-  return {
-    id: `sample-event-${id}`,
-    title,
-    date,
-    start,
-    minutes,
-    repeat,
-    skippedDays: [],
-    until: null,
   };
 }
 

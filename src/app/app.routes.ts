@@ -21,17 +21,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('@modules/goals/ui/goals-page/goals-page.component').then((m) => m.GoalsPage),
   },
-  { path: 'calendar', pathMatch: 'full', redirectTo: 'calendar/week' },
-  {
-    path: 'calendar/:kind',
-    canMatch: [isPeriod],
-    canActivate: [readableDataGuard],
-    title: 'Calendar · My dashboard',
-    loadComponent: () =>
-      import('@modules/calendar/ui/calendar-page/calendar-page.component').then(
-        (m) => m.CalendarPage,
-      ),
-  },
   { path: 'progress', pathMatch: 'full', redirectTo: 'progress/week' },
   {
     path: 'progress/:kind',

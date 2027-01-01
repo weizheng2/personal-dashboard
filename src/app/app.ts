@@ -5,7 +5,7 @@ import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
 import { YearService } from '@modules/year/application/year.service';
 
-const CLOCK_INTERVAL = 5_000;
+const CLOCK_INTERVAL = 60_000;
 
 @Component({
   selector: 'app-root',
@@ -37,7 +37,6 @@ export class App {
     },
     { path: '/progress', label: 'Progress', icon: 'M4 20v-6M9.3 20V9M14.7 20v-8M20 20V4' },
     { path: '/goals', label: 'Goals', icon: 'M5 21V4M5 4.5h13l-3 4.250 3 4.250H5' },
-    { path: '/calendar', label: 'Calendar', icon: 'M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7' },
   ];
 
   constructor() {

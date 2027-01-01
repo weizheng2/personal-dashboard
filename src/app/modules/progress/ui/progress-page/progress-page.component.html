@@ -1,11 +1,5 @@
 <div class="page">
-  <app-period-header
-    [kind]="kind()"
-    path="/progress"
-    [today]="today()"
-    [hasFuture]="false"
-    [(day)]="day"
-  />
+  <app-period-header [kind]="kind()" path="/progress" [today]="today()" [(day)]="day" />
 
   <div class="main" [class.wide]="kind() === 'year'">
     <app-weekly-review [kind]="kind()" [first]="first()" />

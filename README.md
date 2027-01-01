@@ -2,20 +2,19 @@
 
 A dashboard and tracker for your days, habits and goals, built with Angular. It is local-first: there is no backend, account or analytics, and everything stays in your browser.
 
-![The Today page in dark mode, with a painting and a quote above the habits, the year, a graph, events and goals](docs/images/today.webp)
+![The Today page in dark mode, with a painting and a quote above the habits, the year, a graph and goals](docs/images/today.webp)
 
 ## Pages
 
-- **Today:** a painting and a quote for the day, the habits in focus, the rest in small cards, the year so far, a graph of the last 14 days, a score and recap of each day, events and the next step of each goal.
+- **Today:** a painting and a quote for the day, the habits in focus, the rest in small cards, the year so far, a graph of the last 14 days, a score and recap of each day, and the next step of each goal.
 - **Progress:** every habit against every day of a week, month or year, how much you kept compared with the one before, time by category, and a score for each day. Any past day can be corrected. Habits are added, edited and put in order here: a tick, a minimum or a limit, every day or some days a week. A weekly review of eight parts of life is averaged by month and year.
 - **Goals:** a picture that fills with colour as you finish steps, as your habits add up, or when you do it once.
-- **Calendar:** a week where you drag to add, move or resize an event, and a view of the month or year.
 
 Settings has ten colours, each a family of four hues with its own painting, in light and dark mode.
 
-| Progress | Goals | Calendar |
-| --- | --- | --- |
-| ![The Progress page, with a weekly review and a row of boxes for each habit](docs/images/progress.webp) | ![The Goals page, with pictures that fill with colour](docs/images/goals.webp) | ![The Calendar page, with a timetable of the week](docs/images/calendar.webp) |
+| Progress                                                                                                | Goals                                                                          |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ![The Progress page, with a weekly review and a row of boxes for each habit](docs/images/progress.webp) | ![The Goals page, with pictures that fill with colour](docs/images/goals.webp) |
 
 The pictures show the sample data.
 

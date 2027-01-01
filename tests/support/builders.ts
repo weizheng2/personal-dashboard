@@ -1,4 +1,3 @@
-import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { Dashboard, EMPTY_DASHBOARD } from '@modules/dashboard/domain/dashboard';
 import { Goal } from '@modules/goals/domain/goal';
 import { Entry, Tracker } from '@modules/trackers/domain/tracker';
@@ -43,20 +42,6 @@ export function aGoal(overrides: Partial<Goal> = {}): Goal {
 
 export function aDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
   return { ...EMPTY_DASHBOARD, trackers: [aTracker()], goals: [aGoal()], ...overrides };
-}
-
-export function anEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
-  return {
-    id: 'event-1',
-    title: 'Swim',
-    date: localDate('2026-12-30'),
-    start: 540,
-    minutes: 60,
-    repeat: 'never',
-    skippedDays: [],
-    until: null,
-    ...overrides,
-  };
 }
 
 export function days(...values: string[]): LocalDate[] {

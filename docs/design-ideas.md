@@ -10,7 +10,6 @@ Ideas from other design systems, sites and repositories. Nothing here is decided
 | Small gaps join, big gaps separate                                                                         | 4–8px within a group and 16–24px between groups, with fewer lines and boxes                                   | Astryx           |
 | A few fixed screen sizes                                                                                   | Three or four instead of the five in use (24, 40, 48, 60 and 72rem)                                           | Astryx           |
 | Named speeds for motion                                                                                    | Variables such as `--fast` and `--slow` instead of 150, 400 and 600ms typed by hand                           | Astryx           |
-| Bottom sheet, a panel that slides up                                                                       | The event form of the calendar on a phone                                                                     | Astryx           |
 | Squint test: blur your eyes, and the most important thing should still stand out                           | A check for every page                                                                                        | Astryx           |
 | Two screen sizes in `rem`, and a third only where the content breaks                                       | 40 and 60rem as the main two, which goes with the Astryx idea above                                           | Hallmark         |
 | Three speeds: 120ms to press, 220ms for hover and menus, 420ms for panels; leaving is faster than arriving | Values for the named speeds above                                                                             | Hallmark         |
@@ -18,7 +17,6 @@ Ideas from other design systems, sites and repositories. Nothing here is decided
 | One thing that stands out in a graph, and the rest neutral                                                 | The graphs of Today and Progress                                                                              | Hallmark         |
 | Twice as much space above a heading as below it                                                            | Headings that clearly belong to what follows                                                                  | Hallmark         |
 | `viewport-fit=cover` with the safe area                                                                    | The bottom bar already asks for the safe area, but the page doesn't turn it on; check on the phone            | Hallmark         |
-| No card inside a card                                                                                      | On a phone, the event form is a card inside the card of the timetable; on a computer it floats, which is fine | Hallmark checker |
 | Disabled choices that look disabled                                                                        | In Settings, the theme and colour choices look the same when saved data can't be read and they are turned off | Hallmark checker |
 
 ## Looked at and left out

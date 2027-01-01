@@ -1,4 +1,4 @@
-import { aDashboard, aGoal, anEvent, aTracker, days, ticks } from '@tests/support/builders';
+import { aDashboard, aGoal, aTracker, days, ticks } from '@tests/support/builders';
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
@@ -16,7 +16,6 @@ describe('parseDashboard', () => {
           entries: [{ date: localDate('2026-12-30'), categoryId: 'home', amount: 1.5 }],
         }),
       ],
-      events: [anEvent(), anEvent({ id: 'all-day', start: null })],
       days: [
         { date: localDate('2026-12-29'), score: 7, recap: 'Good' },
         emptyDay(localDate('2026-12-30')),
@@ -34,6 +33,11 @@ describe('parseDashboard', () => {
       days: [{ date: '2026-12-30', priorities: [] }],
       goals: [{ ...goal, steps: measure.kind === 'steps' ? measure.steps : [] }],
     };
+    expect(parseDashboard(old)).toEqual(aDashboard());
+  });
+
+  it('should drop the events of version 11 and keep the rest', () => {
+    const old = { ...aDashboard(), version: 11, events: [{ id: 'event-1', title: 'Swim' }] };
     expect(parseDashboard(old)).toEqual(aDashboard());
   });
 
@@ -88,7 +92,6 @@ describe('parseDashboard', () => {
         ],
       }),
     ],
-    ['an event after midnight', aDashboard({ events: [anEvent({ start: 1440 })] })],
     [
       'a week that starts on a Tuesday',
       aDashboard({ weeks: [{ monday: localDate('2026-12-29'), balance: UNRATED }] }),

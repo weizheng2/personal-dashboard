@@ -30,16 +30,6 @@
       <dd>{{ left() || 'Nothing, that was all' }}</dd>
     </div>
   }
-  <div class="next">
-    <dt>Next</dt>
-    <dd>
-      @if (next(); as event) {
-        <strong>{{ event.title }}</strong>&ngsp;<span class="muted">{{ event.when }}</span>
-      } @else {
-        Nothing else booked
-      }
-    </dd>
-  </div>
   @if (why(); as tracker) {
     <div class="why">
       <dt>Why {{ tracker.name }}</dt>

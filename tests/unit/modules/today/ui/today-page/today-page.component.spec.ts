@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
-import { aDashboard, anEvent, aTracker, days, ticks } from '@tests/support/builders';
+import { aDashboard, aTracker, days, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
 import { quoteOn } from '@modules/today/domain/quote';
@@ -30,13 +30,6 @@ describe('TodayPage', () => {
     await fixture.whenStable();
     expect(mark?.getAttribute('aria-pressed')).toBe('true');
     expect(page.querySelector('app-habit-card')?.textContent).toContain('1 day in a row');
-  });
-
-  it('should put the events of today on the calendar', async () => {
-    const { page } = await open(aDashboard({ events: [anEvent({ start: 15 * 60 })] }));
-    const rows = [...page.querySelectorAll('app-calendar-card li')];
-    expect(rows.map((row) => row.querySelector('.time')?.textContent)).toEqual(['15:00']);
-    expect(page.querySelector('.next')?.textContent).toContain('in 40 min');
   });
 
   it('should add a step or the whole minimum to a habit in focus', async () => {

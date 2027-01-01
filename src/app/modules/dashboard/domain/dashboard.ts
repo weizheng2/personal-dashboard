@@ -1,10 +1,9 @@
-import { CalendarEvent } from '@modules/calendar/domain/calendar-event';
 import { DayLog } from '@modules/today/domain/day-log';
 import { Goal } from '@modules/goals/domain/goal';
 import { Tracker } from '@modules/trackers/domain/tracker';
 import { WeekPlan } from '@modules/progress/domain/week-plan';
 
-export const DASHBOARD_VERSION = 11;
+export const DASHBOARD_VERSION = 12;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -30,7 +29,6 @@ export interface Dashboard {
   readonly accent: Accent;
   readonly trackers: readonly Tracker[];
   readonly goals: readonly Goal[];
-  readonly events: readonly CalendarEvent[];
   readonly days: readonly DayLog[];
   readonly weeks: readonly WeekPlan[];
 }
@@ -41,7 +39,6 @@ export const EMPTY_DASHBOARD: Dashboard = {
   accent: 'ember',
   trackers: [],
   goals: [],
-  events: [],
   days: [],
   weeks: [],
 };

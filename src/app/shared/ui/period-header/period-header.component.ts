@@ -16,8 +16,6 @@ export class PeriodHeader {
   /** The path of the page, such as `/progress`. */
   readonly path = input.required<string>();
   readonly today = input.required<LocalDate>();
-  /** Whether there is anything to see after today. */
-  readonly hasFuture = input(true);
   /** Any day of the period shown. It is today whenever today is in it. */
   readonly day = model.required<LocalDate>();
 
@@ -33,9 +31,7 @@ export class PeriodHeader {
   protected readonly year = computed(() =>
     this.kind() === 'year' ? '' : daysOf(this.kind(), this.first()).at(-1)?.slice(0, 4),
   );
-  protected readonly isLast = computed(
-    () => !this.hasFuture() && this.first() === startOf(this.kind(), this.today()),
-  );
+  protected readonly isLast = computed(() => this.first() === startOf(this.kind(), this.today()));
 
   protected move(amount: -1 | 1): void {
     const first = shiftPeriod(this.kind(), this.first(), amount);

@@ -1,4 +1,3 @@
-import { CalendarEvent, MINUTES_PER_DAY, REPEATS } from '@modules/calendar/domain/calendar-event';
 import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GOAL_PICTURES, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
@@ -32,7 +31,6 @@ export function parseDashboard(value: unknown): Dashboard {
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
     trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
-    events: withIds(source['events'], 'events', parseEvent),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
   };
@@ -53,6 +51,8 @@ function upgrade(source: Source): Source {
     });
     return upgrade({ ...source, version: 11, goals });
   }
+  // The calendar is gone (ADR-013), and unknown properties are left out.
+  if (source['version'] === 11) return upgrade({ ...source, version: 12 });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -118,10 +118,6 @@ function parseSchedule(value: unknown, path: string): Schedule {
   }
 }
 
-function parseDays(value: unknown, path: string): LocalDate[] {
-  return [...new Set(each(value, path, day))].sort();
-}
-
 function parseGoal(value: unknown, path: string): Goal {
   const source = object(value, path);
   return {
@@ -159,21 +155,6 @@ function parseStep(value: unknown, path: string): GoalStep {
     id: text(source['id'], `${path}.id`),
     title: text(source['title'], `${path}.title`),
     done: bool(source['done'], `${path}.done`),
-  };
-}
-
-function parseEvent(value: unknown, path: string): CalendarEvent {
-  const source = object(value, path);
-  const start = source['start'];
-  return {
-    id: text(source['id'], `${path}.id`),
-    title: text(source['title'], `${path}.title`),
-    date: day(source['date'], `${path}.date`),
-    start: start === null ? null : number(start, `${path}.start`, 0, MINUTES_PER_DAY - 1),
-    minutes: number(source['minutes'], `${path}.minutes`, 1, MINUTES_PER_DAY),
-    repeat: oneOf(REPEATS, source['repeat'], `${path}.repeat`),
-    skippedDays: parseDays(source['skippedDays'], `${path}.skippedDays`),
-    until: source['until'] === null ? null : day(source['until'], `${path}.until`),
   };
 }
 
