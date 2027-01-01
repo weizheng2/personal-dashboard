@@ -96,13 +96,13 @@ describe('ProgressPage', () => {
       entries: [{ date: localDate('2026-12-29'), categoryId: 'physics', amount: 10 }],
     });
     const { page, fixture, box } = await open(aDashboard({ trackers: [tracker] }));
-    const chosen = () => page.querySelector('.category[aria-pressed=true]')?.textContent;
+    const chosen = () => page.querySelector('select')?.value;
     box(0, '2026-12-29')?.click();
     await fixture.whenStable();
-    expect(chosen()).toContain('Physics');
+    expect(chosen()).toBe('physics');
     page.querySelector<HTMLButtonElement>('app-tracker-log .more')?.click();
     await fixture.whenStable();
-    expect(chosen()).toContain('Physics');
+    expect(chosen()).toBe('physics');
     expect(page.querySelector<HTMLInputElement>('app-tracker-log input')?.value).toBe('25');
   });
 

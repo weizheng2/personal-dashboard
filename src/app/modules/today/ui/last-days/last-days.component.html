@@ -2,12 +2,6 @@
   <h2>Last 14 days</h2>
   <a class="small" routerLink="/progress">Progress</a>
 </div>
-<div class="shown small">
-  @if (shown(); as day) {
-    <p>{{ day.text }}</p>
-    <p class="muted">{{ day.recap }}</p>
-  }
-</div>
 <div class="chart">
   <div class="scale muted" aria-hidden="true">
     <span>10</span>
@@ -30,7 +24,8 @@
     @for (day of days(); track day.date) {
       <button
         type="button"
-        [class.shown-day]="day.date === shown()?.date"
+        [class.shown-day]="day.date === shown()"
+        [title]="day.title"
         [attr.aria-label]="day.text"
         [attr.aria-pressed]="day.date === chosen()"
         [attr.data-day]="day.date"

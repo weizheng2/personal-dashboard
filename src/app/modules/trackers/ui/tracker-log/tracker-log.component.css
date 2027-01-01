@@ -7,6 +7,25 @@ strong {
   color: var(--ink);
 }
 
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+select.input {
+  width: auto;
+  max-width: 100%;
+  min-height: 2rem;
+  padding-left: var(--space-2);
+  border-color: var(--line);
+  background-color: transparent;
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
 .stepper {
   display: grid;
   grid-template-columns: auto minmax(3rem, 1fr);
@@ -23,26 +42,6 @@ strong {
 .large .more {
   width: auto;
   font-size: var(--text-body);
-}
-
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.category {
-  min-height: 2rem;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: none;
-}
-
-.category[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--soft);
-  font-weight: 600;
 }
 
 /* The buttons beside it do the same as the browser's own arrows. */

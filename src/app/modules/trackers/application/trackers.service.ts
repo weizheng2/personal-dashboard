@@ -1,14 +1,16 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
   changeTracker,
+  COLUMNS,
   entryAmount,
   isDueOn,
   isKeptOn,
   isOpenOn,
+  MIN_COLUMNS,
+  nextTone,
   scheduleOf,
   setAmount,
   toggleDay,
-  toneAt,
   Tracker,
   TrackerDetails,
 } from '../domain/tracker';
@@ -29,16 +31,10 @@ export class TrackersService {
   private readonly today = inject(TodayService).today;
 
   readonly trackers = computed(() => this.store.dashboard().trackers);
-  /** Which hue of the colour family each one has, by its place in the list. */
-  readonly tones = computed(
-    () => new Map(this.trackers().map(({ id }, index) => [id, toneAt(index)])),
-  );
-  /** What Today asks for, the focus first. */
-  readonly current = computed(() =>
-    (['focus', 'active'] as const).flatMap((status) =>
-      this.trackers().filter((tracker) => tracker.status === status),
-    ),
-  );
+  /** Which hue of the colour family each one has. */
+  readonly tones = computed(() => new Map(this.trackers().map(({ id, tone }) => [id, tone])));
+  /** What Today asks for. */
+  readonly current = computed(() => this.trackers().filter(({ status }) => status !== 'paused'));
   readonly progress = computed(() => this.progressOn(this.today()));
 
   /** A past day only asks for what was already being logged. */
@@ -86,7 +82,7 @@ export class TrackersService {
     if (!draft.name.trim()) return;
     await this.change((trackers) => [
       ...trackers,
-      { id: newId(), entries: [], ...fromDraft(draft) },
+      { id: newId(), tone: nextTone(trackers), columns: null, entries: [], ...fromDraft(draft) },
     ]);
   }
 
@@ -108,6 +104,16 @@ export class TrackersService {
       const others = trackers.filter((tracker) => tracker !== moved);
       return [...others.slice(0, index), moved, ...others.slice(index)];
     });
+  }
+
+  /** How wide it is on Today. */
+  async resize(id: string, columns: number): Promise<void> {
+    const allowed = Math.max(MIN_COLUMNS, Math.min(COLUMNS, Math.round(columns)));
+    await this.changeOne(id, (tracker) => ({ ...tracker, columns: allowed }));
+  }
+
+  async resetSizes(): Promise<void> {
+    await this.change((trackers) => trackers.map((tracker) => ({ ...tracker, columns: null })));
   }
 
   private changeOne(id: string, change: (tracker: Tracker) => Tracker): Promise<void> {

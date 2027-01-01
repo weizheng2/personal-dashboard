@@ -12,7 +12,7 @@
   align-content: end;
   gap: var(--space-4);
   min-height: 11rem;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem var(--space-4);
   background: var(--shade);
   color: #fff;
 }
@@ -60,8 +60,22 @@ figcaption {
   font-size: var(--text-large);
 }
 
-dl {
+.strip {
+  display: grid;
+  gap: var(--space-3);
   padding: var(--space-4) 1.25rem;
+}
+
+.tools {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tools:empty {
+  display: none;
+}
+
+dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3) var(--space-5);
@@ -113,7 +127,7 @@ dd {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
     gap: var(--space-6);
-    padding: var(--space-5);
+    padding: var(--space-5) var(--space-5) var(--space-3);
   }
 
   .scene::before {
@@ -127,9 +141,29 @@ dd {
     text-align: right;
   }
 
-  dl {
-    grid-template-columns: auto repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
+  .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
     padding: var(--space-3) var(--space-5);
+  }
+
+  .tools {
+    flex: none;
+  }
+
+  /* Each as wide as its text, from the left. */
+  dl {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  dl > * {
+    max-width: 32rem;
+  }
+
+  .done {
+    flex: none;
   }
 }

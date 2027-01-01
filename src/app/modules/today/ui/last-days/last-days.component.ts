@@ -35,13 +35,14 @@ export class LastDays {
       const { score, recap } = this.logs.on(date);
       const { done, total } = this.year.on(date);
       const name = formatNearDay(date, this.today());
+      const text = `${name}: ${score === null ? 'no score' : `score ${score}`}, ${done} of ${total} habits`;
       return {
         date,
         number: Number(date.slice(8)),
         score: score === null ? null : (score / MAX_SCORE) * 100,
         habits: total === 0 ? null : (done / total) * 100,
-        text: `${name}: ${score === null ? 'no score' : `score ${score}`}, ${done} of ${total} habits`,
-        recap,
+        text,
+        title: recap ? `${text}\n${recap}` : text,
       };
     }),
   );
@@ -57,9 +58,6 @@ export class LastDays {
   });
 
   protected readonly pointed = signal<LocalDate | null>(null);
-  /** The day pointed at, the one that is open, or yesterday. */
-  protected readonly shown = computed(() => {
-    const date = this.pointed() ?? this.chosen() ?? addDays(this.today(), -1);
-    return this.days().find((day) => day.date === date) ?? null;
-  });
+  /** The day pointed at, or the one that is open. */
+  protected readonly shown = computed(() => this.pointed() ?? this.chosen());
 }

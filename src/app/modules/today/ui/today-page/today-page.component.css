@@ -7,52 +7,18 @@ aside {
   min-width: 0;
 }
 
-.focused,
-.others {
-  display: grid;
-  gap: var(--space-4);
-}
-
-/* The small ones go beside the ones in focus when they fit, and under them when they don't. */
-.habits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.habits > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* A card is laid out by its own width, which can be changed. */
-.focused li {
-  position: relative;
-  container-type: inline-size;
-}
-
-.focused {
-  flex: 1 1 calc(var(--count) * (var(--width) + var(--space-4)) - var(--space-4));
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width)), 1fr));
-}
-
-.edge {
-  display: none;
-}
-
-/* Two beside each other on a phone. They take what is left. */
-.others {
-  flex: 1000 1 calc(var(--columns) * (12.5rem + var(--space-3)) - var(--space-3));
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--space-3);
-}
-
 app-year-grid {
   --grid-gap: 2px;
 }
 
 .past .card {
   padding-block: var(--space-4);
+}
+
+app-day-header .button {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text-small);
 }
 
 .past {
@@ -90,48 +56,8 @@ a {
 }
 
 @media (min-width: 48rem) {
-  .others {
-    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
-  }
-
-  .focused.sized {
-    flex-grow: 0;
-    grid-template-columns: repeat(auto-fill, min(100%, var(--width)));
-  }
-
-  /* In the gap beside the card. */
-  .edge {
-    position: absolute;
-    inset: 0 calc(-1 * var(--space-4)) 0 auto;
-    display: grid;
-    place-items: center;
-    width: var(--space-4);
-    cursor: ew-resize;
-    touch-action: none;
-  }
-
-  .edge::before {
-    content: '';
-    width: 0.25rem;
-    height: 2rem;
-    border-radius: 1rem;
-    background: var(--control);
-    opacity: 0.4;
-    transition: opacity 150ms;
-  }
-
-  .edge:is(:focus-visible, :active)::before {
-    opacity: 1;
-  }
-
   aside {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  }
-}
-
-@media (hover: hover) {
-  .edge:hover::before {
-    opacity: 1;
   }
 }
 

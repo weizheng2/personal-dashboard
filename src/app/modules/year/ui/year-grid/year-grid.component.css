@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-rows: 1.25rem repeat(7, auto) 1.75rem;
-  grid-template-columns: repeat(27, minmax(0, 1fr));
+  grid-template-columns: auto repeat(27, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -13,6 +13,17 @@
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1;
+}
+
+/* Without a height, so that the rows keep that of a box. */
+.weekday {
+  grid-column: 1;
+  align-self: center;
+  height: 0;
+  padding-right: var(--space-1);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 0;
 }
 
 .day {
@@ -42,13 +53,14 @@
   background: var(--heat-4);
 }
 
+/* Inside, so that it is as large as the others. */
 .today {
   outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
 }
 
 .future {
-  border: 1px solid var(--line);
-  background: none;
+  background: var(--box-soft);
 }
 
 .legend {
@@ -74,8 +86,12 @@
 @media (min-width: 48rem) {
   .grid {
     grid-template-rows: 1.25rem;
-    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    grid-template-columns: auto repeat(var(--weeks), minmax(0, 1fr));
     gap: var(--grid-gap, 3px);
+  }
+
+  .weekday.second {
+    display: none;
   }
 
   .month {

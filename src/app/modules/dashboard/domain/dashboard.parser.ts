@@ -1,11 +1,4 @@
-import {
-  ACCENTS,
-  Dashboard,
-  DASHBOARD_VERSION,
-  MAX_HABIT_WIDTH,
-  MIN_HABIT_WIDTH,
-  THEMES,
-} from './dashboard';
+import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
@@ -14,12 +7,16 @@ import {
   byDate,
   Category,
   Entry,
+  COLUMNS,
   MAX_AMOUNT,
+  MIN_COLUMNS,
   Schedule,
   scheduleOf,
   STATUSES,
   Target,
   TARGET_KINDS,
+  toneAt,
+  TONES,
   Tracker,
 } from '@modules/trackers/domain/tracker';
 
@@ -36,10 +33,6 @@ export function parseDashboard(value: unknown): Dashboard {
     version: DASHBOARD_VERSION,
     theme: oneOf(THEMES, source['theme'], 'theme'),
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
-    habitWidth:
-      source['habitWidth'] === null
-        ? null
-        : number(source['habitWidth'], 'habitWidth', MIN_HABIT_WIDTH, MAX_HABIT_WIDTH),
     trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
@@ -64,8 +57,17 @@ function upgrade(source: Source): Source {
   }
   // The calendar is gone (ADR-013), and unknown properties are left out.
   if (source['version'] === 11) return upgrade({ ...source, version: 12 });
-  // Goals lost their picture, and the habits in focus got a width.
-  if (source['version'] === 12) return upgrade({ ...source, version: 13, habitWidth: null });
+  // Goals lost their picture.
+  if (source['version'] === 12) return upgrade({ ...source, version: 13 });
+  // Each habit got a hue and a width of its own, and Today no longer puts the ones in focus first by itself.
+  if (source['version'] === 13) {
+    const trackers = each(source['trackers'], 'trackers', object).map((tracker, index) => {
+      return { ...tracker, tone: toneAt(index), columns: null };
+    });
+    const isInFocus = ({ status }: Source) => status === 'focus';
+    const sorted = [...trackers.filter(isInFocus), ...trackers.filter((t) => !isInFocus(t))];
+    return upgrade({ ...source, version: 14, trackers: sorted });
+  }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -93,6 +95,11 @@ function parseTracker(value: unknown, path: string): Tracker {
     target: parseTarget(source['target'], `${path}.target`),
     schedule: parseSchedule(source['schedule'], `${path}.schedule`),
     status: oneOf(STATUSES, source['status'], `${path}.status`),
+    tone: number(source['tone'], `${path}.tone`, 1, TONES),
+    columns:
+      source['columns'] === null
+        ? null
+        : number(source['columns'], `${path}.columns`, MIN_COLUMNS, COLUMNS),
     categories,
     entries: unique(entries, keyOf, `${path}.entries`).sort(byDate),
   };

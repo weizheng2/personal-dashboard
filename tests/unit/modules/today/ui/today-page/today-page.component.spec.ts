@@ -55,15 +55,14 @@ describe('TodayPage', () => {
       ],
     });
     const { page, fixture } = await open(aDashboard({ trackers: [tracker] }));
-    const categories = () =>
-      [...page.querySelectorAll<HTMLButtonElement>('.category')].map((b) =>
-        b.textContent.replace(/\s+/g, ' ').trim(),
-      );
     const more = [...page.querySelectorAll<HTMLButtonElement>('.more')];
     expect(more.map((button) => button.textContent.trim())).toEqual(['+5', '+10', '+30']);
     more[2]?.click();
     await fixture.whenStable();
-    page.querySelectorAll<HTMLButtonElement>('.category')[1]?.click();
+    const category = page.querySelector('select');
+    if (!category) throw new Error('The categories are missing');
+    category.value = 'art';
+    category.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     const field = page.querySelector<HTMLInputElement>('.stepper input');
     if (!field) throw new Error('The field is missing');
@@ -74,24 +73,44 @@ describe('TodayPage', () => {
     };
     await type('70');
     expect(field.value).toBe('1h10');
-    expect(categories()).toEqual(['Maths 30 min', 'Art 1 h 10 min', 'Other']);
+    expect(page.querySelector('.split')?.textContent).toBe('Maths 30 min, Art 1 h 10 min');
     expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 40 min of 30 min');
     await type('a while');
     expect(field.value).toBe('1h10');
   });
 
-  it('should change the width of the habits in focus with the keyboard, within limits', async () => {
-    const { page, fixture } = await open(aDashboard({ trackers: [aTracker({ status: 'focus' })] }));
-    const edge = page.querySelector('[role=separator]');
-    const press = async (key: string) => {
-      edge?.dispatchEvent(new KeyboardEvent('keydown', { key }));
+  it('should move and resize habits while editing, with the keyboard too', async () => {
+    const trackers = [
+      aTracker({ id: 'a', name: 'Study', status: 'focus' }),
+      aTracker({ id: 'b', name: 'Read' }),
+    ];
+    const { page, fixture } = await open(aDashboard({ trackers }));
+    document.body.append(page);
+    const names = () =>
+      [...page.querySelectorAll('app-habit-card .name')].map((n) => n.textContent);
+    const press = async (selector: string, key: string) => {
+      page.querySelector(selector)?.dispatchEvent(new KeyboardEvent('keydown', { key }));
       await fixture.whenStable();
-      return edge?.getAttribute('aria-valuenow');
     };
-    expect(await press('ArrowLeft')).toBe('24');
-    expect(await press('Home')).toBe('18');
-    expect(await press('ArrowLeft')).toBe('18');
-    expect(await press('Enter')).toBe('25');
+    const click = async (text: string) => {
+      [...page.querySelectorAll('button')].find((b) => b.textContent.trim() === text)?.click();
+      await fixture.whenStable();
+    };
+    expect(page.querySelector('.mover, .edge')).toBeNull();
+    await click('Edit habits');
+    await press('[data-habit=a] .mover', 'ArrowRight');
+    expect(names()).toEqual(['Read', 'Study']);
+    expect(document.activeElement).toBe(page.querySelector('[data-habit=a] .mover'));
+
+    const width = () => page.querySelector('[data-habit=b] .edge')?.getAttribute('aria-valuenow');
+    const before = Number(width());
+    await press('[data-habit=b] .edge', 'ArrowLeft');
+    expect(width()).toBe(String(before - 1));
+    await click('Reset sizes');
+    expect(width()).toBe(String(before));
+    await click('Done');
+    expect(page.querySelector('.mover, .edge')).toBeNull();
+    page.remove();
   });
 
   it('should score the day, take the score back and copy the recap', async () => {
@@ -127,7 +146,7 @@ describe('TodayPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('should ask for the focus first and leave out what is paused', async () => {
+  it('should show the habits in their own order and leave out what is paused', async () => {
     const { page } = await open(
       aDashboard({
         trackers: [
@@ -140,9 +159,9 @@ describe('TodayPage', () => {
     const names = [...page.querySelectorAll('app-habit-card .name')].map(
       (name) => name.textContent,
     );
-    expect(names).toEqual(['Study', 'Read']);
+    expect(names).toEqual(['Read', 'Study']);
     expect(page.querySelector('.large .name')?.textContent).toBe('Study');
-    expect(page.querySelector('.left dd')?.textContent).toBe('Study, Read');
+    expect(page.querySelector('.left dd')?.textContent).toBe('Read, Study');
   });
 
   it('should move on to the next step with an empty box', async () => {
@@ -174,8 +193,8 @@ describe('TodayPage', () => {
     expect(page.querySelector('.undo')).toBeNull();
   });
 
-  it('should show how the last days went, with the recap of the one pointed at', async () => {
-    const { page, fixture } = await open(
+  it('should show how the last days went, with the recap of each', async () => {
+    const { page } = await open(
       aDashboard({
         trackers: [aTracker({ entries: ticks(days('2026-12-27', '2026-12-29')) })],
         days: [
@@ -185,16 +204,12 @@ describe('TodayPage', () => {
       }),
     );
     const chart = page.querySelector('app-last-days');
-    const shown = () => chart?.querySelector('.shown')?.textContent.trim();
     expect(chart?.querySelectorAll('button')).toHaveLength(14);
-    expect(shown()).toBe('Yesterday: no score, 1 of 1 habitsSun');
     const day = chart?.querySelector('[data-day="2026-12-27"]');
     expect(day?.querySelector<HTMLElement>('.dot.score')?.style.bottom).toBe('65%');
     // One day with a score, then a gap: nothing to draw a line to.
     expect(chart?.querySelector('path.score')?.getAttribute('d')).toBe('M10.5 35');
-    day?.dispatchEvent(new Event('pointerenter'));
-    await fixture.whenStable();
-    expect(shown()).toBe('27 Dec: score 6.5, 1 of 1 habitsRain');
+    expect(day?.getAttribute('title')).toBe('27 Dec: score 6.5, 1 of 1 habits\nRain');
   });
 
   it('should change the score of yesterday and go back to today', async () => {

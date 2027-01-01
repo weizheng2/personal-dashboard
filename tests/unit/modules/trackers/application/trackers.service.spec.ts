@@ -93,7 +93,7 @@ describe('TrackersService', () => {
     expect(ids()).toEqual(['d', 'b', 'a', 'c']);
   });
 
-  it('should ask for the focus first', async () => {
+  it('should ask for what is not paused, in its own order', async () => {
     const trackers = [
       aTracker({ id: 'a' }),
       aTracker({ id: 'paused', status: 'paused' }),
@@ -101,12 +101,29 @@ describe('TrackersService', () => {
     ];
     await setupApplication(aDashboard({ trackers }));
     const service = TestBed.inject(TrackersService);
-    expect(service.current().map((tracker) => tracker.id)).toEqual(['focus', 'a']);
+    expect(service.current().map((tracker) => tracker.id)).toEqual(['a', 'focus']);
   });
 
-  it('should give each tracker a hue, and start again after the fourth', async () => {
-    const trackers = ['a', 'b', 'c', 'd', 'e'].map((id) => aTracker({ id }));
+  it('should change how wide a tracker is, within limits, and keep it when editing', async () => {
+    await setupApplication(aDashboard());
+    const service = TestBed.inject(TrackersService);
+    const columns = () => service.trackers()[0]?.columns;
+    await service.resize('tracker-1', 30);
+    expect(columns()).toBe(12);
+    await service.edit('tracker-1', { ...draft, target: { kind: 'check' } });
+    expect(columns()).toBe(12);
+    await service.resetSizes();
+    expect(columns()).toBeNull();
+  });
+
+  it('should give a new tracker the hue used least, and keep it when it moves', async () => {
+    const trackers = [aTracker({ id: 'a', tone: 1 }), aTracker({ id: 'b', tone: 3 })];
     await setupApplication(aDashboard({ trackers }));
-    expect([...TestBed.inject(TrackersService).tones().values()]).toEqual([1, 2, 3, 4, 1]);
+    const service = TestBed.inject(TrackersService);
+    await service.add(draft);
+    const added = service.trackers()[2]?.id ?? '';
+    await service.place(added, 'a');
+    expect(service.trackers()[0]?.id).toBe(added);
+    expect([...service.tones().values()]).toEqual([2, 1, 3]);
   });
 });

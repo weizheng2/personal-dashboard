@@ -67,20 +67,22 @@ export class TrackerLog {
         return entry ? entry.categoryId : (this.tracker().categories[0]?.id ?? null);
       }),
   });
-  /** Each with what it has that day. Empty for a habit without categories. */
-  protected readonly categories = computed(() => {
-    const { categories, target } = this.tracker();
-    if (categories.length === 0 || target.kind === 'check') return [];
-    return [...categories, { id: null, name: 'Other' }].map(({ id, name }) => {
-      const amount = entryAmount(this.tracker(), this.day(), id);
-      return {
-        id,
-        name,
-        amount: amount === null ? '' : describeTotal(amount, target.unit),
-        isChosen: id === this.category(),
-      };
-    });
+  /** Empty for a habit without categories. */
+  protected readonly categories = computed((): { id: string | null; name: string }[] => {
+    const { categories } = this.tracker();
+    return categories.length === 0 ? [] : [...categories, { id: null, name: 'Other' }];
   });
+  /** "Maths 30 min, Art 10 min", for what was logged that day. */
+  protected readonly split = computed(() =>
+    this.categories()
+      .flatMap(({ id, name }) => {
+        const amount = entryAmount(this.tracker(), this.day(), id);
+        return amount === null
+          ? []
+          : [`${name} ${describeTotal(amount, this.measure()?.unit ?? '')}`];
+      })
+      .join(', '),
+  );
   protected readonly amount = computed(() =>
     this.textOf(entryAmount(this.tracker(), this.day(), this.category())),
   );

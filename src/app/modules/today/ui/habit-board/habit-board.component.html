@@ -1,0 +1,42 @@
+<ul aria-label="Habits">
+  @for (habit of habits(); track habit.tracker.id) {
+    <li
+      #item
+      [class.large]="habit.isLarge"
+      [class.dragged]="moved()?.id === habit.tracker.id"
+      [class.drop-before]="moved()?.overId === habit.tracker.id && moved()?.isBack"
+      [class.drop-after]="moved()?.overId === habit.tracker.id && !moved()?.isBack"
+      [style.--columns]="habit.columns"
+      [attr.data-habit]="habit.tracker.id"
+    >
+      <app-habit-card
+        [tracker]="habit.tracker"
+        [large]="habit.isLarge"
+        [attr.inert]="isEditing() ? '' : null"
+      />
+      @if (isEditing()) {
+        <button
+          type="button"
+          class="mover"
+          [attr.aria-label]="'Move ' + habit.tracker.name + ', with the arrow keys'"
+          title="Drag to move"
+          (pointerdown)="startMove($event, habit.tracker.id)"
+          (keydown)="moveWithKeys($event, $index)"
+        ></button>
+        <div
+          class="edge"
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          title="Drag to change the width"
+          [attr.aria-label]="'Width of ' + habit.tracker.name"
+          [attr.aria-valuenow]="habit.columns"
+          [attr.aria-valuemin]="habit.minColumns"
+          [attr.aria-valuemax]="maxColumns"
+          (pointerdown)="startResize($event, habit.tracker, item)"
+          (keydown)="resizeWithKeys($event, habit.tracker, habit.columns)"
+        ></div>
+      }
+    </li>
+  }
+</ul>

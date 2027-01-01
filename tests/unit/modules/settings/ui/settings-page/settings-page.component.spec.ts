@@ -45,7 +45,7 @@ describe('SettingsPage', () => {
 
   it('should explain why a file is rejected and change nothing', async () => {
     const { page, choose, store } = await open();
-    await choose('{"version":11,"theme":"sepia"}');
+    await choose('{"version":14,"theme":"sepia"}');
     expect(page.querySelector('[role=alert]')?.textContent).toContain('theme should be one of');
     expect(store.dashboard()).toEqual(aDashboard());
   });

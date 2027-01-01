@@ -7,7 +7,11 @@ export const TARGET_KINDS = ['check', 'atLeast', 'atMost'] as const;
 export type TargetKind = (typeof TARGET_KINDS)[number];
 
 /** How many hues a colour family has. */
-const TONES = 4;
+export const TONES = 4;
+
+/** How many columns Today has, and the fewest a habit can take. */
+export const COLUMNS = 12;
+export const MIN_COLUMNS = 2;
 
 export const MAX_AMOUNT = 100_000;
 
@@ -44,12 +48,16 @@ export interface Tracker {
   readonly target: Target;
   readonly schedule: Schedule;
   readonly status: Status;
+  /** Its hue in the colour family, from 1. It stays the same when the habit moves. */
+  readonly tone: number;
+  /** Its width on Today, or `null` until it is changed. */
+  readonly columns: number | null;
   readonly categories: readonly Category[];
   /** Oldest first. */
   readonly entries: readonly Entry[];
 }
 
-export type TrackerDetails = Omit<Tracker, 'id' | 'entries'>;
+export type TrackerDetails = Omit<Tracker, 'id' | 'tone' | 'columns' | 'entries'>;
 
 export interface WeekProgress {
   readonly done: number;
@@ -160,6 +168,15 @@ export function isOpenOn(tracker: Tracker, day: LocalDate): boolean {
 /** The hue for a place in a list, from 1 and starting again after the last. */
 export function toneAt(index: number): number {
   return (index % TONES) + 1;
+}
+
+/** The hue that is used least, for a new one. */
+export function nextTone(trackers: readonly Tracker[]): number {
+  const uses = Array.from(
+    { length: TONES },
+    (_, index) => trackers.filter(({ tone }) => tone === index + 1).length,
+  );
+  return uses.indexOf(Math.min(...uses)) + 1;
 }
 
 export function byDate(a: Entry, b: Entry): number {

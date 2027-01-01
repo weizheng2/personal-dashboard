@@ -12,26 +12,29 @@
     <figcaption class="small">{{ quote().source }}</figcaption>
   </figure>
 </div>
-<dl>
-  @if (progress().total > 0) {
-    <div class="done">
-      <dt>Done today</dt>
-      <dd class="done-today">{{ progress().done }}/{{ progress().total }}</dd>
-      <dd class="beads" aria-hidden="true">
-        @for (bead of beads(); track $index) {
-          <span [class.done]="bead"></span>
-        }
-      </dd>
-    </div>
-    <div class="left">
-      <dt>Still to do</dt>
-      <dd>{{ left() || 'Nothing, that was all' }}</dd>
-    </div>
-  }
-  @if (why(); as tracker) {
-    <div class="why">
-      <dt>Why {{ tracker.name }}</dt>
-      <dd>{{ tracker.why }}</dd>
-    </div>
-  }
-</dl>
+<div class="strip">
+  <dl>
+    @if (progress().total > 0) {
+      <div class="done">
+        <dt>Done today</dt>
+        <dd class="done-today">{{ progress().done }}/{{ progress().total }}</dd>
+        <dd class="beads" aria-hidden="true">
+          @for (bead of beads(); track $index) {
+            <span [class.done]="bead"></span>
+          }
+        </dd>
+      </div>
+      <div class="left">
+        <dt>Still to do</dt>
+        <dd>{{ left() || 'Nothing, that was all' }}</dd>
+      </div>
+    }
+    @if (why(); as tracker) {
+      <div class="why">
+        <dt>Why {{ tracker.name }}</dt>
+        <dd>{{ tracker.why }}</dd>
+      </div>
+    }
+  </dl>
+  <div class="tools"><ng-content /></div>
+</div>

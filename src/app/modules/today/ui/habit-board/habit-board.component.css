@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  container: board / inline-size;
+}
+
+/* Two small ones beside each other on a phone. */
+ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* A card is laid out by its own width. */
+li {
+  position: relative;
+  container-type: inline-size;
+}
+
+.large {
+  grid-column: span 2;
+}
+
+/* Covers the card, so that it can be held anywhere. */
+.mover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 2px dashed var(--control);
+  border-radius: var(--radius);
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragged {
+  opacity: 0.4;
+}
+
+.drop-before {
+  box-shadow: -4px 0 0 var(--ink);
+}
+
+.drop-after {
+  box-shadow: 4px 0 0 var(--ink);
+}
+
+.drop-before,
+.drop-after {
+  border-radius: var(--radius);
+}
+
+/* The width only counts when there is room for all columns. */
+.edge {
+  display: none;
+}
+
+@container board (min-width: 40rem) {
+  ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@container board (min-width: 60rem) {
+  ul {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  li,
+  .large {
+    grid-column: span var(--columns);
+  }
+
+  .edge {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .edge::before {
+    content: '';
+    width: 0.375rem;
+    height: 2.5rem;
+    border-radius: 1rem;
+    background: var(--ink);
+  }
+}

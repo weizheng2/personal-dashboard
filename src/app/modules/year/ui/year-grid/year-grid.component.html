@@ -1,4 +1,9 @@
 <div class="grid" [style.--weeks]="weeks()">
+  @for (day of weekdays; track $index) {
+    <span class="weekday" [class.second]="day.isSecond" [style.grid-row]="day.row">{{
+      day.name
+    }}</span>
+  }
   @for (day of days(); track day.date) {
     @if (day.month) {
       <span

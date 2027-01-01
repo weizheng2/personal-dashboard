@@ -1,7 +1,7 @@
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { Balance } from '@modules/progress/domain/week-plan';
 import { DayLog } from '@modules/today/domain/day-log';
-import { Category, Entry, scheduleOf, Tracker } from '@modules/trackers/domain/tracker';
+import { Category, Entry, scheduleOf, toneAt, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
 
 const HISTORY_DAYS = 400;
@@ -57,7 +57,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
         target: { kind: 'atLeast', amount: 30, unit: 'min', step: 5 },
         entries: log(today, moveOn),
       }),
-    ],
+    ].map((item, index) => ({ ...item, tone: toneAt(index) })),
     goals: [
       {
         id: 'sample-trail',
@@ -196,6 +196,8 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
     target: { kind: 'check' },
     schedule: scheduleOf(7),
     status: 'active',
+    tone: 1,
+    columns: null,
     categories: [],
     entries: [],
     ...details,

@@ -12,23 +12,11 @@ a {
   padding-block: var(--space-4);
 }
 
-/* Keeps its height, so the chart stays in place. */
-.shown {
-  min-height: 2.5rem;
-  line-height: 1.25rem;
-}
-
-.shown p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .chart {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr);
-  --height: 4rem;
-  margin-top: var(--space-2);
+  --height: 6rem;
+  margin-top: var(--space-4);
 }
 
 .scale {
@@ -103,7 +91,7 @@ button {
   height: var(--height);
 }
 
-/* A line down to the day that is described above. */
+/* A line down to the day pointed at. */
 .shown-day .area::before {
   content: '';
   position: absolute;

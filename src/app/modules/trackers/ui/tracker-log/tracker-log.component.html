@@ -1,23 +1,25 @@
 @if (measure(); as measure) {
-  <p class="muted small">
-    {{ dayName() }}: <strong>{{ total() }}</strong>
-  </p>
-  @if (categories().length > 0) {
-    <div class="categories" role="group" [attr.aria-label]="'Category, ' + tracker().name">
-      @for (option of categories(); track option.id) {
-        <button
-          type="button"
-          class="category small"
-          [attr.aria-pressed]="option.isChosen"
-          (click)="category.set(option.id)"
-        >
-          {{ option.name }}
-          @if (option.amount) {
-            <strong>{{ option.amount }}</strong>
-          }
-        </button>
-      }
-    </div>
+  <div class="top">
+    <p class="muted small">
+      {{ dayName() }}: <strong>{{ total() }}</strong>
+    </p>
+    @if (categories().length > 0) {
+      <select
+        #categoryInput
+        class="input"
+        [attr.aria-label]="'Category, ' + tracker().name"
+        (change)="category.set(categoryInput.value || null)"
+      >
+        @for (option of categories(); track option.id) {
+          <option [value]="option.id ?? ''" [selected]="option.id === category()">
+            {{ option.name }}
+          </option>
+        }
+      </select>
+    }
+  </div>
+  @if (split()) {
+    <p class="split muted small">{{ split() }}</p>
   }
   <div class="stepper" [class.large]="large()">
     <button
