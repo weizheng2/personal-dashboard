@@ -1,13 +1,12 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
   changeTracker,
-  COLUMNS,
   entryAmount,
   isDueOn,
   isKeptOn,
   isOpenOn,
-  MIN_COLUMNS,
   nextTone,
+  Place,
   scheduleOf,
   setAmount,
   toggleDay,
@@ -82,7 +81,7 @@ export class TrackersService {
     if (!draft.name.trim()) return;
     await this.change((trackers) => [
       ...trackers,
-      { id: newId(), tone: nextTone(trackers), columns: null, entries: [], ...fromDraft(draft) },
+      { id: newId(), tone: nextTone(trackers), place: null, entries: [], ...fromDraft(draft) },
     ]);
   }
 
@@ -106,14 +105,15 @@ export class TrackersService {
     });
   }
 
-  /** How wide it is on Today. */
-  async resize(id: string, columns: number): Promise<void> {
-    const allowed = Math.max(MIN_COLUMNS, Math.min(COLUMNS, Math.round(columns)));
-    await this.changeOne(id, (tracker) => ({ ...tracker, columns: allowed }));
+  /** Gives habits a place on Today. */
+  async arrange(places: ReadonlyMap<string, Place>): Promise<void> {
+    await this.change((trackers) =>
+      trackers.map((tracker) => ({ ...tracker, place: places.get(tracker.id) ?? tracker.place })),
+    );
   }
 
-  async resetSizes(): Promise<void> {
-    await this.change((trackers) => trackers.map((tracker) => ({ ...tracker, columns: null })));
+  async resetPlaces(): Promise<void> {
+    await this.change((trackers) => trackers.map((tracker) => ({ ...tracker, place: null })));
   }
 
   private changeOne(id: string, change: (tracker: Tracker) => Tracker): Promise<void> {

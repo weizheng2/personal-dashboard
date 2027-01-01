@@ -21,6 +21,13 @@ app-day-header .button {
   font-size: var(--text-small);
 }
 
+/* There is only one way to lay them out on a narrow screen. */
+@media (max-width: 59.99rem) {
+  .edit:not([aria-pressed='true']) {
+    display: none;
+  }
+}
+
 .past {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

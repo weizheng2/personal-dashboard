@@ -12,7 +12,7 @@ export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
     schedule: { kind: 'daily' },
     status: 'active',
     tone: 1,
-    columns: null,
+    place: null,
     categories: [],
     entries: [],
     ...overrides,

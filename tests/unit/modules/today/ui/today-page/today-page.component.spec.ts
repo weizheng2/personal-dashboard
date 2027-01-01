@@ -102,12 +102,14 @@ describe('TodayPage', () => {
     expect(names()).toEqual(['Read', 'Study']);
     expect(document.activeElement).toBe(page.querySelector('[data-habit=a] .mover'));
 
-    const width = () => page.querySelector('[data-habit=b] .edge')?.getAttribute('aria-valuenow');
-    const before = Number(width());
-    await press('[data-habit=b] .edge', 'ArrowLeft');
-    expect(width()).toBe(String(before - 1));
-    await click('Reset sizes');
-    expect(width()).toBe(String(before));
+    const size = (side: string) =>
+      Number(page.querySelector(`[data-habit=b] .edge.${side}`)?.getAttribute('aria-valuenow'));
+    await press('[data-habit=b] .edge.right', 'ArrowLeft');
+    await press('[data-habit=b] .edge.bottom', 'ArrowDown');
+    expect([size('right'), size('bottom')]).toEqual([3, 6]);
+    await click('Reset layout');
+    expect([size('right'), size('bottom')]).toEqual([4, 5]);
+    expect(names()).toEqual(['Study', 'Read']);
     await click('Done');
     expect(page.querySelector('.mover, .edge')).toBeNull();
     page.remove();

@@ -1,8 +1,8 @@
 <div class="page">
   <app-day-header>
     @if (hasHabits()) {
-      @if (isEditing() && hasSizes()) {
-        <button type="button" class="button" (click)="resetSizes()">Reset sizes</button>
+      @if (isEditing() && hasPlaces()) {
+        <button type="button" class="button" (click)="resetPlaces()">Reset layout</button>
       }
       <button
         type="button"

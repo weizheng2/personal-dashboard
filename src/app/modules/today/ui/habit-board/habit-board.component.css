@@ -1,8 +1,3 @@
-:host {
-  display: block;
-  container: board / inline-size;
-}
-
 /* Two small ones beside each other on a phone. */
 ul {
   display: grid;
@@ -16,76 +11,104 @@ li {
   container-type: inline-size;
 }
 
-.large {
-  grid-column: span 2;
+@media (max-width: 59.99rem) {
+  .large {
+    grid-column: span 2;
+  }
 }
 
-/* Covers the card, so that it can be held anywhere. */
-.mover {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  border: 2px dashed var(--control);
-  border-radius: var(--radius);
-  background: none;
-  cursor: grab;
-  touch-action: none;
-}
-
-.dragged {
-  opacity: 0.4;
-}
-
-.drop-before {
-  box-shadow: -4px 0 0 var(--ink);
-}
-
-.drop-after {
-  box-shadow: 4px 0 0 var(--ink);
-}
-
-.drop-before,
-.drop-after {
-  border-radius: var(--radius);
-}
-
-/* The width only counts when there is room for all columns. */
-.edge {
+/* Moving and resizing is for a wide screen, where each habit has its own place. */
+.mover,
+.edge,
+.corner {
   display: none;
 }
 
-@container board (min-width: 40rem) {
+@media (min-width: 40rem) {
   ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
   }
 }
 
-@container board (min-width: 60rem) {
+@media (min-width: 60rem) {
+  /* Low rows, which only grow when what is inside needs it. */
   ul {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(0.5rem, auto);
   }
 
-  li,
-  .large {
-    grid-column: span var(--columns);
+  li {
+    grid-row: var(--row) / span var(--rows);
+    grid-column: var(--column) / span var(--columns);
   }
 
-  .edge {
+  .dragged {
+    opacity: 0.6;
+  }
+
+  /* Covers the card, so that it can be held anywhere. */
+  .mover {
     position: absolute;
-    inset: 0 0 0 auto;
+    inset: 0;
+    display: block;
+    padding: 0;
+    border: 2px dashed var(--control);
+    border-radius: var(--radius);
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .edge,
+  .corner {
+    position: absolute;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    cursor: ew-resize;
     touch-action: none;
   }
 
   .edge::before {
     content: '';
-    width: 0.375rem;
-    height: 2.5rem;
     border-radius: 1rem;
     background: var(--ink);
+  }
+
+  .right {
+    inset: 0 0 1.25rem auto;
+    width: 1.25rem;
+    cursor: ew-resize;
+  }
+
+  .right::before {
+    width: 0.25rem;
+    height: 2rem;
+  }
+
+  .bottom {
+    inset: auto 1.25rem 0 0;
+    height: 1.25rem;
+    cursor: ns-resize;
+  }
+
+  .bottom::before {
+    width: 2rem;
+    height: 0.25rem;
+  }
+
+  .corner {
+    right: 0;
+    bottom: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    cursor: nwse-resize;
+  }
+
+  .corner::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--ink);
+    border-width: 0 0.1875rem 0.1875rem 0;
   }
 }

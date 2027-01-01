@@ -9,9 +9,10 @@ export type TargetKind = (typeof TARGET_KINDS)[number];
 /** How many hues a colour family has. */
 export const TONES = 4;
 
-/** How many columns Today has, and the fewest a habit can take. */
+/** How many columns Today has. */
 export const COLUMNS = 12;
-export const MIN_COLUMNS = 2;
+/** The furthest down a habit can be, and the tallest. */
+export const MAX_ROWS = 1000;
 
 export const MAX_AMOUNT = 100_000;
 
@@ -40,6 +41,14 @@ export interface Entry {
   readonly amount: number;
 }
 
+/** Columns and rows are counted from 0. The rows are low, so that a height can be chosen. */
+export interface Place {
+  readonly column: number;
+  readonly row: number;
+  readonly columns: number;
+  readonly rows: number;
+}
+
 /** Something to keep up: a yes or no, at least an amount, or at most an amount (ADR-010). */
 export interface Tracker {
   readonly id: string;
@@ -50,14 +59,14 @@ export interface Tracker {
   readonly status: Status;
   /** Its hue in the colour family, from 1. It stays the same when the habit moves. */
   readonly tone: number;
-  /** Its width on Today, or `null` until it is changed. */
-  readonly columns: number | null;
+  /** Where it is on Today, or `null` until something is moved there. */
+  readonly place: Place | null;
   readonly categories: readonly Category[];
   /** Oldest first. */
   readonly entries: readonly Entry[];
 }
 
-export type TrackerDetails = Omit<Tracker, 'id' | 'tone' | 'columns' | 'entries'>;
+export type TrackerDetails = Omit<Tracker, 'id' | 'tone' | 'place' | 'entries'>;
 
 export interface WeekProgress {
   readonly done: number;

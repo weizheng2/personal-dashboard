@@ -104,16 +104,15 @@ describe('TrackersService', () => {
     expect(service.current().map((tracker) => tracker.id)).toEqual(['a', 'focus']);
   });
 
-  it('should change how wide a tracker is, within limits, and keep it when editing', async () => {
+  it('should keep the place of a tracker when it is edited, until all are reset', async () => {
     await setupApplication(aDashboard());
     const service = TestBed.inject(TrackersService);
-    const columns = () => service.trackers()[0]?.columns;
-    await service.resize('tracker-1', 30);
-    expect(columns()).toBe(12);
+    const place = { column: 2, row: 0, columns: 6, rows: 12 };
+    await service.arrange(new Map([['tracker-1', place]]));
     await service.edit('tracker-1', { ...draft, target: { kind: 'check' } });
-    expect(columns()).toBe(12);
-    await service.resetSizes();
-    expect(columns()).toBeNull();
+    expect(service.trackers()[0]?.place).toEqual(place);
+    await service.resetPlaces();
+    expect(service.trackers()[0]?.place).toBeNull();
   });
 
   it('should give a new tracker the hue used least, and keep it when it moves', async () => {

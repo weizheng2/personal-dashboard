@@ -27,10 +27,10 @@ export class TodayPage {
   private readonly undoStep = viewChild.required(UndoStep);
 
   protected readonly hasHabits = computed(() => this.trackers.current().length > 0);
-  protected readonly hasSizes = computed(() =>
-    this.trackers.current().some(({ columns }) => columns !== null),
+  protected readonly hasPlaces = computed(() =>
+    this.trackers.current().some(({ place }) => place !== null),
   );
-  /** Whether the habits can be moved and made wider. */
+  /** Whether the habits can be moved and resized. */
   protected readonly isEditing = signal(false);
 
   private readonly today = inject(TodayService).today;
@@ -51,9 +51,9 @@ export class TodayPage {
     }),
   );
 
-  /** The button to reset goes away with the last width. */
-  protected resetSizes(): void {
-    void this.trackers.resetSizes();
+  /** The button to reset goes away after it. */
+  protected resetPlaces(): void {
+    void this.trackers.resetPlaces();
     this.focus('.edit');
   }
 

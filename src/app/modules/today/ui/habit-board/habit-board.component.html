@@ -3,10 +3,11 @@
     <li
       #item
       [class.large]="habit.isLarge"
-      [class.dragged]="moved()?.id === habit.tracker.id"
-      [class.drop-before]="moved()?.overId === habit.tracker.id && moved()?.isBack"
-      [class.drop-after]="moved()?.overId === habit.tracker.id && !moved()?.isBack"
-      [style.--columns]="habit.columns"
+      [class.dragged]="drag()?.id === habit.tracker.id"
+      [style.--column]="habit.place.column + 1"
+      [style.--row]="habit.place.row + 1"
+      [style.--columns]="habit.place.columns"
+      [style.--rows]="habit.place.rows"
       [attr.data-habit]="habit.tracker.id"
     >
       <app-habit-card
@@ -20,21 +21,38 @@
           class="mover"
           [attr.aria-label]="'Move ' + habit.tracker.name + ', with the arrow keys'"
           title="Drag to move"
-          (pointerdown)="startMove($event, habit.tracker.id)"
-          (keydown)="moveWithKeys($event, $index)"
+          (pointerdown)="startMove($event, habit.index, item)"
+          (keydown)="moveWithKeys($event, habit.index)"
         ></button>
         <div
-          class="edge"
+          class="edge right"
           role="separator"
           tabindex="0"
           aria-orientation="vertical"
           title="Drag to change the width"
           [attr.aria-label]="'Width of ' + habit.tracker.name"
-          [attr.aria-valuenow]="habit.columns"
-          [attr.aria-valuemin]="habit.minColumns"
+          [attr.aria-valuenow]="habit.place.columns"
+          aria-valuemin="1"
           [attr.aria-valuemax]="maxColumns"
-          (pointerdown)="startResize($event, habit.tracker, item)"
-          (keydown)="resizeWithKeys($event, habit.tracker, habit.columns)"
+          (pointerdown)="startResize($event, habit.index, item, 'width')"
+          (keydown)="resizeWithKeys($event, habit.index, 'width')"
+        ></div>
+        <div
+          class="edge bottom"
+          role="separator"
+          tabindex="0"
+          aria-orientation="horizontal"
+          title="Drag to change the height"
+          [attr.aria-label]="'Height of ' + habit.tracker.name"
+          [attr.aria-valuenow]="habit.place.rows"
+          aria-valuemin="1"
+          (pointerdown)="startResize($event, habit.index, item, 'height')"
+          (keydown)="resizeWithKeys($event, habit.index, 'height')"
+        ></div>
+        <div
+          class="corner"
+          title="Drag to change the size"
+          (pointerdown)="startResize($event, habit.index, item, 'both')"
         ></div>
       }
     </li>

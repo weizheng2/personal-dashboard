@@ -197,7 +197,7 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
     schedule: scheduleOf(7),
     status: 'active',
     tone: 1,
-    columns: null,
+    place: null,
     categories: [],
     entries: [],
     ...details,

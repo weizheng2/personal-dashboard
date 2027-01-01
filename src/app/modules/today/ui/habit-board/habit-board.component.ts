@@ -1,22 +1,24 @@
-import { Component, computed, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
-import { COLUMNS, MIN_COLUMNS, Tracker } from '@modules/trackers/domain/tracker';
+import { COLUMNS, Place } from '@modules/trackers/domain/tracker';
 import { injectFocus } from '@shared/ui/inject-focus';
 import { trackDrag } from '@shared/ui/track-drag';
-import { layOut } from '../../domain/habit-layout';
+import { arrange, Cell, move, nudge, resize } from '../../domain/habit-layout';
 import { HabitCard } from '../habit-card/habit-card.component';
 
-/** A large card needs room for its buttons. */
-const MIN_LARGE = 3;
+/** Of a row without the gap, in rem, as in the styles. */
+const ROW_HEIGHT = 0.5;
 
-interface Move {
-  readonly id: string;
-  /** The habit whose place it would take. */
-  readonly overId: string | null;
-  readonly isBack: boolean;
-}
+const STEPS: Readonly<Record<string, Cell>> = {
+  ArrowLeft: { column: -1, row: 0 },
+  ArrowRight: { column: 1, row: 0 },
+  ArrowUp: { column: 0, row: -1 },
+  ArrowDown: { column: 0, row: 1 },
+};
 
-/** The habits of today. While editing they can be moved and made wider, but not logged. */
+type Side = 'width' | 'height' | 'both';
+
+/** The habits of today. While editing they can be moved and resized, but not logged. */
 @Component({
   selector: 'app-habit-board',
   imports: [HabitCard],
@@ -25,121 +27,134 @@ interface Move {
 })
 export class HabitBoard {
   private readonly service = inject(TrackersService);
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly focus = injectFocus();
 
   readonly isEditing = input(false);
 
-  /** While its edge is dragged. */
-  private readonly resized = signal<{ id: string; columns: number } | null>(null);
-  protected readonly moved = signal<Move | null>(null);
+  /** In the order of the trackers, like `places`. */
+  private readonly list = computed(() =>
+    this.service.current().map((tracker) => ({
+      tracker,
+      isLarge: tracker.status === 'focus',
+      place: tracker.place,
+    })),
+  );
+  private readonly places = computed(() => arrange(this.list()));
+
+  /** How it would be if the habit were dropped now. */
+  protected readonly drag = signal<{ id: string; places: readonly Place[] } | null>(null);
   private dragListeners: AbortController | null = null;
 
   protected readonly maxColumns = COLUMNS;
+  /** In reading order, which only changes after a drop: a dragged element has to stay in place. */
   protected readonly habits = computed(() => {
-    const resized = this.resized();
-    const sizes = this.service.current().map((tracker) => ({
-      tracker,
-      isLarge: tracker.status === 'focus',
-      columns: resized?.id === tracker.id ? resized.columns : tracker.columns,
-    }));
-    const widths = layOut(sizes);
-    return sizes.map(({ tracker, isLarge }, index) => ({
-      tracker,
-      isLarge,
-      columns: widths[index] ?? COLUMNS,
-      minColumns: minColumnsOf(tracker),
-    }));
+    const places = this.places();
+    return this.list()
+      .flatMap(({ tracker, isLarge }, index) => {
+        const place = places[index];
+        return place ? [{ tracker, isLarge, index, place }] : [];
+      })
+      .sort((a, b) => a.place.row - b.place.row || a.place.column - b.place.column)
+      .map((habit) => ({ ...habit, place: this.drag()?.places[habit.index] ?? habit.place }));
   });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.dragListeners?.abort());
   }
 
-  /** Up to the end of its row, because further than that it would jump to the next one. */
-  protected startResize(down: PointerEvent, tracker: Tracker, item: HTMLElement): void {
-    const list = item.parentElement;
-    if (down.button !== 0 || !list) return;
-    down.preventDefault();
-    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
-    const { left: start, width } = list.getBoundingClientRect();
-    const column = (width + gap) / COLUMNS;
-    const { left } = item.getBoundingClientRect();
-    const most = COLUMNS - Math.round((left - start) / column);
-    this.follow(down, {
-      move: ({ clientX }) => {
-        const columns = Math.round((clientX - left + gap) / column);
-        const id = tracker.id;
-        this.resized.set({ id, columns: Math.max(minColumnsOf(tracker), Math.min(most, columns)) });
-      },
-      drop: () => {
-        const columns = this.resized()?.columns;
-        if (columns) void this.service.resize(tracker.id, columns);
-      },
-      clear: () => this.resized.set(null),
-    });
-  }
-
-  protected resizeWithKeys(event: KeyboardEvent, tracker: Tracker, columns: number): void {
-    const change = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (change === undefined) return;
-    event.preventDefault();
-    void this.service.resize(tracker.id, Math.max(minColumnsOf(tracker), columns + change));
-  }
-
-  protected startMove(down: PointerEvent, id: string): void {
-    if (down.button !== 0) return;
-    this.follow(down, {
-      move: (pointer) => {
-        const ids = this.habits().map(({ tracker }) => tracker.id);
-        const over = this.habitAt(pointer);
-        const overId = over === id ? null : over;
-        const isBack = overId !== null && ids.indexOf(overId) < ids.indexOf(id);
-        this.moved.set({ id, overId, isBack });
-      },
-      drop: () => {
-        const overId = this.moved()?.overId;
-        if (overId) void this.service.place(id, overId);
-      },
-      clear: () => this.moved.set(null),
+  protected startMove(down: PointerEvent, index: number, item: HTMLElement): void {
+    const grid = this.gridOf(item);
+    const places = this.places();
+    const start = places[index];
+    if (down.button !== 0 || !grid || !start) return;
+    const { left, top } = item.getBoundingClientRect();
+    this.follow(down, index, (pointer) => {
+      const columns = (pointer.pageX - down.pageX) / grid.column;
+      const rows = (pointer.pageY - down.pageY) / grid.row;
+      const to = {
+        column: Math.round(start.column + columns),
+        row: Math.round(start.row + rows),
+      };
+      const under = {
+        column: Math.floor(start.column + columns + (down.clientX - left) / grid.column),
+        row: Math.floor(start.row + rows + (down.clientY - top) / grid.row),
+      };
+      return move(places, index, to, under);
     });
   }
 
   protected moveWithKeys(event: KeyboardEvent, index: number): void {
-    const places = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
-    if (places === undefined) return;
+    const step = STEPS[event.key];
+    if (!step) return;
     event.preventDefault();
-    const [habit, other] = [this.habits()[index], this.habits()[index + places]];
-    if (!habit || !other) return;
-    void this.service.place(habit.tracker.id, other.tracker.id);
-    this.focus(`[data-habit=${JSON.stringify(habit.tracker.id)}] .mover`);
+    this.save(nudge(this.places(), index, step));
+    this.focusOn(index, '.mover');
+  }
+
+  protected startResize(down: PointerEvent, index: number, item: HTMLElement, side: Side): void {
+    const grid = this.gridOf(item);
+    const places = this.places();
+    const start = places[index];
+    if (down.button !== 0 || !grid || !start) return;
+    down.preventDefault();
+    // What is inside can make it taller than the rows it takes.
+    const height = item.offsetHeight + grid.gap;
+    this.follow(down, index, (pointer) => {
+      const columns = Math.round(start.columns + (pointer.pageX - down.pageX) / grid.column);
+      const rows = Math.round((height + pointer.pageY - down.pageY) / grid.row);
+      return resize(places, this.list(), index, {
+        columns: side === 'height' ? start.columns : columns,
+        rows: side === 'width' ? start.rows : rows,
+      });
+    });
+  }
+
+  protected resizeWithKeys(event: KeyboardEvent, index: number, side: Side): void {
+    const step = STEPS[event.key];
+    const start = this.places()[index];
+    if (!step || !start || (side === 'width' ? step.column : step.row) === 0) return;
+    event.preventDefault();
+    const size = { columns: start.columns + step.column, rows: start.rows + step.row };
+    this.save(resize(this.places(), this.list(), index, size));
+    this.focusOn(index, side === 'width' ? '.edge.right' : '.edge.bottom');
   }
 
   private follow(
     down: PointerEvent,
-    drag: { move: (pointer: PointerEvent) => void; drop: () => void; clear: () => void },
+    index: number,
+    placesAt: (pointer: PointerEvent) => readonly Place[],
   ): void {
+    const id = this.list()[index]?.tracker.id ?? '';
     this.dragListeners?.abort();
     this.dragListeners = trackDrag(down, {
-      move: drag.move,
+      move: (pointer) => this.drag.set({ id, places: placesAt(pointer) }),
       drop: () => {
-        drag.drop();
-        drag.clear();
+        const places = this.drag()?.places;
+        if (places) this.save(places);
+        this.drag.set(null);
       },
-      cancel: drag.clear,
+      cancel: () => this.drag.set(null),
     });
   }
 
-  private habitAt({ clientX, clientY }: PointerEvent): string | null {
-    const items = this.element.nativeElement.querySelectorAll<HTMLElement>('[data-habit]');
-    const item = [...items].find((element) => {
-      const { left, right, top, bottom } = element.getBoundingClientRect();
-      return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+  private save(places: readonly Place[]): void {
+    const found = this.list().flatMap(({ tracker }, index): [string, Place][] => {
+      const place = places[index];
+      return place ? [[tracker.id, place]] : [];
     });
-    return item?.dataset['habit'] ?? null;
+    void this.service.arrange(new Map(found));
   }
-}
 
-function minColumnsOf({ status }: Tracker): number {
-  return status === 'focus' ? MIN_LARGE : MIN_COLUMNS;
+  private focusOn(index: number, control: string): void {
+    this.focus(`[data-habit=${JSON.stringify(this.list()[index]?.tracker.id)}] ${control}`);
+  }
+
+  /** The size of a column and a row in pixels, each with the gap after it. */
+  private gridOf(item: HTMLElement): { column: number; row: number; gap: number } | null {
+    const list = item.parentElement;
+    if (!list) return null;
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    return { column: (list.clientWidth + gap) / COLUMNS, row: ROW_HEIGHT * rem + gap, gap };
+  }
 }

@@ -9,7 +9,8 @@ import {
   Entry,
   COLUMNS,
   MAX_AMOUNT,
-  MIN_COLUMNS,
+  MAX_ROWS,
+  Place,
   Schedule,
   scheduleOf,
   STATUSES,
@@ -59,19 +60,22 @@ function upgrade(source: Source): Source {
   if (source['version'] === 11) return upgrade({ ...source, version: 12 });
   // Goals lost their picture.
   if (source['version'] === 12) return upgrade({ ...source, version: 13 });
-  // Each habit got a hue and a width of its own, and Today no longer puts the ones in focus first by itself.
+  // Each habit got a hue of its own, and Today no longer puts the ones in focus first by itself.
   if (source['version'] === 13) {
     const trackers = each(source['trackers'], 'trackers', object).map((tracker, index) => {
-      return { ...tracker, tone: toneAt(index), columns: null };
+      return { ...tracker, tone: toneAt(index) };
     });
     const isInFocus = ({ status }: Source) => status === 'focus';
     const sorted = [...trackers.filter(isInFocus), ...trackers.filter((t) => !isInFocus(t))];
     return upgrade({ ...source, version: 14, trackers: sorted });
   }
-  // The lilac colours are gone.
+  // Each habit can have a place on Today (ADR-016), and the lilac colours are gone.
   if (source['version'] === 14) {
+    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
+      return { ...object(value, path), place: null };
+    });
     const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
-    return upgrade({ ...source, version: 15, accent });
+    return upgrade({ ...source, version: 15, accent, trackers });
   }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
@@ -101,12 +105,23 @@ function parseTracker(value: unknown, path: string): Tracker {
     schedule: parseSchedule(source['schedule'], `${path}.schedule`),
     status: oneOf(STATUSES, source['status'], `${path}.status`),
     tone: number(source['tone'], `${path}.tone`, 1, TONES),
-    columns:
-      source['columns'] === null
-        ? null
-        : number(source['columns'], `${path}.columns`, MIN_COLUMNS, COLUMNS),
+    place: source['place'] === null ? null : parsePlace(source['place'], `${path}.place`),
     categories,
     entries: unique(entries, keyOf, `${path}.entries`).sort(byDate),
+  };
+}
+
+function parsePlace(value: unknown, path: string): Place {
+  const source = object(value, path);
+  const whole = (key: keyof Place, min: number, max: number) => {
+    const found = number(source[key], `${path}.${key}`, min, max);
+    return Number.isInteger(found) ? found : fail(`${path}.${key}`, 'a whole number');
+  };
+  return {
+    column: whole('column', 0, COLUMNS - 1),
+    row: whole('row', 0, MAX_ROWS),
+    columns: whole('columns', 1, COLUMNS),
+    rows: whole('rows', 1, MAX_ROWS),
   };
 }
 

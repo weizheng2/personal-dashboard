@@ -46,14 +46,23 @@ describe('parseDashboard', () => {
       aTracker({ id: 'a', tone: 1 }),
       aTracker({ id: 'b', tone: 2, status: 'focus' }),
     ];
-    const old = [a, b].map((tracker) => ({ ...tracker, tone: undefined, columns: undefined }));
+    const old = [a, b].map((tracker) => ({ ...tracker, tone: undefined, place: undefined }));
     const upgraded = parseDashboard({ ...aDashboard(), trackers: old, version: 13 });
     expect(upgraded).toEqual(aDashboard({ trackers: [b, a] }));
   });
 
-  it('should replace the lilac of version 14', () => {
-    const old = { ...aDashboard(), accent: 'lilac', version: 14 };
-    expect(parseDashboard(old)).toEqual(aDashboard({ accent: 'aurora' }));
+  it('should replace the lilac of version 14 and the widths by places', () => {
+    const trackers = [{ ...aTracker(), place: undefined, columns: 5 }];
+    const old = { ...aDashboard(), accent: 'lilac', trackers, version: 14 };
+    expect(parseDashboard(old)).toEqual(aDashboard({ accent: 'aurora', trackers: [aTracker()] }));
+  });
+
+  it('should only accept places on the grid', () => {
+    const at = (column: number) =>
+      aDashboard({ trackers: [aTracker({ place: { column, row: 0, columns: 4, rows: 5 } })] });
+    expect(parseDashboard(at(8))).toEqual(at(8));
+    expect(() => parseDashboard(at(12))).toThrow('place.column');
+    expect(() => parseDashboard(at(1.5))).toThrow('whole number');
   });
 
   it('should drop the events of version 11 and keep the rest', () => {
