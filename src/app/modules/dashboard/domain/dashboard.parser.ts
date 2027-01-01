@@ -1,4 +1,11 @@
-import { ACCENTS, Dashboard, DASHBOARD_VERSION, THEMES } from './dashboard';
+import {
+  ACCENTS,
+  Dashboard,
+  DASHBOARD_VERSION,
+  MAX_HABIT_WIDTH,
+  MIN_HABIT_WIDTH,
+  THEMES,
+} from './dashboard';
 import { DayLog, MAX_SCORE, MIN_SCORE } from '@modules/today/domain/day-log';
 import { Goal, GoalStep, Measure, MEASURES } from '@modules/goals/domain/goal';
 import { isLocalDate, LocalDate, startOfWeek } from '@shared/domain/local-date';
@@ -29,6 +36,10 @@ export function parseDashboard(value: unknown): Dashboard {
     version: DASHBOARD_VERSION,
     theme: oneOf(THEMES, source['theme'], 'theme'),
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
+    habitWidth:
+      source['habitWidth'] === null
+        ? null
+        : number(source['habitWidth'], 'habitWidth', MIN_HABIT_WIDTH, MAX_HABIT_WIDTH),
     trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
@@ -53,8 +64,8 @@ function upgrade(source: Source): Source {
   }
   // The calendar is gone (ADR-013), and unknown properties are left out.
   if (source['version'] === 11) return upgrade({ ...source, version: 12 });
-  // Goals lost their picture.
-  if (source['version'] === 12) return upgrade({ ...source, version: 13 });
+  // Goals lost their picture, and the habits in focus got a width.
+  if (source['version'] === 12) return upgrade({ ...source, version: 13, habitWidth: null });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }

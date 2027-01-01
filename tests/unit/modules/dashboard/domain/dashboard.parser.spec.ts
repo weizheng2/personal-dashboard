@@ -36,9 +36,12 @@ describe('parseDashboard', () => {
     expect(parseDashboard(old)).toEqual(aDashboard());
   });
 
-  it('should drop the pictures of version 12', () => {
-    const goals = aDashboard().goals.map((goal) => ({ ...goal, picture: 'garden' }));
-    expect(parseDashboard({ ...aDashboard(), goals, version: 12 })).toEqual(aDashboard());
+  it('should drop the pictures of version 12 and add a width', () => {
+    const { habitWidth, ...rest } = aDashboard();
+    const goals = rest.goals.map((goal) => ({ ...goal, picture: 'garden' }));
+    expect(habitWidth).toBeNull();
+    expect(parseDashboard({ ...rest, goals, version: 12 })).toEqual(aDashboard());
+    expect(() => parseDashboard({ ...aDashboard(), habitWidth: 500 })).toThrow('habitWidth');
   });
 
   it('should drop the events of version 11 and keep the rest', () => {

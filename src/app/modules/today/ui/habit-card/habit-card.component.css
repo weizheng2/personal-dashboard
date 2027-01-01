@@ -76,10 +76,10 @@ h2 {
 }
 
 /* With room to spare, the controls go beside the habit and the card stays low. */
-@container (min-width: 28rem) {
+@container (min-width: 36rem) {
   :host(.large) {
     display: grid;
-    grid-template-columns: minmax(13rem, 1fr) minmax(0, 17rem);
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 20rem);
     align-content: center;
     column-gap: var(--space-4);
   }

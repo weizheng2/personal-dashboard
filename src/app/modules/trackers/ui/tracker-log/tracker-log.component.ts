@@ -4,7 +4,10 @@ import { TodayService } from '@modules/today/application/today.service';
 import { amountOn, entryAmount, isKeptOn, Tracker } from '../../domain/tracker';
 import { LocalDate } from '@shared/domain/local-date';
 import { formatNearDay } from '@shared/ui/format';
-import { describeAmount } from '../tracker-text';
+import { describeAmount, describeTotal, parseMinutes, shortAmount } from '../tracker-text';
+
+/** What a click adds on a large card. */
+const MINUTES = [5, 10, 30];
 
 /** Logs one day of a tracker: a button for yes or no, or an amount for each category. */
 @Component({
@@ -18,7 +21,7 @@ export class TrackerLog {
 
   readonly tracker = input.required<Tracker>();
   readonly day = input.required<LocalDate>();
-  /** Says what a click adds, with one to add the whole minimum. */
+  /** Says what a click adds, with more than one amount to choose from. */
   readonly large = input(false);
 
   protected readonly isKept = computed(() => isKeptOn(this.tracker(), this.day()));
@@ -31,9 +34,18 @@ export class TrackerLog {
   protected readonly measure = computed(() => {
     const { target, name } = this.tracker();
     if (target.kind === 'check') return null;
-    const { step, unit, amount, kind } = target;
-    const adds = this.large() && kind === 'atLeast' && amount > step ? [step, amount] : [step];
+    const { unit, amount, kind } = target;
+    const isMinutes = unit === 'min';
+    const adds =
+      this.large() && isMinutes
+        ? MINUTES
+        : this.large() && kind === 'atLeast' && amount > target.step
+          ? [target.step, amount]
+          : [target.step];
+    const step = adds[0] ?? target.step;
     return {
+      unit,
+      isMinutes,
       step,
       less: `${step} ${unit} less, ${name}`,
       adds: adds.map((add) => ({
@@ -45,7 +57,6 @@ export class TrackerLog {
     };
   });
 
-  protected readonly categories = computed(() => this.tracker().categories);
   private readonly shown = computed(() => `${this.tracker().id} ${this.day()}`);
   /** Starts with the one logged that day, and stays as chosen while amounts change. */
   protected readonly category = linkedSignal<string, string | null>({
@@ -53,19 +64,42 @@ export class TrackerLog {
     computation: () =>
       untracked(() => {
         const entry = this.tracker().entries.find(({ date }) => date === this.day());
-        return entry ? entry.categoryId : (this.categories()[0]?.id ?? null);
+        return entry ? entry.categoryId : (this.tracker().categories[0]?.id ?? null);
       }),
   });
+  /** Each with what it has that day. Empty for a habit without categories. */
+  protected readonly categories = computed(() => {
+    const { categories, target } = this.tracker();
+    if (categories.length === 0 || target.kind === 'check') return [];
+    return [...categories, { id: null, name: 'Other' }].map(({ id, name }) => {
+      const amount = entryAmount(this.tracker(), this.day(), id);
+      return {
+        id,
+        name,
+        amount: amount === null ? '' : describeTotal(amount, target.unit),
+        isChosen: id === this.category(),
+      };
+    });
+  });
   protected readonly amount = computed(() =>
-    entryAmount(this.tracker(), this.day(), this.category()),
+    this.textOf(entryAmount(this.tracker(), this.day(), this.category())),
   );
 
   protected toggle(): void {
     void this.service.toggle(this.tracker().id, this.day());
   }
 
-  protected set(value: string): void {
-    const amount = value === '' ? null : Number(value);
-    void this.service.setAmount(this.tracker().id, this.day(), this.category(), amount);
+  /** Returns what the field should say, which stays as it was when it can't be read. */
+  protected set(value: string): string {
+    const isEmpty = value.trim() === '';
+    const amount = this.measure()?.isMinutes ? parseMinutes(value) : Number(value);
+    if (!isEmpty && amount === null) return this.amount();
+    const next = isEmpty ? null : amount;
+    void this.service.setAmount(this.tracker().id, this.day(), this.category(), next);
+    return this.textOf(next);
+  }
+
+  private textOf(amount: number | null): string {
+    return amount === null ? '' : shortAmount(amount, this.measure()?.unit ?? '');
   }
 }

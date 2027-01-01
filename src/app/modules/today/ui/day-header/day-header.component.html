@@ -14,15 +14,13 @@
 </div>
 <dl>
   @if (progress().total > 0) {
-    <div>
+    <div class="done">
       <dt>Done today</dt>
-      <dd>
-        <strong class="done-today">{{ progress().done }} of {{ progress().total }}</strong>
-        <span class="beads" aria-hidden="true">
-          @for (bead of beads(); track $index) {
-            <span [class.done]="bead"></span>
-          }
-        </span>
+      <dd class="done-today">{{ progress().done }}/{{ progress().total }}</dd>
+      <dd class="beads" aria-hidden="true">
+        @for (bead of beads(); track $index) {
+          <span [class.done]="bead"></span>
+        }
       </dd>
     </div>
     <div class="left">

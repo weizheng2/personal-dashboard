@@ -33,7 +33,7 @@ describe('TodayPage', () => {
   });
 
   it('should add a step or the whole minimum to a habit in focus', async () => {
-    const target = { kind: 'atLeast', amount: 25, unit: 'min', step: 15 } as const;
+    const target = { kind: 'atLeast', amount: 25, unit: 'pages', step: 15 } as const;
     const { page, fixture } = await open(
       aDashboard({ trackers: [aTracker({ target, status: 'focus' })] }),
     );
@@ -41,8 +41,57 @@ describe('TodayPage', () => {
     expect([step, whole].map((button) => button?.textContent.trim())).toEqual(['+15', '+25']);
     whole?.click();
     await fixture.whenStable();
-    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 of 25 min');
-    expect(page.querySelector('.done-today')?.textContent).toBe('1 of 1');
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 of 25 pages');
+    expect(page.querySelector('.done-today')?.textContent).toBe('1/1');
+  });
+
+  it('should log minutes of each category, in hours from one hour on', async () => {
+    const tracker = aTracker({
+      status: 'focus',
+      target: { kind: 'atLeast', amount: 30, unit: 'min', step: 15 },
+      categories: [
+        { id: 'maths', name: 'Maths' },
+        { id: 'art', name: 'Art' },
+      ],
+    });
+    const { page, fixture } = await open(aDashboard({ trackers: [tracker] }));
+    const categories = () =>
+      [...page.querySelectorAll<HTMLButtonElement>('.category')].map((b) =>
+        b.textContent.replace(/\s+/g, ' ').trim(),
+      );
+    const more = [...page.querySelectorAll<HTMLButtonElement>('.more')];
+    expect(more.map((button) => button.textContent.trim())).toEqual(['+5', '+10', '+30']);
+    more[2]?.click();
+    await fixture.whenStable();
+    page.querySelectorAll<HTMLButtonElement>('.category')[1]?.click();
+    await fixture.whenStable();
+    const field = page.querySelector<HTMLInputElement>('.stepper input');
+    if (!field) throw new Error('The field is missing');
+    const type = async (value: string) => {
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    await type('70');
+    expect(field.value).toBe('1h10');
+    expect(categories()).toEqual(['Maths 30 min', 'Art 1 h 10 min', 'Other']);
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 40 min of 30 min');
+    await type('a while');
+    expect(field.value).toBe('1h10');
+  });
+
+  it('should change the width of the habits in focus with the keyboard, within limits', async () => {
+    const { page, fixture } = await open(aDashboard({ trackers: [aTracker({ status: 'focus' })] }));
+    const edge = page.querySelector('[role=separator]');
+    const press = async (key: string) => {
+      edge?.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      await fixture.whenStable();
+      return edge?.getAttribute('aria-valuenow');
+    };
+    expect(await press('ArrowLeft')).toBe('24');
+    expect(await press('Home')).toBe('18');
+    expect(await press('ArrowLeft')).toBe('18');
+    expect(await press('Enter')).toBe('25');
   });
 
   it('should score the day, take the score back and copy the recap', async () => {

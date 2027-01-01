@@ -76,11 +76,25 @@ dd {
   overflow-wrap: anywhere;
 }
 
+/* Two lines, like what is beside it. */
+.done {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.done-today {
+  font-weight: 700;
+}
+
 .beads {
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   gap: 0.25rem;
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .beads > span {
@@ -100,6 +114,17 @@ dd {
     align-items: end;
     gap: var(--space-6);
     padding: var(--space-5);
+  }
+
+  .scene::before {
+    background:
+      linear-gradient(90deg, rgb(14 15 18 / 0.64) 20rem, rgb(14 15 18 / 0) 40rem),
+      linear-gradient(270deg, rgb(14 15 18 / 0.64) 32rem, rgb(14 15 18 / 0) 52rem);
+  }
+
+  figure {
+    justify-self: end;
+    text-align: right;
   }
 
   dl {

@@ -3,19 +3,23 @@
     {{ dayName() }}: <strong>{{ total() }}</strong>
   </p>
   @if (categories().length > 0) {
-    <select
-      #categoryInput
-      class="input"
-      [attr.aria-label]="'Category, ' + tracker().name"
-      (change)="category.set(categoryInput.value || null)"
-    >
+    <div class="categories" role="group" [attr.aria-label]="'Category, ' + tracker().name">
       @for (option of categories(); track option.id) {
-        <option [value]="option.id" [selected]="option.id === category()">{{ option.name }}</option>
+        <button
+          type="button"
+          class="category small"
+          [attr.aria-pressed]="option.isChosen"
+          (click)="category.set(option.id)"
+        >
+          {{ option.name }}
+          @if (option.amount) {
+            <strong>{{ option.amount }}</strong>
+          }
+        </button>
       }
-      <option value="" [selected]="category() === null">Other</option>
-    </select>
+    </div>
   }
-  <div class="stepper">
+  <div class="stepper" [class.large]="large()">
     <button
       type="button"
       class="button square less"
@@ -27,19 +31,19 @@
     <input
       #amountInput
       class="input"
-      type="number"
+      [type]="measure.isMinutes ? 'text' : 'number'"
       min="0"
       step="any"
+      [inputMode]="measure.isMinutes ? 'numeric' : 'decimal'"
       placeholder="–"
       [attr.aria-label]="measure.label"
-      [value]="amount() ?? ''"
-      (change)="set(amountInput.value)"
+      [value]="amount()"
+      (change)="amountInput.value = set(amountInput.value)"
     />
     @for (add of measure.adds; track add.amount) {
       <button
         type="button"
         class="button square more"
-        [class.wide]="large()"
         [attr.aria-label]="add.label"
         (click)="service.addAmount(tracker().id, day(), category(), add.amount)"
       >

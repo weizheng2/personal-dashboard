@@ -31,6 +31,7 @@ label {
 }
 
 textarea {
+  min-height: 4.5rem;
   padding-block: var(--space-2);
   resize: vertical;
 }

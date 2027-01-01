@@ -2,21 +2,46 @@
   <app-day-header />
 
   <div class="main">
-    @if (focused().length > 0) {
-      <ul class="focused" aria-label="Habits in focus">
-        @for (tracker of focused(); track tracker.id) {
-          <li><app-habit-card [tracker]="tracker" [large]="true" /></li>
+    @if (focused().length + others().length > 0) {
+      <div class="habits">
+        @if (focused().length > 0) {
+          <ul
+            class="focused"
+            aria-label="Habits in focus"
+            [class.sized]="isSized()"
+            [style.--count]="focused().length"
+            [style.--width.rem]="width()"
+          >
+            @for (tracker of focused(); track tracker.id) {
+              <li #habit>
+                <app-habit-card [tracker]="tracker" [large]="true" />
+                <div
+                  class="edge"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="Width of the habits in focus"
+                  title="Drag to change the width, double-click to reset it"
+                  [tabindex]="$first ? 0 : -1"
+                  [attr.aria-valuenow]="width()"
+                  [attr.aria-valuemin]="minWidth"
+                  [attr.aria-valuemax]="maxWidth"
+                  (pointerdown)="startResize($event, habit)"
+                  (dblclick)="resetWidth()"
+                  (keydown)="resizeWithKeys($event)"
+                ></div>
+              </li>
+            }
+          </ul>
         }
-      </ul>
-    }
-    @if (others().length > 0) {
-      <ul class="others" aria-label="Other habits">
-        @for (tracker of others(); track tracker.id) {
-          <li><app-habit-card [tracker]="tracker" /></li>
+        @if (others().length > 0) {
+          <ul class="others" aria-label="Other habits" [style.--columns]="columns()">
+            @for (tracker of others(); track tracker.id) {
+              <li><app-habit-card [tracker]="tracker" /></li>
+            }
+          </ul>
         }
-      </ul>
-    }
-    @if (focused().length + others().length === 0) {
+      </div>
+    } @else {
       <p class="card">No habits to log. <a routerLink="/progress">Add your first habit</a></p>
     }
 
