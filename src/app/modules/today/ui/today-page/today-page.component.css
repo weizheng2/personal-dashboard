@@ -50,8 +50,16 @@ app-day-header {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   }
 
-  aside .section-title {
-    grid-column: 1 / -1;
+  app-day-header {
+    order: -4;
+  }
+
+  app-todo-list {
+    order: -3;
+  }
+
+  .main {
+    order: -2;
   }
 }
 

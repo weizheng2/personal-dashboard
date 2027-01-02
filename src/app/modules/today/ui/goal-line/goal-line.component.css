@@ -7,11 +7,25 @@ app-undo-step {
   position: absolute;
 }
 
+/* The name and why at the top, and how far it is at the bottom. */
 .goal {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding-block: var(--space-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.text,
+.top {
+  display: contents;
+}
+
+.name,
+.track,
+.whys {
+  grid-column: 1 / -1;
 }
 
 a {
@@ -21,42 +35,23 @@ a {
 }
 
 .figure {
-  flex: none;
-  width: 3.25rem;
   font-size: 2.125rem;
+  line-height: 1;
 }
 
-/* As wide as a percentage together with its margin. */
 .tick {
-  flex: none;
   width: 2.25rem;
   min-height: 2.25rem;
-  margin-right: 1rem;
-}
-
-.text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  flex: 1;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 2rem;
-  margin-bottom: var(--space-1);
 }
 
 .due {
-  flex: none;
+  justify-self: end;
 }
 
 .whys {
   display: grid;
+  order: -1;
+  align-self: start;
   gap: var(--space-1);
 }
 
@@ -114,12 +109,12 @@ select.input:focus-visible,
 }
 
 .name {
+  order: -2;
+  justify-self: start;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.name {
   font-size: var(--text-large);
   font-weight: 600;
 }
@@ -138,14 +133,19 @@ select.input {
   background-position: right center;
 }
 
+/* Right after the habits, and not after the year. */
 @media (max-width: 71.99rem) {
   .section-title,
   .card {
     order: -1;
   }
+
+  .whys {
+    margin-bottom: var(--space-2);
+  }
 }
 
-/* A card beside the year: the name and why at the top, and how far it is at the bottom. */
+/* Beside the year, which has its title inside too. */
 @media (min-width: 72rem) {
   .section-title {
     position: absolute;
@@ -155,53 +155,8 @@ select.input {
     clip-path: inset(50%);
   }
 
-  .goal {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto auto;
-    align-items: end;
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-4);
-  }
-
-  .text,
-  .top {
-    display: contents;
-  }
-
-  .name,
-  .track,
-  .whys {
-    grid-column: 1 / -1;
-  }
-
-  .name {
-    order: -2;
-    justify-self: start;
-    max-width: 100%;
-  }
-
-  .whys {
-    order: -1;
-    align-self: start;
-  }
-
   .numbers button {
     width: 1.5rem;
     height: 1.5rem;
-  }
-
-  .figure {
-    width: auto;
-    font-size: 2.125rem;
-    line-height: 1;
-  }
-
-  .tick {
-    margin: 0;
-  }
-
-  .due {
-    justify-self: end;
   }
 }
