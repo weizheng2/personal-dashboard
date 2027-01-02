@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { STORAGE_SERVICE } from './ports/storage.service';
+import { NEW_DASHBOARD } from './new-dashboard';
 import { sampleDashboard } from './sample-dashboard';
 import { TodayService } from '@modules/today/application/today.service';
 
@@ -27,7 +28,7 @@ export class DashboardStore {
         this.state.set(stored);
         this.currentStatus.set('ready');
       } else {
-        await this.replace(sampleDashboard(this.today()));
+        await this.replace(NEW_DASHBOARD);
       }
     } catch {
       this.currentStatus.set('unreadable');
@@ -57,7 +58,7 @@ export class DashboardStore {
   }
 
   async reset(): Promise<void> {
-    await this.replace(sampleDashboard(this.today()));
+    await this.replace(await sampleDashboard(this.today()));
   }
 
   private async save(dashboard: Dashboard): Promise<void> {

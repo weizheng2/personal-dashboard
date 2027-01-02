@@ -4,11 +4,23 @@ import { aDashboard } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 
 describe('DashboardStore', () => {
-  it('should start with valid sample data and save it', async () => {
+  it('should start with two habits, nothing logged, and save it', async () => {
     const { store, storage } = await setupApplication(null);
     expect(store.status()).toBe('ready');
-    expect(store.dashboard().trackers.length).toBeGreaterThan(0);
+    expect(store.dashboard().trackers.map(({ name }) => name)).toEqual(['Exercise', 'Read']);
+    expect(store.dashboard().trackers.flatMap(({ entries }) => entries)).toEqual([]);
+    expect(store.dashboard()).toMatchObject({ goals: [], todos: [], days: [], weeks: [] });
     expect(await storage.load()).toEqual(store.dashboard());
+    expect(parseDashboard(store.dashboard())).toEqual(store.dashboard());
+  });
+
+  it('should reset to valid sample data that ends today', async () => {
+    const { store, clock } = await setupApplication(null);
+    await store.reset();
+    const { trackers, weeks } = store.dashboard();
+    const last = trackers.flatMap(({ entries }) => entries.map(({ date }) => date)).sort();
+    expect(last.at(-1)).toBe(clock.today());
+    expect(weeks.length).toBeGreaterThan(0);
     expect(parseDashboard(store.dashboard())).toEqual(store.dashboard());
   });
 
