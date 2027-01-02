@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DASHBOARD_VERSION } from '@modules/dashboard/domain/dashboard';
 import { aDashboard } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 import { SettingsPage } from '@modules/settings/ui/settings-page/settings-page.component';
@@ -45,7 +46,7 @@ describe('SettingsPage', () => {
 
   it('should explain why a file is rejected and change nothing', async () => {
     const { page, choose, store } = await open();
-    await choose('{"version":16,"theme":"sepia"}');
+    await choose(JSON.stringify({ version: DASHBOARD_VERSION, theme: 'sepia' }));
     expect(page.querySelector('[role=alert]')?.textContent).toContain('theme should be one of');
     expect(store.dashboard()).toEqual(aDashboard());
   });

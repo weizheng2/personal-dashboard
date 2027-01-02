@@ -99,6 +99,13 @@ function upgrade(source: Source): Source {
   if (source['version'] === 16) return upgrade({ ...source, version: 17 });
   // Today shows one goal, which can be chosen.
   if (source['version'] === 17) return upgrade({ ...source, version: 18, goalInFocus: null });
+  // A phone has its own layout (ADR-020). Version 19 was a first try with only an order.
+  if (source['version'] === 18 || source['version'] === 19) {
+    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
+      return { ...object(value, path), phonePlace: null };
+    });
+    return upgrade({ ...source, version: 20, trackers });
+  }
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -134,6 +141,8 @@ function parseTracker(value: unknown, path: string): Tracker {
     status: oneOf(STATUSES, source['status'], `${path}.status`),
     tone: number(source['tone'], `${path}.tone`, 1, TONES),
     place: source['place'] === null ? null : parsePlace(source['place'], `${path}.place`),
+    phonePlace:
+      source['phonePlace'] === null ? null : parsePlace(source['phonePlace'], `${path}.phonePlace`),
     categories,
     entries: unique(entries, keyOf, `${path}.entries`).sort(byDate),
   };

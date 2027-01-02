@@ -1,7 +1,8 @@
-/* Two small ones beside each other on a phone. */
+/* Low rows, which only grow when what is inside needs it. */
 ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(0.5rem, auto);
   gap: var(--space-3);
 }
 
@@ -9,44 +10,79 @@ ul {
 li {
   position: relative;
   container-type: inline-size;
+  grid-row: var(--row) / span var(--rows);
+  grid-column: var(--column) / span var(--columns);
 }
 
 @media (max-width: 59.99rem) {
-  .large {
-    grid-column: span 2;
+  li {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Held, to put it somewhere else. */
+  .held {
+    z-index: 1;
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+
+  .editing .mover {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    border: 2px dashed var(--control);
+    border-radius: var(--radius);
+    background: none;
+  }
+
+  /* A corner that a finger can hit, on the side of the other half. */
+  .sizer {
+    position: absolute;
+    right: -0.375rem;
+    bottom: -0.375rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: none;
+  }
+
+  .sizer.on-left {
+    right: auto;
+    left: -0.375rem;
+  }
+
+  .sizer::before {
+    content: '';
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--card);
   }
 }
 
-/* Moving and resizing is for a wide screen, where each habit has its own place. */
+/* Dragging the edges is for a wide screen, where each habit has its own place. */
 .mover,
 .edge,
 .corner {
   display: none;
 }
 
-@media (min-width: 40rem) {
-  ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-}
-
 @media (min-width: 60rem) {
-  /* Low rows, which only grow when what is inside needs it. */
   ul {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: minmax(0.5rem, auto);
+    gap: var(--space-4);
     height: 100%;
   }
 
   /* Dragging counts in rows of their own height. */
   .editing {
     align-content: start;
-  }
-
-  li {
-    grid-row: var(--row) / span var(--rows);
-    grid-column: var(--column) / span var(--columns);
   }
 
   .dragged {

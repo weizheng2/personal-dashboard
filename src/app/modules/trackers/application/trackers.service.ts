@@ -78,7 +78,14 @@ export class TrackersService {
     if (!draft.name.trim()) return;
     await this.change((trackers) => [
       ...trackers,
-      { id: newId(), tone: nextTone(trackers), place: null, entries: [], ...fromDraft(draft) },
+      {
+        id: newId(),
+        tone: nextTone(trackers),
+        place: null,
+        phonePlace: null,
+        entries: [],
+        ...fromDraft(draft),
+      },
     ]);
   }
 
@@ -111,6 +118,19 @@ export class TrackersService {
 
   async resetPlaces(): Promise<void> {
     await this.change((trackers) => trackers.map((tracker) => ({ ...tracker, place: null })));
+  }
+
+  async arrangeOnPhone(places: ReadonlyMap<string, Place>): Promise<void> {
+    await this.change((trackers) =>
+      trackers.map((tracker) => ({
+        ...tracker,
+        phonePlace: places.get(tracker.id) ?? tracker.phonePlace,
+      })),
+    );
+  }
+
+  async resetPhonePlaces(): Promise<void> {
+    await this.change((trackers) => trackers.map((tracker) => ({ ...tracker, phonePlace: null })));
   }
 
   private changeOne(id: string, change: (tracker: Tracker) => Tracker): Promise<void> {

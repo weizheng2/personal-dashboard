@@ -59,7 +59,7 @@ export function trackDrag(down: PointerEvent, handlers: DragHandlers): AbortCont
 }
 
 /** The browser sends a click right after a drag. The window hears it before the document does. */
-function ignoreNextClick(): void {
+export function ignoreNextClick(): void {
   const listener = new AbortController();
   window.addEventListener('click', (click) => click.stopPropagation(), {
     capture: true,

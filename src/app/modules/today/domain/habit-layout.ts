@@ -175,7 +175,7 @@ function trade(places: readonly Place[], index: number, other: number): Place[] 
   return settle(replace(replace(places, index, movedA), other, movedB), { index, at: a.row });
 }
 
-function firstFree(size: Pick<Place, 'columns' | 'rows'>, taken: readonly Place[]): Place {
+export function firstFree(size: Pick<Place, 'columns' | 'rows'>, taken: readonly Place[]): Place {
   for (let row = 0; ; row++) {
     for (let column = 0; column + size.columns <= COLUMNS; column++) {
       const place = { ...size, column, row };
@@ -210,7 +210,7 @@ function overlaps(a: Place, b: Place): boolean {
   return sharesColumns(a, b) && sharesRows(a, b);
 }
 
-function sharesColumns(a: Place, b: Place): boolean {
+export function sharesColumns(a: Place, b: Place): boolean {
   return a.column < right(b) && b.column < right(a);
 }
 
@@ -222,6 +222,6 @@ function right({ column, columns }: Place): number {
   return column + columns;
 }
 
-function bottom({ row, rows }: Place): number {
+export function bottom({ row, rows }: Place): number {
   return row + rows;
 }

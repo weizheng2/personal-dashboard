@@ -27,27 +27,16 @@ app-year-grid {
   border-color: transparent;
 }
 
-/* There is only one way to lay them out on a narrow screen. */
-@media (max-width: 59.99rem) {
-  .section-title .edit.square {
-    display: none;
-  }
-}
-
 a {
   color: inherit;
   font-weight: 500;
   text-underline-offset: 4px;
 }
 
-/* Before the goal, which comes first here and last on a wide screen. */
-app-day-header {
-  order: -2;
-}
-
-@media (min-width: 48rem) {
+/* One column: what matters most, the habits, the goal, and then the rest of the day. */
+@media (max-width: 71.99rem) {
   aside {
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    display: contents;
   }
 
   app-day-header {

@@ -207,6 +207,7 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
     status: 'active',
     tone: 1,
     place: null,
+    phonePlace: null,
     categories: [],
     entries: [],
     ...details,

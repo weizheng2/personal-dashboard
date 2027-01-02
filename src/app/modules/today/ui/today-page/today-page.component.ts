@@ -5,6 +5,7 @@ import { TodoList } from '@modules/todos/ui/todo-list/todo-list.component';
 import { YearService } from '@modules/year/application/year.service';
 import { YearGrid } from '@modules/year/ui/year-grid/year-grid.component';
 import { injectFocus } from '@shared/ui/inject-focus';
+import { injectMediaQuery, NARROW } from '@shared/ui/inject-media-query';
 import { TodayService } from '../../application/today.service';
 import { DayCard } from '../day-card/day-card.component';
 import { DayHeader } from '../day-header/day-header.component';
@@ -21,9 +22,12 @@ export class TodayPage {
   private readonly trackers = inject(TrackersService);
   private readonly focus = injectFocus();
 
+  private readonly isNarrow = injectMediaQuery(NARROW);
   protected readonly hasHabits = computed(() => this.trackers.current().length > 0);
   protected readonly hasPlaces = computed(() =>
-    this.trackers.current().some(({ place }) => place !== null),
+    this.trackers
+      .current()
+      .some(({ place, phonePlace }) => (this.isNarrow() ? phonePlace : place) !== null),
   );
   /** Whether the habits can be moved and resized. */
   protected readonly isEditing = signal(false);
@@ -34,7 +38,7 @@ export class TodayPage {
 
   /** The button to reset goes away after it. */
   protected resetPlaces(): void {
-    void this.trackers.resetPlaces();
+    void (this.isNarrow() ? this.trackers.resetPhonePlaces() : this.trackers.resetPlaces());
     this.focus('.edit');
   }
 }

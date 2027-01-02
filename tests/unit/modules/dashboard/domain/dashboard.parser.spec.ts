@@ -9,7 +9,10 @@ describe('parseDashboard', () => {
   it('should return an equal dashboard after a JSON round trip', () => {
     const dashboard = aDashboard({
       trackers: [
-        aTracker({ entries: ticks(days('2026-12-30')) }),
+        aTracker({
+          entries: ticks(days('2026-12-30')),
+          phonePlace: { column: 6, row: 0, columns: 6, rows: 1 },
+        }),
         aTracker({
           id: 'measured',
           target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [0.5] },
@@ -98,6 +101,16 @@ describe('parseDashboard', () => {
     expect(parseDashboard(at(8))).toEqual(at(8));
     expect(() => parseDashboard(at(12))).toThrow('place.column');
     expect(() => parseDashboard(at(1.5))).toThrow('whole number');
+  });
+
+  it('should add a layout for the phone to version 18, and replace that of version 19', () => {
+    const upgraded = (version: number, phonePlace?: unknown) => {
+      const trackers = aDashboard().trackers.map((tracker) => ({ ...tracker, phonePlace }));
+      return parseDashboard({ ...aDashboard(), trackers, version });
+    };
+    expect(upgraded(18)).toEqual(aDashboard());
+    expect(upgraded(19, { order: 1, isWide: true })).toEqual(aDashboard());
+    expect(() => upgraded(20, { order: 1, isWide: true })).toThrow('phonePlace.column');
   });
 
   it('should drop the events of version 11 and keep the rest', () => {

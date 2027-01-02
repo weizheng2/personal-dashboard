@@ -4,11 +4,13 @@
       #item
       [class.large]="habit.isLarge"
       [class.dragged]="drag()?.id === habit.tracker.id"
+      [class.held]="held()?.id === habit.tracker.id"
       [style.--column]="habit.place.column + 1"
       [style.--row]="habit.place.row + 1"
       [style.--columns]="habit.place.columns"
       [style.--rows]="habit.place.rows"
       [attr.data-habit]="habit.tracker.id"
+      (pointerdown)="hold($event, habit.tracker.id, item)"
     >
       <app-habit-card
         [tracker]="habit.tracker"
@@ -20,10 +22,22 @@
           type="button"
           class="mover"
           [attr.aria-label]="'Move ' + habit.tracker.name + ', with the arrow keys'"
-          title="Drag to move"
+          [title]="isNarrow() ? 'Hold to move' : 'Drag to move'"
           (pointerdown)="startMove($event, habit.index, item)"
           (keydown)="moveWithKeys($event, habit.index)"
         ></button>
+        @if (isNarrow()) {
+          <button
+            type="button"
+            class="sizer"
+            [class.on-left]="habit.place.column > 0"
+            [attr.aria-label]="'Size of ' + habit.tracker.name + ', with the arrow keys'"
+            title="Drag to resize, or tap for half or full width"
+            (pointerdown)="startSizing($event, habit.tracker.id, item)"
+            (click)="toggleWidth(habit.tracker.id)"
+            (keydown)="sizeWithKeys($event, habit.tracker.id)"
+          ></button>
+        }
         @for (side of sides; track side.name) {
           <div
             role="separator"

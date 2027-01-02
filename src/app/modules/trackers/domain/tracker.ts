@@ -62,12 +62,14 @@ export interface Tracker {
   readonly tone: number;
   /** Where it is on Today, or `null` until something is moved there. */
   readonly place: Place | null;
+  /** The same for a phone, which has its own layout (ADR-020). A row of 1 is as tall as it needs. */
+  readonly phonePlace: Place | null;
   readonly categories: readonly Category[];
   /** Oldest first. */
   readonly entries: readonly Entry[];
 }
 
-export type TrackerDetails = Omit<Tracker, 'id' | 'tone' | 'place' | 'entries'>;
+export type TrackerDetails = Omit<Tracker, 'id' | 'tone' | 'place' | 'phonePlace' | 'entries'>;
 
 export interface WeekProgress {
   readonly done: number;

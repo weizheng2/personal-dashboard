@@ -12,6 +12,7 @@ export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
     status: 'active',
     tone: 1,
     place: null,
+    phonePlace: null,
     categories: [],
     entries: [],
     ...overrides,

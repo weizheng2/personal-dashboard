@@ -4,6 +4,7 @@ import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { aDashboard, aGoal, aTracker, days, ticks } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
+import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { quoteOn } from '@modules/today/domain/quote';
 import { TodayPage } from '@modules/today/ui/today-page/today-page.component';
 
@@ -114,6 +115,38 @@ describe('TodayPage', () => {
     await click('Done');
     expect(page.querySelector('.mover, .edge')).toBeNull();
     page.remove();
+  });
+
+  it('should have its own layout on a phone, which leaves the wide one alone', async () => {
+    const query = { matches: true, addEventListener: () => undefined };
+    vi.stubGlobal('matchMedia', () => query);
+    const trackers = [aTracker({ id: 'a', name: 'Study' }), aTracker({ id: 'b', name: 'Read' })];
+    const { page, fixture } = await open(aDashboard({ trackers }));
+    const names = () =>
+      [...page.querySelectorAll('app-habit-card .name')].map((n) => n.textContent);
+    const click = async (selector: string) => {
+      page.querySelector<HTMLButtonElement>(selector)?.click();
+      await fixture.whenStable();
+    };
+    await click('[aria-label="Edit layout"]');
+    await click('[data-habit=a] .sizer');
+    const stored = () => TestBed.inject(TrackersService).trackers();
+    expect(stored().map(({ phonePlace }) => phonePlace?.columns)).toEqual([12, 6]);
+    const press = async (selector: string, key: string) => {
+      page.querySelector(selector)?.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      await fixture.whenStable();
+    };
+    await press('[data-habit=b] .mover', 'ArrowUp');
+    expect(names()).toEqual(['Read', 'Study']);
+    await press('[data-habit=b] .sizer', 'ArrowDown');
+    expect(stored()[1]?.phonePlace).toEqual({ column: 6, row: 0, columns: 6, rows: 8 });
+    expect(stored().map(({ place }) => place)).toEqual([null, null]);
+    [...page.querySelectorAll('button')]
+      .find((button) => button.textContent.trim() === 'Reset layout')
+      ?.click();
+    await fixture.whenStable();
+    expect(names()).toEqual(['Study', 'Read']);
+    vi.unstubAllGlobals();
   });
 
   it('should score the day, take the score back and copy the recap', async () => {
