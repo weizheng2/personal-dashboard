@@ -10,9 +10,9 @@
   isolation: isolate;
   display: grid;
   align-content: end;
-  gap: var(--space-4);
-  min-height: 11rem;
-  padding: 1.25rem 1.25rem var(--space-4);
+  gap: var(--space-3);
+  min-height: 12rem;
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-3);
   background: var(--shade);
   color: #fff;
 }
@@ -50,7 +50,7 @@ figure {
 
 blockquote {
   margin: 0;
-  font-size: var(--text-large);
+  font-size: calc(var(--text-large) * 0.9);
   font-weight: 400;
   line-height: 1.4;
   text-wrap: balance;
@@ -59,6 +59,7 @@ blockquote {
 figcaption {
   color: #bcbec5;
   margin-top: var(--space-1);
+  font-size: calc(var(--text-small) * 0.95);
 }
 
 .date {
@@ -71,6 +72,7 @@ figcaption {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
     gap: var(--space-6);
+    min-height: 11rem;
     padding: var(--space-5) var(--space-5) var(--space-3);
   }
 
@@ -83,5 +85,13 @@ figcaption {
   figure {
     justify-self: end;
     text-align: right;
+  }
+
+  blockquote {
+    font-size: var(--text-large);
+  }
+
+  figcaption {
+    font-size: var(--text-small);
   }
 }

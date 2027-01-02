@@ -396,10 +396,10 @@ a:active {
   font-size: calc(var(--text-display) * 0.92);
 }
 
-/* Stays below the bar at the top while the page scrolls. */
+/* Stays at the top while the page scrolls, below the bar of a wide screen. */
 .page-header.locked {
   position: sticky;
-  top: 3.75rem;
+  top: 0;
   z-index: 2;
 }
 
@@ -426,12 +426,16 @@ a:active {
 }
 
 :root:has(.locked) {
-  scroll-padding-top: 12rem;
+  scroll-padding-top: 9rem;
 }
 
 @media (min-width: 60rem) {
   .page-header.locked {
     top: var(--bar-height);
+  }
+
+  :root:has(.locked) {
+    scroll-padding-top: 12rem;
   }
 }
 
@@ -601,6 +605,10 @@ a:active {
 
   .period .button.square {
     width: 2.25rem;
+  }
+
+  .page-header {
+    padding-top: calc(1.25rem + env(safe-area-inset-top));
   }
 
   .page-header h1 {

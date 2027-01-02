@@ -4,13 +4,15 @@ import { AppearanceService } from '@modules/settings/application/appearance.serv
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
 import { AccentMenu } from '@modules/settings/ui/accent-menu/accent-menu.component';
+import { PhoneMenu } from '@modules/settings/ui/phone-menu/phone-menu.component';
+import { themeIconOf } from '@modules/settings/ui/theme-icon';
 import { LeaveDialog } from '@shared/ui/leave-dialog/leave-dialog.component';
 
 const CLOCK_INTERVAL = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [AccentMenu, LeaveDialog, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AccentMenu, LeaveDialog, PhoneMenu, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:visibilitychange)': 'refresh()', '[class.scrolled]': 'isScrolled()' },
@@ -28,6 +30,8 @@ export class App {
     const theme = this.appearance.theme();
     return theme === 'system' ? this.deviceIsDark() : theme === 'dark';
   });
+
+  protected readonly themeIcon = computed(() => themeIconOf(this.isDark()));
 
   /** Whether the page isn't at the top, for the bars that stay there. */
   protected readonly isScrolled = signal(false);

@@ -1,0 +1,36 @@
+<button
+  type="button"
+  class="open"
+  [class.active]="isOnSettings()"
+  [attr.aria-expanded]="isOpen()"
+  (click)="isOpen.set(!isOpen())"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 8h9M18 8h3M3 16h3M12 16h9" />
+    <circle cx="15" cy="8" r="2.75" />
+    <circle cx="9" cy="16" r="2.75" />
+  </svg>
+  More
+</button>
+@if (isOpen()) {
+  <div class="card">
+    @if (hasLook()) {
+      <app-accent-picker class="lines" name="phone-accent" />
+    }
+    <div class="row">
+      <a routerLink="/settings" (click)="close()">Settings</a>
+      @if (hasLook()) {
+        <button
+          type="button"
+          class="tool"
+          role="switch"
+          aria-label="Dark mode"
+          [attr.aria-checked]="isDark()"
+          (click)="themeSwitched.emit()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="themeIcon()" /></svg>
+        </button>
+      }
+    </div>
+  </div>
+}

@@ -4,15 +4,10 @@
   overflow-x: clip;
 }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 3.75rem;
-  padding: 0 var(--space-4);
+/* A phone only has the bar at the bottom, with what is at the top elsewhere behind More. */
+header > :not(nav),
+header::before {
+  display: none;
 }
 
 a {
@@ -43,8 +38,9 @@ svg {
 nav {
   position: fixed;
   inset: auto 0 0;
+  z-index: 3;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--line);
   background: var(--card);
@@ -99,9 +95,23 @@ main {
 
 @media (min-width: 60rem) {
   header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     height: var(--bar-height);
     /* Lines up with the page below. */
     padding: 0 max(var(--space-5), (100% - var(--page-width)) / 2 + var(--space-5));
+  }
+
+  header > :not(nav) {
+    display: grid;
+  }
+
+  header::before {
+    display: block;
   }
 
   nav {

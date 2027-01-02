@@ -193,3 +193,19 @@ app-confirm-button {
     min-height: 2.25rem;
   }
 }
+
+@media (max-width: 30rem) {
+  .add {
+    position: relative;
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    font-size: var(--text-small);
+  }
+
+  /* Small to look at, and still easy to tap. */
+  .add::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+}

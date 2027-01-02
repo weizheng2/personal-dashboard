@@ -56,6 +56,24 @@ describe('App', () => {
     element.remove();
   });
 
+  it('should have the look and Settings behind one button of the bar', async () => {
+    const { store } = await setupApplication(aDashboard({ theme: 'dark' }), undefined, [
+      provideRouter([{ path: 'settings', children: [] }]),
+    ]);
+    const fixture = TestBed.createComponent(App);
+    const menu = (fixture.nativeElement as HTMLElement).querySelector('app-phone-menu');
+    await fixture.whenStable();
+    menu?.querySelector('button')?.click();
+    await fixture.whenStable();
+    menu?.querySelector<HTMLButtonElement>('[role=switch]')?.click();
+    menu?.querySelector<HTMLInputElement>('input[value=sea]')?.click();
+    await fixture.whenStable();
+    expect(store.dashboard()).toMatchObject({ theme: 'light', accent: 'sea' });
+    menu?.querySelector<HTMLAnchorElement>('a[href="/settings"]')?.click();
+    await fixture.whenStable();
+    expect(menu?.querySelector('.card')).toBeNull();
+  });
+
   it('should apply the chosen theme to the page', async () => {
     await setupApplication(aDashboard({ theme: 'dark' }), undefined, [provideRouter([])]);
     const fixture = TestBed.createComponent(App);

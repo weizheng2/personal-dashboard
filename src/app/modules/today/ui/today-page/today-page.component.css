@@ -52,6 +52,15 @@ a {
   }
 }
 
+/* From side to side and up to the top of a phone, where there is no bar above it. */
+@media (max-width: 59.99rem) {
+  app-day-header {
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) 0;
+    border: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+
 @media (min-width: 72rem) {
   /* The columns of three habits in a row, and one for the day. */
   .page {
