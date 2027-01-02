@@ -17,7 +17,6 @@ import {
   STATUSES,
   Target,
   TARGET_KINDS,
-  toneAt,
   TONES,
   Tracker,
 } from '@modules/trackers/domain/tracker';
@@ -30,7 +29,10 @@ export class InvalidDashboardError extends Error {
 
 /** Turns untrusted JSON into a dashboard, or throws `InvalidDashboardError`. */
 export function parseDashboard(value: unknown): Dashboard {
-  const source = upgrade(object(value, 'The file'));
+  const source = object(value, 'The file');
+  if (source['version'] !== DASHBOARD_VERSION) {
+    throw new InvalidDashboardError(`Only version ${DASHBOARD_VERSION} is supported.`);
+  }
   return {
     version: DASHBOARD_VERSION,
     theme: oneOf(THEMES, source['theme'], 'theme'),
@@ -43,81 +45,6 @@ export function parseDashboard(value: unknown): Dashboard {
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
     backedUpOn: dayOrNull(source['backedUpOn'], 'backedUpOn'),
   };
-}
-
-/**
- * Brings older data to the current shape (ADR-006). Data from before version 9 was only ever used in
- * development, so there is nothing to upgrade.
- */
-function upgrade(source: Source): Source {
-  // Its days only held priorities, which are gone (ADR-011).
-  if (source['version'] === 9) return upgrade({ ...source, version: 10, days: [] });
-  // Steps became one of the ways to measure a goal (ADR-012).
-  if (source['version'] === 10) {
-    const goals = each(source['goals'], 'goals', (value, path) => {
-      const { steps, ...goal } = object(value, path);
-      return { ...goal, measure: { kind: 'steps', steps } };
-    });
-    return upgrade({ ...source, version: 11, goals });
-  }
-  // The calendar is gone (ADR-013), and unknown properties are left out.
-  if (source['version'] === 11) return upgrade({ ...source, version: 12 });
-  // Goals lost their picture.
-  if (source['version'] === 12) return upgrade({ ...source, version: 13 });
-  // Each habit got a hue of its own, and Today no longer puts the ones in focus first by itself.
-  if (source['version'] === 13) {
-    const trackers = each(source['trackers'], 'trackers', object).map((tracker, index) => {
-      return { ...tracker, tone: toneAt(index) };
-    });
-    const isInFocus = ({ status }: Source) => status === 'focus';
-    const sorted = [...trackers.filter(isInFocus), ...trackers.filter((t) => !isInFocus(t))];
-    return upgrade({ ...source, version: 14, trackers: sorted });
-  }
-  // Each habit can have a place on Today (ADR-016).
-  if (source['version'] === 14) {
-    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
-      return { ...object(value, path), place: null };
-    });
-    return upgrade({ ...source, version: 15, trackers });
-  }
-  // A click can add more than one amount, goals have whys, and there is a to-do list (ADR-018).
-  if (source['version'] === 15) {
-    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
-      const tracker = object(value, path);
-      const { step, ...target } = object(tracker['target'], `${path}.target`);
-      if (target['kind'] === 'check') return tracker;
-      const isInFocus = tracker['status'] === 'focus';
-      return { ...tracker, target: { ...target, steps: stepsFrom(step, target, isInFocus) } };
-    });
-    const goals = each(source['goals'], 'goals', (value, path): Source => {
-      return { ...object(value, path), whys: [] };
-    });
-    return upgrade({ ...source, version: 16, trackers, goals, todos: [] });
-  }
-  // Habits no longer have a why.
-  if (source['version'] === 16) return upgrade({ ...source, version: 17 });
-  // Today shows one goal, which can be chosen.
-  if (source['version'] === 17) return upgrade({ ...source, version: 18, goalInFocus: null });
-  // A phone has its own layout (ADR-020). Version 19 was a first try with only an order.
-  if (source['version'] === 18 || source['version'] === 19) {
-    const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
-      return { ...object(value, path), phonePlace: null };
-    });
-    return upgrade({ ...source, version: 20, trackers });
-  }
-  // Settings says when the last backup was made.
-  if (source['version'] === 20) return upgrade({ ...source, version: 21, backedUpOn: null });
-  // Habits lost their categories (ADR-023), and some colours are gone.
-  if (source['version'] === 21) return upgrade({ ...source, version: 22 });
-  if (source['version'] === DASHBOARD_VERSION) return source;
-  throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
-}
-
-/** The amounts that Today offered by itself: a few for minutes, and the whole amount in focus. */
-function stepsFrom(step: unknown, { kind, unit, amount }: Source, isInFocus: boolean): unknown[] {
-  if (typeof step !== 'number' || typeof amount !== 'number') return [step];
-  if (unit === 'min') return [5, 10, 30];
-  return isInFocus && kind === 'atLeast' && amount > step ? [step, amount] : [step];
 }
 
 function parseTracker(value: unknown, path: string): Tracker {

@@ -2,7 +2,6 @@ import { aDashboard, aGoal, aTracker, days, ticks } from '@tests/support/builder
 import { InvalidDashboardError, parseDashboard } from '@modules/dashboard/domain/dashboard.parser';
 import { emptyDay } from '@modules/today/domain/day-log';
 import { localDate } from '@shared/domain/local-date';
-import { Status } from '@modules/trackers/domain/tracker';
 import { UNRATED } from '@modules/progress/domain/week-plan';
 
 describe('parseDashboard', () => {
@@ -34,66 +33,6 @@ describe('parseDashboard', () => {
     expect(parseDashboard(JSON.parse(JSON.stringify(dashboard)))).toEqual(dashboard);
   });
 
-  it('should drop the priorities of version 9, measure goals by their steps and keep the rest', () => {
-    const { measure, ...goal } = aGoal();
-    const old = {
-      ...aDashboard(),
-      version: 9,
-      days: [{ date: '2026-12-30', priorities: [] }],
-      goals: [{ ...goal, steps: measure.kind === 'steps' ? measure.steps : [] }],
-    };
-    expect(parseDashboard(old)).toEqual(aDashboard());
-  });
-
-  it('should drop the pictures of version 12', () => {
-    const goals = aDashboard().goals.map((goal) => ({ ...goal, picture: 'garden' }));
-    expect(parseDashboard({ ...aDashboard(), goals, version: 12 })).toEqual(aDashboard());
-  });
-
-  it('should put the focus of version 13 first, as Today did, and keep the hues', () => {
-    const [a, b] = [
-      aTracker({ id: 'a', tone: 1 }),
-      aTracker({ id: 'b', tone: 2, status: 'focus' }),
-    ];
-    const old = [a, b].map((tracker) => ({ ...tracker, tone: undefined, place: undefined }));
-    const upgraded = parseDashboard({ ...aDashboard(), trackers: old, version: 13 });
-    expect(upgraded).toEqual(aDashboard({ trackers: [b, a] }));
-  });
-
-  it('should replace the widths of version 14 by places', () => {
-    const trackers = [{ ...aTracker(), place: undefined, columns: 5 }];
-    const old = { ...aDashboard(), trackers, version: 14 };
-    expect(parseDashboard(old)).toEqual(aDashboard({ trackers: [aTracker()] }));
-  });
-
-  it('should keep the amounts that Today offered in version 15', () => {
-    const upgraded = (unit: string, step: number, status: Status) => {
-      const target = { kind: 'atLeast', amount: 20, unit, step };
-      const trackers = [{ ...aTracker({ status }), target }];
-      const goals = [{ ...aGoal(), whys: undefined }];
-      const old = { ...aDashboard(), trackers, goals, todos: undefined, version: 15 };
-      const parsed = parseDashboard(old);
-      expect(parsed).toMatchObject({ goals: [aGoal()], todos: [] });
-      return parsed.trackers[0]?.target;
-    };
-    expect(upgraded('min', 5, 'active')).toMatchObject({ steps: [5, 10, 30] });
-    expect(upgraded('min', 15, 'focus')).toMatchObject({ steps: [5, 10, 30] });
-    expect(upgraded('pages', 5, 'focus')).toMatchObject({ steps: [5, 20] });
-    expect(upgraded('pages', 5, 'active')).toMatchObject({ steps: [5] });
-  });
-
-  it('should drop the whys of the habits in version 16', () => {
-    const trackers = [{ ...aTracker(), why: 'Better sleep' }];
-    expect(parseDashboard({ ...aDashboard(), trackers, version: 16 })).toEqual(
-      aDashboard({ trackers: [aTracker()] }),
-    );
-  });
-
-  it('should have no goal in focus yet in version 17', () => {
-    const old = { ...aDashboard(), goalInFocus: undefined, version: 17 };
-    expect(parseDashboard(old)).toEqual(aDashboard());
-  });
-
   it('should only accept places on the grid', () => {
     const at = (column: number) =>
       aDashboard({ trackers: [aTracker({ place: { column, row: 0, columns: 4, rows: 5 } })] });
@@ -102,27 +41,10 @@ describe('parseDashboard', () => {
     expect(() => parseDashboard(at(1.5))).toThrow('whole number');
   });
 
-  it('should add a layout for the phone to version 18, and replace that of version 19', () => {
-    const upgraded = (version: number, phonePlace?: unknown) => {
-      const trackers = aDashboard().trackers.map((tracker) => ({ ...tracker, phonePlace }));
-      return parseDashboard({ ...aDashboard(), trackers, version });
-    };
-    expect(upgraded(18)).toEqual(aDashboard());
-    expect(upgraded(19, { order: 1, isWide: true })).toEqual(aDashboard());
-    expect(() => upgraded(20, { order: 1, isWide: true })).toThrow('phonePlace.column');
-  });
-
-  it('should know of no backup in version 20, and read the day of one after it', () => {
-    const old = { ...aDashboard(), version: 20, backedUpOn: undefined };
-    expect(parseDashboard(old)).toEqual(aDashboard());
+  it('should read the day of the last backup', () => {
     const backedUp = aDashboard({ backedUpOn: localDate('2026-12-20') });
     expect(parseDashboard(backedUp)).toEqual(backedUp);
     expect(() => parseDashboard({ ...aDashboard(), backedUpOn: 'soon' })).toThrow('backedUpOn');
-  });
-
-  it('should drop the events of version 11 and keep the rest', () => {
-    const old = { ...aDashboard(), version: 11, events: [{ id: 'event-1', title: 'Swim' }] };
-    expect(parseDashboard(old)).toEqual(aDashboard());
   });
 
   it('should sort entries and drop unknown properties', () => {
@@ -137,7 +59,8 @@ describe('parseDashboard', () => {
   it.each([
     ['null', null],
     ['a list', []],
-    ['another version', { ...aDashboard(), version: 99 }],
+    ['a newer version', { ...aDashboard(), version: 99 }],
+    ['an older version', { ...aDashboard(), version: 21 }],
     ['an unknown theme', { ...aDashboard(), theme: 'sepia' }],
     ['missing trackers', { ...aDashboard(), trackers: undefined }],
     [
