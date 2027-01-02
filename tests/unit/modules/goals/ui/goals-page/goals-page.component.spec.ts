@@ -88,7 +88,7 @@ describe('GoalsPage', () => {
     ]);
   });
 
-  it('should tie a goal to a habit and say what is left', async () => {
+  it('should tie a goal to a habit and say how far it is', async () => {
     const tracker = aTracker({
       target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5] },
       entries: [{ date: localDate('2026-12-30'), categoryId: null, amount: 90 }],
@@ -120,7 +120,6 @@ describe('GoalsPage', () => {
     });
     expect(page.querySelector('.figure')?.textContent).toBe('50%');
     expect(page.querySelector('.progress')?.textContent).toBe('1 h 30 min of 3 h');
-    expect(page.querySelector('article')?.textContent).toContain('1 h 30 min to go');
   });
 
   it('should tick a goal that is done once, and take it back', async () => {

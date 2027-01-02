@@ -14,7 +14,7 @@ import { TrackersService } from '@modules/trackers/application/trackers.service'
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { daysBetween, LocalDate } from '@shared/domain/local-date';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
-import { countOf, formatNearDay, roundTo } from '@shared/ui/format';
+import { countOf, formatNearDay } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
 import { UndoStep } from '../undo-step/undo-step.component';
 import { GoalForm } from '../goal-form/goal-form.component';
@@ -51,7 +51,7 @@ export class GoalsPage {
         whys: progress.ratio === 1 ? [] : goal.whys.map(labelWhy),
         isFinished: progress.ratio === 1,
         due: goal.due && progress.ratio < 1 ? this.describeDue(goal.due) : '',
-        ...this.describe(goal, progress),
+        text: this.describe(goal, progress),
         isExpanded,
         steps: isExpanded || isOnce ? steps : next ? [next] : [],
         hasMore: !isOnce && steps.length > (next ? 1 : 0),
@@ -64,31 +64,20 @@ export class GoalsPage {
     }),
   );
 
-  /** How far it is, and what a goal made of habits still needs. */
-  private describe(goal: Goal, progress: GoalProgress): { text: string; hint: string } {
-    const { done, total, ratio } = progress;
-    const { measure, due } = goal;
-    if (measure.kind === 'once') return { text: '', hint: '' };
+  /** How far it is, in words. */
+  private describe(goal: Goal, { done, total, ratio }: GoalProgress): string {
+    const { measure } = goal;
+    if (measure.kind === 'once') return '';
     if (measure.kind === 'steps') {
-      if (total === 0) return { text: 'No steps yet', hint: '' };
-      const text = ratio === 1 ? `All ${total} steps` : `${done} of ${total} steps done`;
-      return { text, hint: '' };
+      if (total === 0) return 'No steps yet';
+      return ratio === 1 ? `All ${total} steps` : `${done} of ${total} steps done`;
     }
     const linked = linkedTrackers(measure.trackerIds, this.trackers());
-    if (linked.length === 0) return { text: 'Its habits were deleted', hint: '' };
+    if (linked.length === 0) return 'Its habits were deleted';
     const unit = sharedUnit(linked);
     const describe = (amount: number) =>
       unit === null ? countOf(amount, 'time') : describeTotal(amount, unit);
-    const names = linked.map(({ name }) => name).join(', ');
-    const left = due ? daysBetween(this.today(), due) : 0;
-    const pace =
-      ratio < 1 && left > 7 ? `, ${describe(roundTo(((total - done) / left) * 7, 1))} a week` : '';
-    return {
-      text: `${describe(done)} of ${describe(total)}`,
-      hint:
-        `${names}, since ${formatNearDay(measure.from, this.today())}` +
-        (ratio < 1 ? `. ${describe(roundTo(total - done, 2))} to go${pace}` : ''),
-    };
+    return `${describe(done)} of ${describe(total)}`;
   }
 
   private describeDue(due: LocalDate): string {
