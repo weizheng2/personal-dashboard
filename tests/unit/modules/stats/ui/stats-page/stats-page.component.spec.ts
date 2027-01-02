@@ -2,8 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { StatsPage } from '@modules/stats/ui/stats-page/stats-page.component';
+import { UNRATED } from '@modules/progress/domain/week-plan';
 import { STATS_TABS, StatsTab } from '@modules/stats/ui/stats-tabs';
-import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
+import { aDashboard, aTracker, days, daysFrom, ticks } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 
 /** Sleep goes up and down, and the score follows it while coffee does the opposite. */
@@ -122,6 +123,81 @@ describe('StatsPage', () => {
     const { page } = await open('weekdays');
     const names = [...page.querySelectorAll('tbody th')].map((name) => name.textContent);
     expect(names).toEqual(['Day score', 'All habits', 'Sleep', 'Coffee']);
+  });
+
+  it('should show one part of life at a time, starting with happiness', async () => {
+    const weeks = days('2026-12-07', '2026-12-14').map((monday) => ({
+      monday,
+      balance: { ...UNRATED, health: 6, happiness: 8 },
+    }));
+    const { page, fixture } = await open('life', { ...connected(), weeks });
+    const lead = () => page.querySelector('app-life-tab .lead h2')?.textContent;
+    const chosen = () => page.querySelector('app-life-tab [aria-pressed=true]')?.textContent;
+    expect(page.querySelectorAll('app-line-chart')).toHaveLength(1);
+    expect(page.querySelectorAll('app-life-tab li')).toHaveLength(3);
+    expect(lead()).toBe('Happiness');
+
+    page.querySelectorAll<HTMLButtonElement>('app-life-tab li button')[1]?.click();
+    await fixture.whenStable();
+    expect(lead()).toBe('Health');
+    expect(chosen()).toContain('Health');
+    expect(page.querySelector('app-life-tab .figure')?.textContent).toBe('6.0');
+  });
+
+  it('should show all parts of life together, with the ratings of a week', async () => {
+    const weeks = days('2026-12-07', '2026-12-14').map((monday, index) => ({
+      monday,
+      balance: { ...UNRATED, health: 6 + index, happiness: 8 },
+    }));
+    const { page, fixture } = await open('life', { ...connected(), weeks });
+    press(page, 'All together');
+    await fixture.whenStable();
+    const values = () =>
+      [...page.querySelectorAll('app-life-tab .value')].map((value) => value.textContent);
+    expect(page.querySelectorAll('app-line-chart .line')).toHaveLength(2);
+    expect(values()).toEqual(['6.5', '8.0']);
+
+    const plot = page.querySelector('app-line-chart [role=img]');
+    for (const key of ['End', 'ArrowLeft']) {
+      plot?.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    }
+    await fixture.whenStable();
+    expect(page.querySelector('app-line-chart .shown')?.textContent).toBe('Week of 14 Dec');
+    expect(values()).toEqual(['7', '8']);
+  });
+
+  it('should let a part of life stand out while its name is pointed at', async () => {
+    const weeks = days('2026-12-07', '2026-12-14').map((monday) => ({
+      monday,
+      balance: { ...UNRATED, health: 6, happiness: 8 },
+    }));
+    const { page, fixture } = await open('life', { ...connected(), weeks });
+    press(page, 'All together');
+    await fixture.whenStable();
+    const toneOf = (look: string) =>
+      page.querySelector(`app-line-chart .line.${look}`)?.getAttribute('data-tone');
+    const health = page.querySelectorAll('app-life-tab li button')[1];
+
+    health?.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(toneOf('strong')).toBe('health');
+    expect(toneOf('faded')).toBe('happiness');
+    expect([...page.querySelectorAll('app-line-chart .line')].at(-1)?.classList).toContain(
+      'strong',
+    );
+
+    page.querySelector('app-life-tab ul')?.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(toneOf('faded')).toBeUndefined();
+  });
+
+  it('should show another part of life when happiness was not rated', async () => {
+    const weeks = days('2026-12-07').map((monday) => ({
+      monday,
+      balance: { ...UNRATED, skills: 5 },
+    }));
+    const { page } = await open('life', { ...connected(), weeks });
+    expect(page.querySelector('app-life-tab .lead h2')?.textContent).toBe('Skills');
   });
 
   it('should ask for a weekly review, and say how much a week a goal needs', async () => {

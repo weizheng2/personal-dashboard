@@ -1,33 +1,104 @@
-:host,
-ul {
+:host {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
-/* As many columns as fit, up to four. */
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
 ul {
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(max(min(100%, 17rem), (100% - 3 * var(--space-4)) / 4), 1fr)
-  );
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* Above both columns on a phone. */
+.all {
+  grid-column: 1 / -1;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+  transition: background-color var(--speed-fast);
+}
+
+@media (hover: hover) {
+  button:hover {
+    background: var(--soft);
+  }
+}
+
+button[aria-pressed='true'] {
+  background: var(--chosen);
+  font-weight: 500;
+}
+
+/* As the line in the graph. */
+.key {
+  flex: none;
+  width: 1rem;
+  border-top: 3px solid var(--accent);
+}
+
+.value {
+  margin-left: auto;
 }
 
 .card-title {
+  flex-wrap: wrap;
   align-items: start;
   margin-bottom: 0;
 }
 
-section .card-title {
-  flex-wrap: wrap;
-}
-
 .figure {
-  font-size: var(--text-figure);
+  font-size: var(--text-figure-large);
   font-weight: 400;
 }
 
 a {
   color: inherit;
   font-weight: 500;
+}
+
+/* As high with a figure as without, so that the graph stays in place. */
+.lead .card-title {
+  min-height: 3.25rem;
+}
+
+/* The longest name fits in half the width of a phone. */
+@media (max-width: 30rem) {
+  button {
+    padding: 0 var(--space-2);
+    font-size: var(--text-small);
+  }
+}
+
+/* The list stands beside the graph, which is as high. */
+@media (min-width: 60rem) {
+  .lead {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: var(--space-6);
+  }
+
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  app-line-chart {
+    --height: 20rem;
+  }
 }

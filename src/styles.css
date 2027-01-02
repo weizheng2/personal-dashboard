@@ -325,6 +325,50 @@
   --accent-end: var(--tone-2);
 }
 
+/*
+ * The parts of life share one graph, where four hues are too few. These stay the same in every
+ * family, and each pair can be told apart on a card.
+ */
+[data-tone='career'] {
+  --accent: light-dark(#0782f8, #3465b7);
+  --accent-end: var(--accent);
+}
+
+[data-tone='health'] {
+  --accent: light-dark(#22774a, #2a8f45);
+  --accent-end: var(--accent);
+}
+
+[data-tone='skills'] {
+  --accent: light-dark(#5a1ac4, #a964eb);
+  --accent-end: var(--accent);
+}
+
+[data-tone='social'] {
+  --accent: light-dark(#04a3ab, #2bb0bd);
+  --accent-end: var(--accent);
+}
+
+[data-tone='love'] {
+  --accent: light-dark(#d12b41, #e85f71);
+  --accent-end: var(--accent);
+}
+
+[data-tone='experiences'] {
+  --accent: light-dark(#9f378d, #a54881);
+  --accent-end: var(--accent);
+}
+
+[data-tone='finance'] {
+  --accent: light-dark(#813c0b, #92580f);
+  --accent-end: var(--accent);
+}
+
+[data-tone='happiness'] {
+  --accent: light-dark(#ae903a, #b09c11);
+  --accent-end: var(--accent);
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
 }

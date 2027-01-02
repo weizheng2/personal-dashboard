@@ -69,6 +69,16 @@ svg {
   stroke-dasharray: 4 4;
 }
 
+.line.strong {
+  stroke-width: 3.5;
+}
+
+/* A solid colour, because see-through lines blend where they cross and blur while they fade. */
+.line.faded {
+  stroke: color-mix(in oklab, var(--accent) 22%, var(--card));
+  stroke-width: 1.5;
+}
+
 .from {
   stop-color: var(--accent);
   stop-opacity: 0.32;

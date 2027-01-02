@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { LocalDate } from '@shared/domain/local-date';
 import { formatShortDate } from '@shared/ui/format';
 import { areaPath, linePath } from '@shared/ui/line-path';
@@ -6,9 +6,9 @@ import { areaPath, linePath } from '@shared/ui/line-path';
 export interface ChartLine {
   /** One for each date, `null` where the line breaks. */
   readonly values: readonly (number | null)[];
-  /** The hue, or the accent when left out. */
-  readonly tone?: number;
-  readonly look?: 'area' | 'dashed';
+  /** The `data-tone` of the line, or the accent when left out. */
+  readonly tone?: number | string;
+  readonly look?: 'area' | 'dashed' | 'faded' | 'strong';
 }
 
 /** Gives the gradient of each chart an id of its own. */
@@ -31,9 +31,10 @@ export class LineChart {
   /** The top of the scale, or the highest value when left out. */
   readonly max = input<number | null>(null);
   readonly target = input<number | null>(null);
+  /** The place of the date that is pointed at. */
+  readonly pointed = model<number | null>(null);
 
   protected readonly gradient = `chart-area-${charts++}`;
-  protected readonly pointed = signal<number | null>(null);
 
   protected readonly top = computed(() => {
     const values = this.lines().flatMap((line) => line.values.filter((value) => value !== null));

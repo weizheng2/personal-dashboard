@@ -1,30 +1,53 @@
-@if (areas().length === 0) {
-  <p class="card">
-    No weekly reviews in this time. Rate the parts of your life once a week to see how they move.
-    <a routerLink="/progress/week">Review this week</a>
-  </p>
-} @else {
-  <ul>
-    @for (item of areas(); track item.area) {
-      <li class="card">
-        <div class="card-title">
-          <div>
-            <h2>{{ item.name }}</h2>
-            <p class="muted small">{{ item.change }}</p>
-          </div>
-          <strong class="figure">{{ item.average }}</strong>
+@if (shown(); as shown) {
+  <section class="card lead" aria-labelledby="part-title">
+    <div>
+      <div class="card-title">
+        <div>
+          <h2 id="part-title">{{ shown.name }}</h2>
+          <p class="muted small">{{ shown.note }}</p>
         </div>
-        <app-line-chart
-          class="small"
-          [label]="item.name + ' over the weeks'"
-          [dates]="trends().mondays"
-          [lines]="item.lines"
-          [texts]="item.texts"
-          [max]="max"
-        />
+        @if (shown.average) {
+          <strong class="figure">{{ shown.average }}</strong>
+        }
+      </div>
+      <app-line-chart
+        [label]="shown.name + ' over the weeks'"
+        [dates]="trends().mondays"
+        [lines]="shown.lines"
+        [texts]="shown.texts"
+        [max]="max"
+        [(pointed)]="week"
+      />
+    </div>
+    <ul aria-label="Parts of life" (mouseleave)="named.set(null)">
+      <li class="all">
+        <button
+          type="button"
+          [attr.aria-pressed]="shown.id === 'all'"
+          (click)="chosen.set('all')"
+          (mouseenter)="named.set(null)"
+        >
+          All together
+        </button>
       </li>
-    }
-  </ul>
+      @for (item of choices(); track item.area) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-pressed]="item.area === shown.id"
+            (click)="chosen.set(item.area)"
+            (mouseenter)="named.set(item.area)"
+            (focus)="named.set(item.area)"
+            (blur)="named.set(null)"
+          >
+            <span class="key" [attr.data-tone]="item.area"></span>
+            <span>{{ item.name }}</span>
+            <span class="value">{{ item.value }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
 
   <section class="card">
     <div class="card-title">
@@ -65,4 +88,9 @@
       </table>
     </div>
   </section>
+} @else {
+  <p class="card">
+    No weekly reviews in this time. Rate the parts of your life once a week to see how they move.
+    <a routerLink="/progress/week">Review this week</a>
+  </p>
 }
