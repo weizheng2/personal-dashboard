@@ -89,6 +89,11 @@ svg {
 }
 
 @media (min-width: 60rem) {
+  /* Room for all three, so that what is below stays in place. */
+  ul {
+    min-height: 7.5rem;
+  }
+
   li {
     min-height: 2.5rem;
   }
