@@ -3,8 +3,10 @@ app-balance-radar {
   margin-bottom: var(--space-3);
 }
 
+/* Always under the title on a phone, where only the shorter ones would fit beside it. */
 .card-title {
-  flex-wrap: wrap;
+  flex-flow: column;
+  gap: 0;
 }
 
 .ratings {
@@ -46,6 +48,11 @@ input,
   app-balance-radar {
     width: 100%;
     margin-bottom: 0;
+  }
+
+  .card-title {
+    flex-flow: wrap;
+    gap: var(--space-3);
   }
 
   .ratings {
