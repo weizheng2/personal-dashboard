@@ -15,9 +15,14 @@
   --control: light-dark(#80858f, #7b7f89);
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --box-soft: color-mix(in srgb, var(--control) 12%, transparent);
+  /* A card that is done, and the controls in it. */
+  --card-done: color-mix(in srgb, var(--card) 45%, var(--paper));
+  --quiet: color-mix(in srgb, var(--control) 32%, var(--card));
   /* Around the box of today. */
   --today: color-mix(in srgb, var(--ink) 85%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
+  /* For lines and shapes, where the one for text looks pink on dark. */
+  --risk: light-dark(#c9281f, #ff4f45);
 
   /* For what went up or down: the text, and what is behind it. They go with every colour family. */
   --good: light-dark(#0f4f2c, #b9f0cd);
@@ -35,17 +40,31 @@
   --space-5: 1.5rem;
   --space-6: 2.5rem;
 
+  --text-tiny: 0.75rem;
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-large: 1.125rem;
+  --text-title: 1.25rem;
+  /* In the headline font, from the name of a part to the biggest number. */
+  --text-part: 1.75rem;
+  --text-figure-small: 2.125rem;
+  --text-figure: 2.5rem;
+  --text-figure-large: 3.5rem;
   --text-display: clamp(2.75rem, 7.65vw, 4.1rem);
+  --text-page: calc(var(--text-display) * 0.92);
 
   --font-display: 'Bebas Neue', 'Hanken Grotesk Variable', sans-serif;
 
-  --radius: 1rem;
+  --radius-box: 0.25rem;
+  --radius-small: 0.375rem;
   --radius-control: 0.625rem;
+  --radius: 1rem;
+  --radius-pill: 1rem;
   --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), transparent);
   --shadow-floating: 0 8px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+  --speed-fast: 150ms;
+  --speed-slow: 400ms;
+  --speed-cheer: 700ms;
   --control-height: 2.75rem;
   --bar-height: 4.25rem;
   --page-width: 105rem;
@@ -67,49 +86,19 @@
  * The heat goes through the family from little to much, darker on light and lighter on dark.
  */
 :root,
-[data-accent='ember'] {
-  --tone-1: light-dark(#e65c26, #f4743f);
+[data-accent='sea'] {
+  --tone-1: light-dark(#2f86b4, #5aacd6);
   --on-tone-1: #121317;
-  --tone-2: light-dark(#9a3b68, #c5689a);
-  --on-tone-2: light-dark(#ffffff, #121317);
-  --tone-3: light-dark(#b87a00, #edbb4e);
-  --on-tone-3: #121317;
-  --tone-4: light-dark(#c02f3c, #ee6c72);
-  --on-tone-4: light-dark(#ffffff, #121317);
-  --heat-1: light-dark(#f9cf8f, #5a2333);
-  --heat-2: light-dark(#f2a04a, #a83c34);
-  --heat-3: light-dark(#e65c26, #f4743f);
-  --heat-4: light-dark(#a3283a, #fbc46a);
-}
-
-[data-accent='aurora'] {
-  --tone-1: light-dark(#6d42c7, #a47cf2);
-  --on-tone-1: light-dark(#ffffff, #121317);
-  --tone-2: light-dark(#0e8fb0, #22b8d6);
+  --tone-2: light-dark(#3f9150, #84c97c);
   --on-tone-2: #121317;
-  --tone-3: light-dark(#a01f72, #e0539f);
+  --tone-3: light-dark(#23508f, #7e9ce8);
   --on-tone-3: light-dark(#ffffff, #121317);
-  --tone-4: light-dark(#1f8a5b, #5fd49c);
-  --on-tone-4: light-dark(#ffffff, #121317);
-  --heat-1: light-dark(#b5ecd8, #2c2360);
-  --heat-2: light-dark(#62c3d6, #5b3fb5);
-  --heat-3: light-dark(#7a5bd0, #2fa5c9);
-  --heat-4: light-dark(#3a2a7a, #a7f3d0);
-}
-
-[data-accent='sunset'] {
-  --tone-1: light-dark(#dd4a66, #ff7d8a);
-  --on-tone-1: #121317;
-  --tone-2: light-dark(#4a36a8, #8878ee);
-  --on-tone-2: light-dark(#ffffff, #121317);
-  --tone-3: light-dark(#b87a00, #ffcc4d);
-  --on-tone-3: #121317;
-  --tone-4: light-dark(#793068, #c05cae);
-  --on-tone-4: light-dark(#ffffff, #121317);
-  --heat-1: light-dark(#ffd98a, #3a2266);
-  --heat-2: light-dark(#ff9f68, #a33a78);
-  --heat-3: light-dark(#dd4a66, #ff7f66);
-  --heat-4: light-dark(#4b2a80, #ffd56b);
+  --tone-4: light-dark(#0b9488, #2fbfa8);
+  --on-tone-4: #121317;
+  --heat-1: light-dark(#a9dcc6, #1d3f6e);
+  --heat-2: light-dark(#55b3b0, #2673a0);
+  --heat-3: light-dark(#2f86b4, #42aeb4);
+  --heat-4: light-dark(#1d4a86, #9be3c0);
 }
 
 [data-accent='lagoon'] {
@@ -128,17 +117,17 @@
 }
 
 [data-accent='forest'] {
-  --tone-1: light-dark(#3c8a4a, #71b280);
+  --tone-1: light-dark(#3e8e4c, #71b280);
   --on-tone-1: #121317;
   --tone-2: light-dark(#7d3f12, #cf7032);
   --on-tone-2: light-dark(#ffffff, #121317);
   --tone-3: light-dark(#1d5f70, #4fa3b8);
   --on-tone-3: light-dark(#ffffff, #121317);
-  --tone-4: light-dark(#8a7a10, #cfc04a);
+  --tone-4: light-dark(#867610, #cfc04a);
   --on-tone-4: light-dark(#ffffff, #121317);
   --heat-1: light-dark(#dbe3a4, #1c3b30);
   --heat-2: light-dark(#93bd78, #37754a);
-  --heat-3: light-dark(#3c8a4a, #86b95c);
+  --heat-3: light-dark(#3e8e4c, #86b95c);
   --heat-4: light-dark(#164a3c, #ecdf94);
 }
 
@@ -147,44 +136,14 @@
   --on-tone-1: #121317;
   --tone-2: light-dark(#8f3f1b, #d0693a);
   --on-tone-2: light-dark(#ffffff, #121317);
-  --tone-3: light-dark(#75801c, #b9c25a);
+  --tone-3: light-dark(#717c1b, #b9c25a);
   --on-tone-3: light-dark(#ffffff, #121317);
-  --tone-4: light-dark(#7a3f2a, #b9634a);
+  --tone-4: light-dark(#7a3f2a, #be654c);
   --on-tone-4: light-dark(#ffffff, #121317);
   --heat-1: light-dark(#ecdf9a, #4d3418);
   --heat-2: light-dark(#d6b43c, #8c6118);
   --heat-3: light-dark(#b47d00, #d9a530);
   --heat-4: light-dark(#74461a, #f3e08a);
-}
-
-[data-accent='sea'] {
-  --tone-1: light-dark(#2f86b4, #5aacd6);
-  --on-tone-1: #121317;
-  --tone-2: light-dark(#3f9150, #84c97c);
-  --on-tone-2: #121317;
-  --tone-3: light-dark(#23508f, #7e9ce8);
-  --on-tone-3: light-dark(#ffffff, #121317);
-  --tone-4: light-dark(#0b9488, #2fbfa8);
-  --on-tone-4: #121317;
-  --heat-1: light-dark(#a9dcc6, #1d3f6e);
-  --heat-2: light-dark(#55b3b0, #2673a0);
-  --heat-3: light-dark(#2f86b4, #42aeb4);
-  --heat-4: light-dark(#1d4a86, #9be3c0);
-}
-
-[data-accent='rose'] {
-  --tone-1: light-dark(#cf5670, #e8839a);
-  --on-tone-1: #121317;
-  --tone-2: light-dark(#6a58b8, #8b79e0);
-  --on-tone-2: light-dark(#ffffff, #121317);
-  --tone-3: light-dark(#cf603c, #f29a78);
-  --on-tone-3: #121317;
-  --tone-4: light-dark(#8c3b78, #b868b4);
-  --on-tone-4: light-dark(#ffffff, #121317);
-  --heat-1: light-dark(#f9cdbf, #4b2350);
-  --heat-2: light-dark(#ea94a0, #94406e);
-  --heat-3: light-dark(#cf5670, #e0748f);
-  --heat-4: light-dark(#7d2f6c, #f9bfa6);
 }
 
 [data-accent='ink'] {
@@ -393,7 +352,7 @@ a:active {
 }
 
 .page-header h1 {
-  font-size: calc(var(--text-display) * 0.92);
+  font-size: var(--text-page);
 }
 
 /* Stays at the top while the page scrolls, below the bar of a wide screen. */
@@ -413,7 +372,7 @@ a:active {
   background: color-mix(in srgb, var(--bar) 90%, transparent);
   backdrop-filter: blur(16px);
   opacity: 0;
-  transition: opacity 350ms ease-out;
+  transition: opacity var(--speed-slow) ease-out;
 }
 
 .scrolled .veil::before {
@@ -498,7 +457,7 @@ a:active {
 
 .section-title h2 {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: var(--text-part);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -508,7 +467,7 @@ a:active {
 /* A big number in the headline font. */
 .figure {
   font-family: var(--font-display);
-  font-size: 3.5rem;
+  font-size: var(--text-figure-large);
   line-height: 0.9;
 }
 
@@ -530,7 +489,7 @@ a:active {
 
 .facts .figure {
   margin: var(--space-1) 0;
-  font-size: 2.5rem;
+  font-size: var(--text-figure);
 }
 
 /* The controls beside a headline that names a time. */
@@ -568,12 +527,15 @@ a:active {
   min-height: 2rem;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-small);
   background: none;
   color: var(--muted);
   font-size: var(--text-small);
   font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--speed-fast),
+    color var(--speed-fast);
 }
 
 .tabs > :focus-visible {
@@ -607,12 +569,12 @@ a:active {
     width: 2.25rem;
   }
 
-  .page-header {
-    padding-top: calc(1.25rem + env(safe-area-inset-top));
+  :root {
+    --text-page: 2.1875rem;
   }
 
-  .page-header h1 {
-    font-size: 2.1875rem;
+  .page-header {
+    padding-top: calc(1.25rem + env(safe-area-inset-top));
   }
 }
 
@@ -678,9 +640,9 @@ a:active {
 .tag {
   display: inline-block;
   padding: 0.125rem 0.5rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-pill);
   background: var(--soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
   font-weight: 500;
   /* Equal-width figures also widen the hyphen in "8-day". */
   font-variant-numeric: normal;
@@ -700,7 +662,7 @@ a:active {
   display: block;
   overflow: hidden;
   height: 0.375rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-pill);
   background: var(--soft);
 }
 
@@ -710,7 +672,7 @@ a:active {
   border-radius: inherit;
   background: linear-gradient(90deg, var(--accent-end), var(--accent));
   transform: translateX(calc(var(--done) - 100%));
-  transition: transform 400ms ease-out;
+  transition: transform var(--speed-slow) ease-out;
 }
 
 /* Looks the same, but a finger can hit it from a little further away. */
@@ -749,7 +711,7 @@ a:active {
   background: none;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 150ms;
+  transition: background-color var(--speed-fast);
 }
 
 @media (hover: hover) {
@@ -781,7 +743,7 @@ a:active {
   place-items: center;
   width: var(--control-height);
   padding: 0;
-  font-size: 1.25rem;
+  font-size: var(--text-title);
   line-height: 1;
 }
 
@@ -796,6 +758,7 @@ a:active {
   border: 0;
   border-radius: var(--radius-control);
   background: none;
+  transition: background-color var(--speed-fast);
 }
 
 .tool.active,
@@ -869,7 +832,7 @@ a:active {
   border: 1px solid var(--control);
   border-radius: var(--radius-control);
   background: var(--card);
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 400;
 }
 

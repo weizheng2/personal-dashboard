@@ -14,6 +14,8 @@ import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { CLOCK } from '@shared/application/ports/clock';
 import { STORAGE_SERVICE } from '@modules/dashboard/application/ports/storage.service';
 import { LocalStorageService } from '@modules/dashboard/infrastructure/local-storage.service';
+import { PERSISTENCE_SERVICE } from '@modules/settings/application/ports/persistence.service';
+import { BrowserPersistenceService } from '@modules/settings/infrastructure/browser-persistence.service';
 import { SystemClock } from '@shared/infrastructure/system-clock';
 import { routes } from './app.routes';
 
@@ -28,6 +30,7 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
     { provide: STORAGE_SERVICE, useClass: LocalStorageService },
+    { provide: PERSISTENCE_SERVICE, useClass: BrowserPersistenceService },
     { provide: CLOCK, useClass: SystemClock },
     provideAppInitializer(() => inject(DashboardStore).load()),
   ],

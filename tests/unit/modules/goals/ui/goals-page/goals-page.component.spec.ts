@@ -3,6 +3,7 @@ import { aDashboard, aGoal, aTracker } from '@tests/support/builders';
 import { localDate } from '@shared/domain/local-date';
 import { setupApplication } from '@tests/support/setup-application';
 import { stepsOf } from '@modules/goals/domain/goal';
+import { UnsavedChanges } from '@shared/ui/unsaved/unsaved-changes';
 import { GoalsPage } from '@modules/goals/ui/goals-page/goals-page.component';
 
 async function open(dashboard = aDashboard()) {
@@ -25,6 +26,22 @@ describe('GoalsPage', () => {
     await fixture.whenStable();
     expect(page.querySelector('.finished .result')?.textContent.trim()).toBe('Done All 2 steps');
     expect(page.querySelector('.track')).toBeNull();
+  });
+
+  it('should ask before another form takes the place of one with something written', async () => {
+    const { page, button, fixture } = await open();
+    button('Edit')?.click();
+    await fixture.whenStable();
+    page.querySelector('form input')?.dispatchEvent(new Event('input', { bubbles: true }));
+    const unsaved = TestBed.inject(UnsavedChanges);
+    button('Add goal')?.click();
+    expect(unsaved.isAsking()).toBe(true);
+    unsaved.reply(false);
+    await fixture.whenStable();
+    expect(button('Add goal')).toBeDefined();
+    button('Add goal')?.click();
+    unsaved.reply(true);
+    await vi.waitFor(() => expect(button('Add goal')).toBeUndefined());
   });
 
   it('should count down to the date until the goal is finished', async () => {
@@ -91,7 +108,7 @@ describe('GoalsPage', () => {
   it('should tie a goal to a habit and say how far it is', async () => {
     const tracker = aTracker({
       target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5] },
-      entries: [{ date: localDate('2026-12-30'), categoryId: null, amount: 90 }],
+      entries: [{ date: localDate('2026-12-30'), amount: 90 }],
     });
     const { page, button, fixture, store } = await open(
       aDashboard({ trackers: [tracker], goals: [] }),

@@ -13,11 +13,6 @@ export interface PeriodDay {
   readonly isFuture: boolean;
 }
 
-export interface CategoryTotal {
-  readonly name: string;
-  readonly amount: number;
-}
-
 export interface PeriodHabit {
   readonly tracker: Tracker;
   readonly days: readonly TrackerDay[];
@@ -27,8 +22,6 @@ export interface PeriodHabit {
   readonly average: number | null;
   /** The longest one within the period. */
   readonly streak: Pick<Streak, 'best' | 'unit'>;
-  /** All of them, the largest first. Empty for a tracker without categories. */
-  readonly categories: readonly CategoryTotal[];
 }
 
 export interface DaysSummary {
@@ -94,7 +87,6 @@ function habitOf(tracker: Tracker, dates: readonly LocalDate[], today: LocalDate
         ? null
         : mean(days.flatMap(({ amount }) => (amount === null ? [] : [amount]))),
     streak: streakOf({ ...tracker, entries }, today),
-    categories: categoriesOf(tracker, dates),
   };
 }
 
@@ -117,21 +109,6 @@ function resultOf(
   const asked = (days.length * weeklyTarget(tracker.schedule)) / 7;
   // More than a weekly target asks for doesn't make up for another tracker.
   return { done: Math.min(asked, days.filter((date) => kept.has(date)).length), asked };
-}
-
-function categoriesOf(tracker: Tracker, dates: readonly LocalDate[]): CategoryTotal[] {
-  if (tracker.categories.length === 0) return [];
-  const shownDates = new Set(dates);
-  const entries = tracker.entries.filter((entry) => shownDates.has(entry.date));
-  return [...tracker.categories, { id: null, name: 'Other' }]
-    .map(({ id, name }) => ({
-      id,
-      name,
-      amount: sum(entries.filter((entry) => entry.categoryId === id).map((entry) => entry.amount)),
-    }))
-    .filter(({ id, amount }) => id !== null || amount > 0)
-    .map(({ name, amount }) => ({ name, amount }))
-    .sort((a, b) => b.amount - a.amount);
 }
 
 function ratio({ done, asked }: { done: number; asked: number }): number | null {

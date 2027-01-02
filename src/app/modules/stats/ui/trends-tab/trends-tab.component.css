@@ -17,7 +17,7 @@ ul {
 }
 
 .result .figure {
-  font-size: 2rem;
+  font-size: var(--text-figure-small);
   font-weight: 400;
 }
 

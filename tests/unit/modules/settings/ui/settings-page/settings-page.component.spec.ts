@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { DASHBOARD_VERSION } from '@modules/dashboard/domain/dashboard';
 import { aDashboard } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
+import { localDate } from '@shared/domain/local-date';
 import { SettingsPage } from '@modules/settings/ui/settings-page/settings-page.component';
 
-async function open() {
-  const { store } = await setupApplication(aDashboard());
+async function open(dashboard = aDashboard()) {
+  const { store } = await setupApplication(dashboard);
   const fixture = TestBed.createComponent(SettingsPage);
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
@@ -37,11 +38,21 @@ describe('SettingsPage', () => {
     expect(store.dashboard()).toEqual(aDashboard({ goals: [], theme: 'dark' }));
   });
 
+  it.each([
+    [null, 'No backup yet'],
+    ['2026-12-30', 'Last backup today'],
+    ['2026-12-29', 'Last backup yesterday'],
+    ['2026-12-20', 'Last backup 10 days ago, on 20 Dec'],
+  ])('should tell after a backup on %s: %s', async (day, text) => {
+    const { page } = await open(aDashboard({ backedUpOn: day === null ? null : localDate(day) }));
+    expect(page.querySelector('.last')?.textContent).toBe(text);
+  });
+
   it('should change the accent', async () => {
     const { page, fixture, store } = await open();
-    page.querySelector<HTMLInputElement>('input[value=rose]')?.click();
+    page.querySelector<HTMLInputElement>('input[value=forest]')?.click();
     await fixture.whenStable();
-    expect(store.dashboard().accent).toBe('rose');
+    expect(store.dashboard().accent).toBe('forest');
   });
 
   it('should explain why a file is rejected and change nothing', async () => {

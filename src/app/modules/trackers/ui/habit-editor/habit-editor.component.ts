@@ -1,7 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
-import { TrackerDraft, TrackersService } from '@modules/trackers/application/trackers.service';
-import { Tracker } from '@modules/trackers/domain/tracker';
-import { TrackerForm } from '@modules/trackers/ui/tracker-form/tracker-form.component';
+import { TrackerDraft, TrackersService } from '../../application/trackers.service';
+import { Tracker } from '../../domain/tracker';
+import { TrackerForm } from '../tracker-form/tracker-form.component';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
 
 /** Adds a habit, or changes or deletes one. */
@@ -21,6 +21,11 @@ export class HabitEditor {
   protected save(draft: TrackerDraft): void {
     const tracker = this.tracker();
     void (tracker ? this.service.edit(tracker.id, draft) : this.service.add(draft));
+    this.closed.emit();
+  }
+
+  protected resume(id: string): void {
+    void this.service.resume(id);
     this.closed.emit();
   }
 

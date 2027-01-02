@@ -1,7 +1,7 @@
 import { aTracker, days, daysFrom, ticks } from '@tests/support/builders';
 import { scheduleOf } from '@modules/trackers/domain/tracker';
 import { localDate } from '@shared/domain/local-date';
-import { streakOf } from '@modules/trackers/domain/streak';
+import { missedDays, streakOf } from '@modules/trackers/domain/streak';
 
 const today = localDate('2026-12-30'); // Wednesday, in the week of Monday 28 December
 
@@ -22,11 +22,23 @@ describe('streakOf', () => {
       expect(streakOf(daily('2026-12-28', '2026-12-29'), today).current).toBe(2);
     });
 
-    it('should end when yesterday was missed', () => {
-      expect(streakOf(daily('2026-12-27', '2026-12-28'), today)).toMatchObject({
+    it('should go on after one missed day, and count only the days that were done', () => {
+      expect(streakOf(daily('2026-12-25', '2026-12-27', '2026-12-28'), today).current).toBe(3);
+    });
+
+    it('should end when two days in a row were missed', () => {
+      expect(streakOf(daily('2026-12-26', '2026-12-27'), today)).toMatchObject({
         current: 0,
         best: 2,
       });
+    });
+
+    it('should count the days missed since the last one, until today is done', () => {
+      expect(missedDays(daily('2026-12-28'), today)).toBe(1);
+      expect(missedDays(daily('2026-12-25'), today)).toBe(4);
+      expect(missedDays(daily('2026-12-28', '2026-12-30'), today)).toBe(0);
+      expect(missedDays(daily('2026-12-29'), today)).toBe(0);
+      expect(missedDays(daily(), today)).toBe(0);
     });
 
     it('should restart after a gap and keep the best run', () => {
@@ -66,6 +78,10 @@ describe('streakOf', () => {
 
     it('should stay alive while the current week is below the target', () => {
       expect(streakOf(twiceAWeek('2026-12-21', '2026-12-22', '2026-12-28'), today).current).toBe(1);
+    });
+
+    it('should have no missed days, as a week has free ones', () => {
+      expect(missedDays(twiceAWeek('2026-12-22'), today)).toBe(0);
     });
 
     it('should end when last week missed the target', () => {

@@ -13,7 +13,6 @@ import { TrackerDraft } from '../../application/trackers.service';
 import {
   MAX_AMOUNT,
   MAX_STEPS,
-  Status,
   Target,
   TargetKind,
   Tracker,
@@ -48,11 +47,6 @@ export class TrackerForm {
     value,
     label: describeTimes(value),
   }));
-  protected readonly statuses: readonly { readonly value: Status; readonly label: string }[] = [
-    { value: 'focus', label: 'In focus' },
-    { value: 'active', label: 'Yes' },
-    { value: 'paused', label: 'No, pause it' },
-  ];
 
   private readonly measured = computed(() => {
     const target = this.tracker()?.target;
@@ -66,15 +60,10 @@ export class TrackerForm {
   /** An empty field is 0. */
   protected readonly steps = linkedSignal<readonly number[]>(() => this.measured()?.steps ?? [5]);
   protected readonly maxSteps = MAX_STEPS;
-  protected readonly status = linkedSignal<Status>(() => this.tracker()?.status ?? 'active');
   protected readonly timesPerWeek = linkedSignal(() => {
     const tracker = this.tracker();
     return tracker ? weeklyTarget(tracker.schedule) : 7;
   });
-  protected readonly categories = linkedSignal<TrackerDraft['categories']>(
-    () => this.tracker()?.categories ?? [],
-  );
-
   /** What was logged as ticks can't become amounts, or the other way round. */
   protected readonly kinds = computed(() => {
     const tracker = this.tracker();
@@ -100,23 +89,6 @@ export class TrackerForm {
     this.focusLast('.amount input');
   }
 
-  protected renameCategory(index: number, name: string): void {
-    this.categories.update((categories) =>
-      categories.map((category, position) =>
-        position === index ? { ...category, name } : category,
-      ),
-    );
-  }
-
-  protected removeCategory(index: number): void {
-    this.categories.update((categories) => categories.filter((_, position) => position !== index));
-  }
-
-  protected addCategory(): void {
-    this.categories.update((categories) => [...categories, { name: '' }]);
-    this.focusLast('.category input');
-  }
-
   private focusLast(selector: string): void {
     afterNextRender(
       () => {
@@ -134,9 +106,8 @@ export class TrackerForm {
     this.saved.emit({
       name: this.name(),
       target,
-      status: this.status(),
+      status: this.tracker()?.status ?? 'active',
       timesPerWeek: this.timesPerWeek(),
-      categories: this.categories(),
     });
   }
 

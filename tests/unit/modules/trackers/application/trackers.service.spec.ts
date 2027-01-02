@@ -11,7 +11,6 @@ const draft: TrackerDraft = {
   target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [5] },
   status: 'focus',
   timesPerWeek: 3,
-  categories: [{ name: ' Maths ' }, { name: ' ' }],
 };
 
 describe('TrackersService', () => {
@@ -42,14 +41,14 @@ describe('TrackersService', () => {
     });
     await setupApplication(aDashboard({ trackers: [tracker] }));
     const service = TestBed.inject(TrackersService);
-    await service.addAmount('tracker-1', today, null, 0.5);
-    await service.addAmount('tracker-1', today, null, 1);
+    await service.addAmount('tracker-1', today, 0.5);
+    await service.addAmount('tracker-1', today, 1);
     expect(service.trackers()[0]?.entries).toMatchObject([{ amount: 1.5 }]);
-    await service.addAmount('tracker-1', today, null, -5);
+    await service.addAmount('tracker-1', today, -5);
     expect(service.trackers()[0]?.entries).toMatchObject([{ amount: 0 }]);
   });
 
-  it('should add a tracker with its categories, but not one without a name', async () => {
+  it('should add a tracker, but not one without a name', async () => {
     await setupApplication(aDashboard({ trackers: [] }));
     const service = TestBed.inject(TrackersService);
     await service.add({ ...draft, name: '  ' });
@@ -58,7 +57,6 @@ describe('TrackersService', () => {
       expect.objectContaining({
         name: 'Study',
         schedule: { kind: 'weekly', timesPerWeek: 3 },
-        categories: [expect.objectContaining({ name: 'Maths' })],
       }),
     ]);
   });
@@ -73,7 +71,6 @@ describe('TrackersService', () => {
       target,
       status,
       timesPerWeek: 7,
-      categories: [],
     });
     expect(service.trackers()).toEqual([{ ...tracker, name: 'Yoga' }]);
     await service.remove('tracker-1');

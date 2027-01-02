@@ -29,7 +29,7 @@ td span {
   align-items: center;
   justify-content: center;
   min-height: 2.5rem;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-small);
   background: color-mix(in oklab, var(--accent) calc(var(--strength) * 0.4), var(--soft));
 }
 
@@ -53,7 +53,7 @@ td span {
 
   thead th:not(:first-child) {
     padding-inline: 0;
-    font-size: 0.75rem;
+    font-size: var(--text-tiny);
   }
 
   tbody th {
@@ -64,7 +64,7 @@ td span {
   td {
     min-width: 0;
     padding: 1px;
-    font-size: 0.75rem;
+    font-size: var(--text-tiny);
   }
 
   .unit {

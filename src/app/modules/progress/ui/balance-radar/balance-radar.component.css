@@ -27,6 +27,6 @@ polygon {
 
 text {
   fill: var(--ink);
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
   text-transform: capitalize;
 }

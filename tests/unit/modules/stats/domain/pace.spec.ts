@@ -17,7 +17,6 @@ const tracker = aTracker({
   target: { kind: 'atLeast', amount: 1, unit: 'hours', steps: [1] },
   entries: daysFrom('2026-12-10', '2026-12-29').map((date) => ({
     date,
-    categoryId: null,
     amount: 1,
   })),
 });

@@ -50,7 +50,7 @@ describe('statsOver', () => {
     ];
     const sleep = aTracker({
       target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [1] },
-      entries: dates.map((date) => ({ date, categoryId: null, amount: 7 })),
+      entries: dates.map((date) => ({ date, amount: 7 })),
     });
     const { dates: shown, amounts } = statsOver(
       aDashboard({ trackers: [sleep] }),
@@ -69,7 +69,6 @@ describe('statsOver', () => {
     const year: StatsPeriod = { ...FOUR_WEEKS, kind: 'year', last: localDate('2026-12-17') };
     const entries = daysFrom('2026-12-04', '2026-12-09').map((date) => ({
       date,
-      categoryId: null,
       amount: 9,
     }));
     const reading = aTracker({

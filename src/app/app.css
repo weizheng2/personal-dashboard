@@ -52,7 +52,7 @@ nav a {
   align-content: center;
   gap: var(--space-1);
   min-height: 3.75rem;
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
   font-weight: 500;
 }
 
@@ -85,12 +85,6 @@ main {
   border: 1px solid var(--danger);
   border-radius: var(--radius-control);
   background: var(--card);
-}
-
-@media (max-width: 24rem) {
-  nav a {
-    font-size: 0.6875rem;
-  }
 }
 
 @media (min-width: 60rem) {

@@ -31,15 +31,9 @@ export type Target =
       readonly steps: readonly number[];
     };
 
-export interface Category {
-  readonly id: string;
-  readonly name: string;
-}
-
-/** What was logged on a day, once for each category. A tick is an amount of 1. */
+/** What was logged on a day, once at most. A tick is an amount of 1. */
 export interface Entry {
   readonly date: LocalDate;
-  readonly categoryId: string | null;
   readonly amount: number;
 }
 
@@ -64,7 +58,6 @@ export interface Tracker {
   readonly place: Place | null;
   /** The same for a phone, which has its own layout (ADR-020). A row of 1 is as tall as it needs. */
   readonly phonePlace: Place | null;
-  readonly categories: readonly Category[];
   /** Oldest first. */
   readonly entries: readonly Entry[];
 }
@@ -90,8 +83,7 @@ export function weeklyTarget(schedule: Schedule): number {
 
 /** `null` when nothing was logged, which is not the same as zero. */
 export function amountOn(tracker: Tracker, day: LocalDate): number | null {
-  const entries = tracker.entries.filter((entry) => entry.date === day);
-  return entries.length === 0 ? null : sum(entries);
+  return tracker.entries.find(({ date }) => date === day)?.amount ?? null;
 }
 
 export function isKeptOn(tracker: Tracker, day: LocalDate): boolean {
@@ -100,61 +92,35 @@ export function isKeptOn(tracker: Tracker, day: LocalDate): boolean {
 
 /** The days that reached the target, oldest first. */
 export function keptDays(tracker: Tracker): LocalDate[] {
-  const byDay = new Map<LocalDate, Entry[]>();
-  for (const entry of tracker.entries) {
-    byDay.set(entry.date, [...(byDay.get(entry.date) ?? []), entry]);
-  }
-  return [...byDay]
-    .filter(([, entries]) => reaches(tracker.target, sum(entries)))
-    .map(([day]) => day)
+  return tracker.entries
+    .filter(({ amount }) => reaches(tracker.target, amount))
+    .map(({ date }) => date)
     .sort();
-}
-
-export function entryAmount(
-  tracker: Tracker,
-  day: LocalDate,
-  categoryId: string | null,
-): number | null {
-  const entry = tracker.entries.find((e) => e.date === day && e.categoryId === categoryId);
-  return entry?.amount ?? null;
 }
 
 /** `null` removes what was logged. Zero only says something when there is a limit to stay under. */
 export function setAmount(
   tracker: Tracker,
   day: LocalDate,
-  categoryId: string | null,
   amount: number | null,
   today: LocalDate,
 ): Tracker {
   if (day > today) return tracker;
-  const others = tracker.entries.filter((e) => e.date !== day || e.categoryId !== categoryId);
+  const others = tracker.entries.filter(({ date }) => date !== day);
   const isEmpty = amount === null || (amount <= 0 && tracker.target.kind !== 'atMost');
-  const entries = isEmpty ? others : [...others, { date: day, categoryId, amount: tidy(amount) }];
+  const entries = isEmpty ? others : [...others, { date: day, amount: tidy(amount) }];
   return { ...tracker, entries: entries.sort(byDate) };
 }
 
 export function toggleDay(tracker: Tracker, day: LocalDate, today: LocalDate): Tracker {
-  return setAmount(tracker, day, null, isKeptOn(tracker, day) ? null : 1, today);
+  return setAmount(tracker, day, isKeptOn(tracker, day) ? null : 1, today);
 }
 
-/**
- * Keeps the history. What was logged for a category that is gone stays without one, and ticks can't
- * become amounts or the other way round.
- */
+/** Keeps the history. Ticks can't become amounts, or the other way round. */
 export function changeTracker(tracker: Tracker, details: TrackerDetails): Tracker {
   const isOtherKind = (tracker.target.kind === 'check') !== (details.target.kind === 'check');
   const target = tracker.entries.length > 0 && isOtherKind ? tracker.target : details.target;
-  const ids = new Set(details.categories.map((category) => category.id));
-  const entries = new Map<string, Entry>();
-  for (const entry of tracker.entries) {
-    const categoryId =
-      entry.categoryId !== null && ids.has(entry.categoryId) ? entry.categoryId : null;
-    const key = `${entry.date} ${categoryId ?? ''}`;
-    const amount = tidy((entries.get(key)?.amount ?? 0) + entry.amount);
-    entries.set(key, { date: entry.date, categoryId, amount });
-  }
-  return { ...tracker, ...details, target, entries: [...entries.values()] };
+  return { ...tracker, ...details, target };
 }
 
 export function weekProgress(tracker: Tracker, day: LocalDate): WeekProgress {
@@ -194,10 +160,6 @@ function reaches(target: Target, amount: number | null): boolean {
   if (amount === null) return false;
   if (target.kind === 'check') return true;
   return target.kind === 'atLeast' ? amount >= target.amount : amount <= target.amount;
-}
-
-function sum(entries: readonly Entry[]): number {
-  return tidy(entries.reduce((total, entry) => total + entry.amount, 0));
 }
 
 /** Two decimals, so that adding 0.1 ten times is 1. */

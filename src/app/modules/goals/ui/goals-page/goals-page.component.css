@@ -96,7 +96,7 @@ article header {
 /* The same width for 5% and 100%, so that the bars start below each other. */
 .figure {
   min-width: 3.75rem;
-  font-size: 2.5rem;
+  font-size: var(--text-figure);
 }
 
 .track {

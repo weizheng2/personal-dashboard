@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { InvalidDashboardError } from '@modules/dashboard/domain/dashboard.parser';
 import { aDashboard } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
+import { localDate } from '@shared/domain/local-date';
 import { BackupService } from '@modules/settings/application/backup.service';
 
 describe('BackupService', () => {
@@ -18,7 +19,15 @@ describe('BackupService', () => {
     const { content } = service.createFile();
     await store.reset();
     await service.restore(service.read(content));
-    expect(store.dashboard()).toEqual(aDashboard());
+    expect(store.dashboard()).toEqual(aDashboard({ backedUpOn: localDate('2026-12-30') }));
+  });
+
+  it('should tell whether the browser keeps the data', async () => {
+    await setupApplication(aDashboard());
+    const service = TestBed.inject(BackupService);
+    expect(service.isKept()).toBeNull();
+    await service.keepData();
+    expect(service.isKept()).toBe(true);
   });
 
   it.each(['not json', '{"version":1}'])('should reject %s and change nothing', async (content) => {

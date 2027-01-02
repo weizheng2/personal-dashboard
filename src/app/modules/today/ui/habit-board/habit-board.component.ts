@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
@@ -66,6 +67,8 @@ export class HabitBoard {
   private readonly focus = injectFocus();
 
   readonly isEditing = input(false);
+  /** Asks to change the habit itself. */
+  readonly opened = output<string>();
 
   /** In the order of the trackers, like `places`. */
   private readonly list = computed(() =>

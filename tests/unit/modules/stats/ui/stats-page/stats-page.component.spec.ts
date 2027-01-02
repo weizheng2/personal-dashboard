@@ -11,7 +11,7 @@ function connected(): Dashboard {
   const dates = daysFrom('2026-10-01', '2026-12-29');
   const amountOf = (index: number) => 5 + (index % 5);
   const entries = (amount: (index: number) => number) =>
-    dates.map((date, index) => ({ date, categoryId: null, amount: amount(index) }));
+    dates.map((date, index) => ({ date, amount: amount(index) }));
   return aDashboard({
     trackers: [
       aTracker({
@@ -51,6 +51,17 @@ describe('StatsPage', () => {
   it.each(STATS_TABS)('should say that there is nothing yet on %s', async (tab) => {
     const { page } = await open(tab, aDashboard());
     expect(page.textContent).toContain('Nothing to show yet');
+  });
+
+  it('should open the period in the address', async () => {
+    const { page, fixture } = await open('trends');
+    fixture.componentRef.setInput('period', 'month');
+    fixture.componentRef.setInput('day', '2026-10-15');
+    await fixture.whenStable();
+    expect(page.querySelector('h1')?.textContent).toContain('October');
+    press(page, 'Latest');
+    await fixture.whenStable();
+    expect(page.querySelector('h1')?.textContent).toContain('December');
   });
 
   it('should name its dates and go back in time', async () => {

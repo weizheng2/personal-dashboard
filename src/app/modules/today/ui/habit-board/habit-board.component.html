@@ -60,6 +60,17 @@
             (pointerdown)="startResize($event, habit.index, item, corner.sides)"
           ></div>
         }
+        <button
+          type="button"
+          class="button pencil tap"
+          title="Edit"
+          [attr.aria-label]="'Edit ' + habit.tracker.name"
+          (click)="opened.emit(habit.tracker.id)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m4 20 1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500" />
+          </svg>
+        </button>
       }
     </li>
   }

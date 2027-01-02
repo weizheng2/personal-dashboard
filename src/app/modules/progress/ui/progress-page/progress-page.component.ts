@@ -3,8 +3,6 @@ import { Router } from '@angular/router';
 import { ProgressService } from '../../application/progress.service';
 import { TodayService } from '@modules/today/application/today.service';
 import { DayCard } from '@modules/today/ui/day-card/day-card.component';
-import { toneAt } from '@modules/trackers/domain/tracker';
-import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { isLocalDate, LocalDate } from '@shared/domain/local-date';
 import { PeriodKind, shiftPeriod, startOf } from '@shared/domain/period';
 import { changeInPoints, changeInScore, formatPercent, roundTo } from '@shared/ui/format';
@@ -74,26 +72,4 @@ export class ProgressPage {
       scroll: 'manual',
     });
   }
-
-  protected readonly splits = computed(() =>
-    this.summary().habits.flatMap(({ tracker, categories }) => {
-      if (tracker.target.kind === 'check' || categories.length === 0) return [];
-      const { unit } = tracker.target;
-      const total = categories.reduce((sum, { amount }) => sum + amount, 0);
-      return [
-        {
-          id: tracker.id,
-          name: tracker.name,
-          total: describeTotal(total, unit),
-          categories: categories.map(({ name, amount }) => ({
-            name,
-            // By its place in the habit, so it keeps its colour when another one overtakes it.
-            tone: toneAt(tracker.categories.findIndex((category) => category.name === name) + 1),
-            text: describeTotal(amount, unit),
-            percent: total === 0 ? 0 : (amount / total) * 100,
-          })),
-        },
-      ];
-    }),
-  );
 }

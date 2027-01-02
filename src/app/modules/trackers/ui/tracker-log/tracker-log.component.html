@@ -1,41 +1,20 @@
 @if (measure(); as measure) {
-  <div class="top">
-    <div class="logged muted">
-      <p class="small">
-        @if (measure.isTime) {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3.500 2" />
-          </svg>
-        }
-        <span [class.visually-hidden]="isToday()">{{ dayName() }}:</span>
-        <strong>{{ total() }}</strong>
-      </p>
-      @if (split()) {
-        <p class="split" [title]="split()">{{ split() }}</p>
-      }
-    </div>
-    @if (categories().length > 0) {
-      <select
-        #categoryInput
-        class="input"
-        [attr.aria-label]="'Category, ' + tracker().name"
-        (change)="category.set(categoryInput.value || null)"
-      >
-        @for (option of categories(); track option.id) {
-          <option [value]="option.id ?? ''" [selected]="option.id === category()">
-            {{ option.name }}
-          </option>
-        }
-      </select>
+  <p class="small muted">
+    @if (measure.isTime) {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.500 2" />
+      </svg>
     }
-  </div>
+    <span [class.visually-hidden]="isToday()">{{ dayName() }}:</span>
+    <strong>{{ total() }}</strong>
+  </p>
   <div class="stepper" [class.large]="large()" [class.many]="measure.hasMany">
     <button
       type="button"
       class="button square less"
       [attr.aria-label]="measure.less"
-      (click)="service.addAmount(tracker().id, day(), category(), -measure.step)"
+      (click)="service.addAmount(tracker().id, day(), -measure.step)"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
     </button>
@@ -56,7 +35,7 @@
         type="button"
         class="button square more"
         [attr.aria-label]="add.label"
-        (click)="service.addAmount(tracker().id, day(), category(), add.amount)"
+        (click)="service.addAmount(tracker().id, day(), add.amount)"
       >
         @if (add.text) {
           {{ add.text }}

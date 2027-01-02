@@ -25,7 +25,7 @@ aside {
 
 .facts .figure {
   margin: 0;
-  font-size: 2rem;
+  font-size: var(--text-figure-small);
 }
 
 @media (min-width: 48rem) {
@@ -36,27 +36,6 @@ aside {
   .facts dt {
     flex: 1;
   }
-}
-
-.splits {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: var(--space-4);
-}
-
-.splits ul {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.splits li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
-}
-
-.splits .track {
-  grid-column: 1 / -1;
 }
 
 @media (min-width: 48rem) {

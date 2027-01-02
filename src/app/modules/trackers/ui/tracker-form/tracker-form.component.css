@@ -5,16 +5,6 @@
   gap: var(--space-4);
 }
 
-.categories {
-  gap: var(--space-2);
-}
-
-.category {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
-}
-
 .amounts {
   align-content: start;
 }

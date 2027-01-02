@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AppearanceService } from '@modules/settings/application/appearance.service';
+import { BackupService } from '@modules/settings/application/backup.service';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
 import { AccentMenu } from '@modules/settings/ui/accent-menu/accent-menu.component';
@@ -48,6 +49,7 @@ export class App {
   ];
 
   constructor() {
+    void inject(BackupService).keepData();
     effect(() => {
       const { dataset } = document.documentElement;
       dataset['theme'] = this.appearance.theme();

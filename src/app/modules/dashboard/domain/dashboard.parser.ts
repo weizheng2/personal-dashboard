@@ -6,7 +6,6 @@ import { Balance, BALANCE_AREAS, WeekPlan } from '@modules/progress/domain/week-
 import { Todo } from '@modules/todos/domain/todo';
 import {
   byDate,
-  Category,
   Entry,
   COLUMNS,
   MAX_AMOUNT,
@@ -42,6 +41,7 @@ export function parseDashboard(value: unknown): Dashboard {
     todos: withIds(source['todos'], 'todos', parseTodo),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
+    backedUpOn: dayOrNull(source['backedUpOn'], 'backedUpOn'),
   };
 }
 
@@ -73,13 +73,12 @@ function upgrade(source: Source): Source {
     const sorted = [...trackers.filter(isInFocus), ...trackers.filter((t) => !isInFocus(t))];
     return upgrade({ ...source, version: 14, trackers: sorted });
   }
-  // Each habit can have a place on Today (ADR-016), and the lilac colours are gone.
+  // Each habit can have a place on Today (ADR-016).
   if (source['version'] === 14) {
     const trackers = each(source['trackers'], 'trackers', (value, path): Source => {
       return { ...object(value, path), place: null };
     });
-    const accent = source['accent'] === 'lilac' ? 'aurora' : source['accent'];
-    return upgrade({ ...source, version: 15, accent, trackers });
+    return upgrade({ ...source, version: 15, trackers });
   }
   // A click can add more than one amount, goals have whys, and there is a to-do list (ADR-018).
   if (source['version'] === 15) {
@@ -106,6 +105,10 @@ function upgrade(source: Source): Source {
     });
     return upgrade({ ...source, version: 20, trackers });
   }
+  // Settings says when the last backup was made.
+  if (source['version'] === 20) return upgrade({ ...source, version: 21, backedUpOn: null });
+  // Habits lost their categories (ADR-023), and some colours are gone.
+  if (source['version'] === 21) return upgrade({ ...source, version: 22 });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }
@@ -119,20 +122,13 @@ function stepsFrom(step: unknown, { kind, unit, amount }: Source, isInFocus: boo
 
 function parseTracker(value: unknown, path: string): Tracker {
   const source = object(value, path);
-  const categories = withIds(source['categories'], `${path}.categories`, parseCategory);
-  const ids = categories.map((category) => category.id);
   const entries = each(source['entries'], `${path}.entries`, (item, itemPath): Entry => {
     const entry = object(item, itemPath);
     return {
       date: day(entry['date'], `${itemPath}.date`),
-      categoryId:
-        entry['categoryId'] === null
-          ? null
-          : oneOf(ids, entry['categoryId'], `${itemPath}.categoryId`),
       amount: number(entry['amount'], `${itemPath}.amount`, 0, MAX_AMOUNT),
     };
   });
-  const keyOf = (entry: Entry) => `${entry.date} ${entry.categoryId ?? ''}`;
   return {
     id: text(source['id'], `${path}.id`),
     name: text(source['name'], `${path}.name`),
@@ -143,8 +139,7 @@ function parseTracker(value: unknown, path: string): Tracker {
     place: source['place'] === null ? null : parsePlace(source['place'], `${path}.place`),
     phonePlace:
       source['phonePlace'] === null ? null : parsePlace(source['phonePlace'], `${path}.phonePlace`),
-    categories,
-    entries: unique(entries, keyOf, `${path}.entries`).sort(byDate),
+    entries: unique(entries, ({ date }) => date, `${path}.entries`).sort(byDate),
   };
 }
 
@@ -159,14 +154,6 @@ function parsePlace(value: unknown, path: string): Place {
     row: whole('row', 0, MAX_ROWS),
     columns: whole('columns', 1, COLUMNS),
     rows: whole('rows', 1, MAX_ROWS),
-  };
-}
-
-function parseCategory(value: unknown, path: string): Category {
-  const source = object(value, path);
-  return {
-    id: text(source['id'], `${path}.id`),
-    name: text(source['name'], `${path}.name`),
   };
 }
 

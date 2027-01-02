@@ -1,12 +1,12 @@
-import { Component, computed, inject, input, linkedSignal, untracked } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { TrackersService } from '../../application/trackers.service';
 import { TodayService } from '@modules/today/application/today.service';
-import { amountOn, entryAmount, isKeptOn, Tracker } from '../../domain/tracker';
+import { amountOn, isKeptOn, Tracker } from '../../domain/tracker';
 import { LocalDate } from '@shared/domain/local-date';
 import { formatNearDay } from '@shared/ui/format';
-import { describeAmount, describeTotal, parseMinutes, shortAmount } from '../tracker-text';
+import { describeAmount, parseMinutes, shortAmount } from '../tracker-text';
 
-/** Logs one day of a tracker: a button for yes or no, or an amount for each category. */
+/** Logs one day of a tracker: a button for yes or no, or an amount. */
 @Component({
   selector: 'app-tracker-log',
   templateUrl: './tracker-log.component.html',
@@ -53,35 +53,7 @@ export class TrackerLog {
     };
   });
 
-  private readonly shown = computed(() => `${this.tracker().id} ${this.day()}`);
-  /** Starts with the one logged that day, and stays as chosen while amounts change. */
-  protected readonly category = linkedSignal<string, string | null>({
-    source: this.shown,
-    computation: () =>
-      untracked(() => {
-        const entry = this.tracker().entries.find(({ date }) => date === this.day());
-        return entry ? entry.categoryId : (this.tracker().categories[0]?.id ?? null);
-      }),
-  });
-  /** Empty for a habit without categories. */
-  protected readonly categories = computed((): { id: string | null; name: string }[] => {
-    const { categories } = this.tracker();
-    return categories.length === 0 ? [] : [...categories, { id: null, name: 'Other' }];
-  });
-  /** "Maths 30 min, Art 10 min", for what was logged that day. */
-  protected readonly split = computed(() =>
-    this.categories()
-      .flatMap(({ id, name }) => {
-        const amount = entryAmount(this.tracker(), this.day(), id);
-        return amount === null
-          ? []
-          : [`${name} ${describeTotal(amount, this.measure()?.unit ?? '')}`];
-      })
-      .join(', '),
-  );
-  protected readonly amount = computed(() =>
-    this.textOf(entryAmount(this.tracker(), this.day(), this.category())),
-  );
+  protected readonly amount = computed(() => this.textOf(amountOn(this.tracker(), this.day())));
 
   protected toggle(): void {
     void this.service.toggle(this.tracker().id, this.day());
@@ -93,7 +65,7 @@ export class TrackerLog {
     const amount = this.measure()?.isMinutes ? parseMinutes(value) : Number(value);
     if (!isEmpty && amount === null) return this.amount();
     const next = isEmpty ? null : amount;
-    void this.service.setAmount(this.tracker().id, this.day(), this.category(), next);
+    void this.service.setAmount(this.tracker().id, this.day(), next);
     return this.textOf(next);
   }
 

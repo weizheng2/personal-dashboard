@@ -27,7 +27,6 @@ describe('Goal', () => {
         target: { kind: 'atLeast', amount: 5, unit, steps: [1] },
         entries: days('2026-12-01', '2026-12-10', '2026-12-11').map((date) => ({
           date,
-          categoryId: null,
           amount: date === '2026-12-11' ? 2 : 6,
         })),
       });

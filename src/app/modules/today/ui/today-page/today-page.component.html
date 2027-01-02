@@ -9,8 +9,8 @@
           type="button"
           class="button edit tap"
           [class.square]="!isEditing()"
-          [attr.aria-label]="isEditing() ? null : 'Edit layout'"
-          [title]="isEditing() ? '' : 'Edit layout'"
+          [attr.aria-label]="isEditing() ? null : 'Edit habits'"
+          [title]="isEditing() ? '' : 'Edit habits'"
           (click)="isEditing.set(!isEditing())"
         >
           @if (isEditing()) {
@@ -25,11 +25,41 @@
           <button type="button" class="button" (click)="resetPlaces()">Reset layout</button>
         }
       }
+      <button
+        type="button"
+        class="button square add tap"
+        aria-label="Add habit"
+        title="Add habit"
+        (click)="open('new')"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
     </div>
+    @if (opened() === 'new') {
+      <app-habit-editor (closed)="close()" />
+    } @else if (openedHabit(); as tracker) {
+      <app-habit-editor [tracker]="tracker" (closed)="close()" />
+    }
     @if (hasHabits()) {
-      <app-habit-board [isEditing]="isEditing()" />
-    } @else {
-      <p class="card">No habits to log. <a routerLink="/progress">Add your first habit</a></p>
+      <app-habit-board [isEditing]="isEditing()" (opened)="open($event)" />
+    } @else if (opened() !== 'new') {
+      <p class="card">No habits to log. Add your first habit with the plus</p>
+    }
+    @if (paused().length > 0 && (isEditing() || !hasHabits())) {
+      <p class="paused small">
+        <span class="muted">Paused</span>
+        @for (tracker of paused(); track tracker.id) {
+          <button
+            type="button"
+            class="button"
+            [attr.aria-label]="'Edit ' + tracker.name"
+            [attr.data-paused]="tracker.id"
+            (click)="open(tracker.id)"
+          >
+            {{ tracker.name }}
+          </button>
+        }
+      </p>
     }
   </div>
 

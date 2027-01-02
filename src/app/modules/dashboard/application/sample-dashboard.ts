@@ -1,7 +1,7 @@
 import { Dashboard, EMPTY_DASHBOARD } from '../domain/dashboard';
 import { Balance } from '@modules/progress/domain/week-plan';
 import { DayLog } from '@modules/today/domain/day-log';
-import { Category, Entry, scheduleOf, toneAt, Tracker } from '@modules/trackers/domain/tracker';
+import { Entry, scheduleOf, toneAt, Tracker } from '@modules/trackers/domain/tracker';
 import { addDays, LocalDate, startOfWeek } from '@shared/domain/local-date';
 
 const HISTORY_DAYS = 400;
@@ -11,10 +11,6 @@ const RECAPS = [
   'Slow morning, good afternoon.',
   'Long walk and an early night.',
   'Too many plans for one day.',
-];
-const PRACTICE: readonly Category[] = [
-  { id: 'sample-guitar', name: 'Guitar' },
-  { id: 'sample-drawing', name: 'Drawing' },
 ];
 
 /** Invented data for a first visit. Personal data belongs in a backup file, not here. */
@@ -30,8 +26,7 @@ export function sampleDashboard(today: LocalDate): Dashboard {
       tracker('practice', 'Practice', {
         target: { kind: 'atLeast', amount: 20, unit: 'min', steps: [5, 10, 30] },
         status: 'focus',
-        categories: PRACTICE,
-        entries: log(today, practiceOn, PRACTICE),
+        entries: log(today, practiceOn),
       }),
       tracker('coffee', 'Coffee', {
         status: 'focus',
@@ -208,23 +203,17 @@ function tracker(id: string, name: string, details: Partial<Tracker>): Tracker {
     tone: 1,
     place: null,
     phonePlace: null,
-    categories: [],
     entries: [],
     ...details,
   };
 }
 
-/** One entry a day, with the categories in turn. `null` leaves the day out. */
-function log(
-  today: LocalDate,
-  amountOf: (daysAgo: number) => number | null,
-  categories: readonly Category[] = [],
-): Entry[] {
+/** One entry a day. `null` leaves the day out. */
+function log(today: LocalDate, amountOf: (daysAgo: number) => number | null): Entry[] {
   return Array.from({ length: HISTORY_DAYS }, (_, index) => HISTORY_DAYS - 1 - index).flatMap(
     (daysAgo) => {
       const amount = amountOf(daysAgo);
-      const categoryId = categories[daysAgo % categories.length]?.id ?? null;
-      return amount === null ? [] : [{ date: addDays(today, -daysAgo), categoryId, amount }];
+      return amount === null ? [] : [{ date: addDays(today, -daysAgo), amount }];
     },
   );
 }

@@ -4,9 +4,11 @@ import { BackupService } from '../../application/backup.service';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { Dashboard, Theme } from '@modules/dashboard/domain/dashboard';
 import { InvalidDashboardError } from '@modules/dashboard/domain/dashboard.parser';
+import { TodayService } from '@modules/today/application/today.service';
 import { AccentPicker } from '../accent-picker/accent-picker.component';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
-import { countOf } from '@shared/ui/format';
+import { daysBetween } from '@shared/domain/local-date';
+import { countOf, formatShortDate } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
 
 @Component({
@@ -19,6 +21,7 @@ export class SettingsPage {
   private readonly backup = inject(BackupService);
   private readonly store = inject(DashboardStore);
   private readonly focus = injectFocus();
+  private readonly today = inject(TodayService).today;
   private readonly appearance = inject(AppearanceService);
 
   protected readonly themes: readonly { value: Theme; label: string }[] = [
@@ -29,6 +32,15 @@ export class SettingsPage {
   protected readonly theme = this.appearance.theme;
   protected readonly artwork = this.appearance.artwork;
   protected readonly hasData = computed(() => this.store.status() === 'ready');
+
+  protected readonly isKept = this.backup.isKept;
+  protected readonly lastBackup = computed(() => {
+    const day = this.backup.lastOn();
+    if (!day) return 'No backup yet';
+    const ago = daysBetween(day, this.today());
+    if (ago <= 1) return `Last backup ${ago === 1 ? 'yesterday' : 'today'}`;
+    return `Last backup ${countOf(ago, 'day')} ago, on ${formatShortDate(day)}`;
+  });
 
   protected readonly pending = signal<Dashboard | null>(null);
   protected readonly pendingText = computed(() => {

@@ -8,7 +8,6 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { HabitEditor } from '../habit-editor/habit-editor.component';
 import { PeriodSummary } from '../../domain/period-summary';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { TodayService } from '@modules/today/application/today.service';
@@ -54,11 +53,11 @@ interface Drag {
 
 /**
  * Every habit against every day of a week, month or year. Choosing a box corrects that day. Habits
- * are also added, changed and put in order here.
+ * are also put in order here, and added and changed on Today.
  */
 @Component({
   selector: 'app-period-habits',
-  imports: [HabitEditor, TrackerLog],
+  imports: [TrackerLog],
   host: { class: 'card' },
   templateUrl: './period-habits.component.html',
   styleUrl: './period-habits.component.css',
@@ -140,17 +139,6 @@ export class PeriodHabits {
     }),
   );
 
-  /** The id of the habit being edited, or `new`. */
-  protected readonly editing = signal<string | null>(null);
-  /** The ones without a row, which can still be edited. */
-  protected readonly paused = computed(() => {
-    const shown = new Set(this.summary().habits.map(({ tracker }) => tracker.id));
-    return this.service.trackers().filter(({ id }) => !shown.has(id));
-  });
-  protected readonly editedPaused = computed(() =>
-    this.paused().find(({ id }) => id === this.editing()),
-  );
-
   protected readonly drag = signal<Drag | null>(null);
   private dragListeners: AbortController | null = null;
 
@@ -182,13 +170,6 @@ export class PeriodHabits {
     const chosen = this.chosen();
     const isSame = chosen?.id === tracker.id && chosen.day === day;
     this.chosen.set(isSame ? null : { id: tracker.id, day });
-  }
-
-  /** Gives focus back to what opened the form, or to the button to add one after deleting. */
-  protected close(): void {
-    const id = JSON.stringify(this.editing());
-    this.editing.set(null);
-    this.focus(`[data-habit=${id}] .pencil`, `[data-paused=${id}]`, '.add');
   }
 
   protected startDrag(down: PointerEvent, id: string): void {

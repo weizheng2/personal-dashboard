@@ -33,9 +33,17 @@
     <div>
       <h2>Backup</h2>
       <p class="muted">
-        Your data lives only in this browser. Clearing the browser's site data deletes it, so export
-        a backup now and then.
+        Your data lives only in this browser, at this address. Clearing the browser's site data
+        deletes it, so export a backup now and then. Import it to have your data somewhere else.
       </p>
+      @if (isKept() === false) {
+        <p class="muted">
+          This browser may also delete it by itself when you don't open the app for some time.
+        </p>
+      }
+      @if (hasData()) {
+        <p class="last">{{ lastBackup() }}</p>
+      }
     </div>
     <div class="actions">
       @if (hasData()) {

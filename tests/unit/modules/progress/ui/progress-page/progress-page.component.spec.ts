@@ -107,10 +107,9 @@ describe('ProgressPage', () => {
     expect(box(0, '2026-12-31')?.disabled).toBe(true);
   });
 
-  it('should correct the amount of a category on a past day', async () => {
+  it('should correct the amount of a past day', async () => {
     const tracker = aTracker({
       target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
-      categories: [{ id: 'maths', name: 'Maths' }],
     });
     const { page, fixture, store, box } = await open(aDashboard({ trackers: [tracker] }));
     expect(page.querySelector('app-tracker-log')).toBeNull();
@@ -124,33 +123,11 @@ describe('ProgressPage', () => {
     expect(page.querySelector('app-tracker-log p')?.textContent.trim()).toMatch(
       /^Yesterday:\s*40 \/ 25 min$/,
     );
-    expect(store.dashboard().trackers[0]?.entries).toEqual([
-      { date: '2026-12-29', categoryId: 'maths', amount: 40 },
-    ]);
+    expect(store.dashboard().trackers[0]?.entries).toEqual([{ date: '2026-12-29', amount: 40 }]);
 
     box(0, '2026-12-29')?.click();
     await fixture.whenStable();
     expect(page.querySelector('app-tracker-log')).toBeNull();
-  });
-
-  it('should open a past day on the category that was logged', async () => {
-    const tracker = aTracker({
-      target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
-      categories: [
-        { id: 'maths', name: 'Maths' },
-        { id: 'physics', name: 'Physics' },
-      ],
-      entries: [{ date: localDate('2026-12-29'), categoryId: 'physics', amount: 10 }],
-    });
-    const { page, fixture, box } = await open(aDashboard({ trackers: [tracker] }));
-    const chosen = () => page.querySelector('select')?.value;
-    box(0, '2026-12-29')?.click();
-    await fixture.whenStable();
-    expect(chosen()).toBe('physics');
-    page.querySelector<HTMLButtonElement>('app-tracker-log .more')?.click();
-    await fixture.whenStable();
-    expect(chosen()).toBe('physics');
-    expect(page.querySelector<HTMLInputElement>('app-tracker-log input')?.value).toBe('25');
   });
 
   it('should have one tab stop for each habit and move with the arrow keys', async () => {
@@ -171,7 +148,7 @@ describe('ProgressPage', () => {
   it('should show the amounts of a week and save its review', async () => {
     const tracker = aTracker({
       target: { kind: 'atLeast', amount: 25, unit: 'min', steps: [15] },
-      entries: [{ date: localDate('2026-12-29'), categoryId: null, amount: 10 }],
+      entries: [{ date: localDate('2026-12-29'), amount: 10 }],
     });
     const { page, fixture, store, box } = await open(aDashboard({ trackers: [tracker] }), 'week');
     expect(page.querySelectorAll('[data-box]')).toHaveLength(7);

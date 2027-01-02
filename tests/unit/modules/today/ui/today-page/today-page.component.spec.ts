@@ -43,25 +43,17 @@ describe('TodayPage', () => {
     expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 / 25 pages');
   });
 
-  it('should log minutes of each category, in hours from one hour on', async () => {
+  it('should log minutes, in hours from one hour on', async () => {
     const tracker = aTracker({
       status: 'focus',
       target: { kind: 'atLeast', amount: 30, unit: 'min', steps: [5, 10, 30] },
-      categories: [
-        { id: 'maths', name: 'Maths' },
-        { id: 'art', name: 'Art' },
-      ],
     });
     const { page, fixture } = await open(aDashboard({ trackers: [tracker] }));
     const more = [...page.querySelectorAll<HTMLButtonElement>('.more')];
     expect(more.map((button) => button.textContent.trim())).toEqual(['+5', '+10', '+30']);
     more[2]?.click();
     await fixture.whenStable();
-    const category = page.querySelector('select');
-    if (!category) throw new Error('The categories are missing');
-    category.value = 'art';
-    category.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('30 / 30 min');
     const field = page.querySelector<HTMLInputElement>('.stepper input');
     if (!field) throw new Error('The field is missing');
     const type = async (value: string) => {
@@ -71,8 +63,7 @@ describe('TodayPage', () => {
     };
     await type('70');
     expect(field.value).toBe('1h10');
-    expect(page.querySelector('.split')?.textContent).toBe('Maths 30 min, Art 1 h 10 min');
-    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 40 min / 30 min');
+    expect(page.querySelector('app-tracker-log p')?.textContent).toContain('1 h 10 min / 30 min');
     await type('a while');
     expect(field.value).toBe('1h10');
   });
@@ -95,7 +86,7 @@ describe('TodayPage', () => {
       await fixture.whenStable();
     };
     expect(page.querySelector('.mover, .edge')).toBeNull();
-    page.querySelector<HTMLButtonElement>('[aria-label="Edit layout"]')?.click();
+    page.querySelector<HTMLButtonElement>('[aria-label="Edit habits"]')?.click();
     await fixture.whenStable();
     await press('[data-habit=a] .mover', 'ArrowRight');
     expect(names()).toEqual(['Read', 'Study']);
@@ -128,7 +119,7 @@ describe('TodayPage', () => {
       page.querySelector<HTMLButtonElement>(selector)?.click();
       await fixture.whenStable();
     };
-    await click('[aria-label="Edit layout"]');
+    await click('[aria-label="Edit habits"]');
     await click('[data-habit=a] .sizer');
     const stored = () => TestBed.inject(TrackersService).trackers();
     expect(stored().map(({ phonePlace }) => phonePlace?.columns)).toEqual([12, 6]);

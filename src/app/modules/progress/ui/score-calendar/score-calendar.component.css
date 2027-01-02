@@ -7,7 +7,7 @@
 
 .weekdays {
   margin-bottom: var(--space-1);
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
   text-align: center;
 }
 
@@ -22,7 +22,7 @@ button {
   min-width: 0;
   padding: 0.25rem;
   border: 1.5px solid transparent;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-small);
   background: none;
   text-align: center;
 }
@@ -44,7 +44,7 @@ button[aria-pressed='true'] {
 
 .number {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
   line-height: 1.2;
 }
 
@@ -55,7 +55,7 @@ button[aria-pressed='true'] {
 
 .score {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-title);
   line-height: 1.25rem;
 }
 

@@ -13,7 +13,6 @@ export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
     tone: 1,
     place: null,
     phonePlace: null,
-    categories: [],
     entries: [],
     ...overrides,
   };
@@ -21,7 +20,7 @@ export function aTracker(overrides: Partial<Tracker> = {}): Tracker {
 
 /** The entries of a tracker of ticks. */
 export function ticks(dates: readonly LocalDate[]): Entry[] {
-  return dates.map((date) => ({ date, categoryId: null, amount: 1 }));
+  return dates.map((date) => ({ date, amount: 1 }));
 }
 
 export function aGoal(overrides: Partial<Goal> = {}): Goal {

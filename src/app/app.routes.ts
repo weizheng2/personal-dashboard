@@ -14,6 +14,7 @@ export const routes: Routes = [
   {
     path: 'today',
     canActivate: [readableDataGuard],
+    canDeactivate: [unsavedGuard],
     title: 'Today · My dashboard',
     loadComponent: () =>
       import('@modules/today/ui/today-page/today-page.component').then((m) => m.TodayPage),

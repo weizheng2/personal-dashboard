@@ -38,45 +38,28 @@ describe('Tracker', () => {
     expect(toggleDay(tracker, localDate('2026-12-31'), today)).toBe(tracker);
   });
 
-  it('should reach a minimum with all categories together', () => {
-    const categories = [
-      { id: 'a', name: 'A' },
-      { id: 'b', name: 'B' },
-    ];
-    const tracker = aTracker({ target: measured('atLeast', 25), categories });
-    const some = setAmount(tracker, today, 'a', 15, today);
+  it('should reach a minimum, with one amount for each day', () => {
+    const tracker = aTracker({ target: measured('atLeast', 25) });
+    const some = setAmount(tracker, today, 15, today);
     expect(isKeptOn(some, today)).toBe(false);
-    const enough = setAmount(some, today, 'b', 10, today);
-    expect(amountOn(enough, today)).toBe(25);
+    const enough = setAmount(some, today, 25, today);
+    expect(enough.entries).toEqual([{ date: today, amount: 25 }]);
     expect(isKeptOn(enough, today)).toBe(true);
   });
 
   it('should stay under a limit only when something was logged, even zero', () => {
     const tracker = aTracker({ target: measured('atMost', 180) });
     expect(isKeptOn(tracker, today)).toBe(false);
-    const none = setAmount(tracker, today, null, 0, today);
+    const none = setAmount(tracker, today, 0, today);
     expect(isKeptOn(none, today)).toBe(true);
-    expect(isKeptOn(setAmount(none, today, null, 181, today), today)).toBe(false);
-    expect(setAmount(none, today, null, null, today).entries).toEqual([]);
+    expect(isKeptOn(setAmount(none, today, 181, today), today)).toBe(false);
+    expect(setAmount(none, today, null, today).entries).toEqual([]);
   });
 
   it('should not store zero for a minimum, nor lose cents', () => {
     const tracker = aTracker({ target: measured('atLeast', 1) });
-    expect(setAmount(tracker, today, null, 0, today).entries).toEqual([]);
-    expect(amountOn(setAmount(tracker, today, null, 0.1 + 0.2, today), today)).toBe(0.3);
-  });
-
-  it('should keep what was logged for a category that is removed', () => {
-    const tracker = aTracker({
-      target: measured('atLeast', 20),
-      categories: [{ id: 'a', name: 'A' }],
-      entries: [
-        { date: yesterday, categoryId: 'a', amount: 15 },
-        { date: yesterday, categoryId: null, amount: 5 },
-      ],
-    });
-    const changed = changeTracker(tracker, { ...tracker, categories: [] });
-    expect(changed.entries).toEqual([{ date: yesterday, categoryId: null, amount: 20 }]);
+    expect(setAmount(tracker, today, 0, today).entries).toEqual([]);
+    expect(amountOn(setAmount(tracker, today, 0.1 + 0.2, today), today)).toBe(0.3);
   });
 
   it('should not turn logged ticks into amounts', () => {

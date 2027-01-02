@@ -34,20 +34,6 @@
         }
       </select>
     </label>
-    <label class="field">
-      Show on Today
-      <select
-        #statusInput
-        name="status"
-        (change)="status.set(statuses[statusInput.selectedIndex]!.value)"
-      >
-        @for (option of statuses; track option.value) {
-          <option [value]="option.value" [selected]="option.value === status()">
-            {{ option.label }}
-          </option>
-        }
-      </select>
-    </label>
   </div>
   @if (kind() !== 'check') {
     <div class="row">
@@ -113,32 +99,6 @@
         }
       </fieldset>
     </div>
-    <fieldset class="field categories">
-      <legend>Categories (optional)</legend>
-      @for (category of categories(); track $index; let index = $index) {
-        <div class="category">
-          <input
-            #categoryInput
-            maxlength="40"
-            autocomplete="off"
-            [attr.aria-label]="'Category ' + (index + 1)"
-            [value]="category.name"
-            (input)="renameCategory(index, categoryInput.value)"
-          />
-          <button
-            type="button"
-            class="button"
-            [attr.aria-label]="'Remove category ' + (index + 1)"
-            (click)="removeCategory(index); form.mark()"
-          >
-            Remove
-          </button>
-        </div>
-      }
-      <div>
-        <button type="button" class="button" (click)="addCategory()">Add category</button>
-      </div>
-    </fieldset>
   }
   <div class="actions">
     <button type="submit" class="button primary">Save habit</button>

@@ -14,39 +14,14 @@ li + li:not(.axis + li) {
 
 .text {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.heading .button,
-.paused .button {
-  min-height: 2.25rem;
-  font-size: var(--text-small);
-}
-
-.heading .button {
-  width: 2.25rem;
-  padding: 0;
-}
-
 .card-title {
   align-items: center;
-}
-
-.heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.paused {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 
 .icon {
@@ -99,10 +74,6 @@ svg {
 
 .drop-after {
   box-shadow: 0 2px 0 var(--ink);
-}
-
-app-habit-editor {
-  grid-column: 1 / -1;
 }
 
 .share {
@@ -190,7 +161,7 @@ dl {
 
 dt {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
 }
 
 dd {
@@ -207,7 +178,7 @@ dd {
   align-content: start;
   gap: 0.125rem;
   aspect-ratio: auto;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-small);
   background: none;
   color: var(--ink);
   font-size: var(--text-small);
@@ -218,7 +189,7 @@ dd {
 .week .day::before {
   content: '';
   height: 1.25rem;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-small);
   background: var(--fill);
 }
 
@@ -251,7 +222,7 @@ dd {
 .week .axis {
   display: grid;
   padding: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-tiny);
   text-align: center;
 }
 
@@ -291,7 +262,7 @@ dd {
   ul:not(.year) .axis {
     display: grid;
     padding: 0;
-    font-size: 0.75rem;
+    font-size: var(--text-tiny);
     text-align: center;
   }
 
@@ -324,7 +295,7 @@ dd {
   }
 
   .months {
-    font-size: 0.75rem;
+    font-size: var(--text-tiny);
     line-height: 1;
   }
 }

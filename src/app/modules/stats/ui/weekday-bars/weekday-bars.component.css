@@ -17,7 +17,7 @@ li {
   max-width: 2.5rem;
   height: 9rem;
   overflow: hidden;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-small);
   background: var(--soft);
 }
 
@@ -27,7 +27,7 @@ li {
   border-radius: inherit;
   background: color-mix(in srgb, var(--control) 50%, var(--soft));
   transform: translateY(calc(100% - var(--done)));
-  transition: transform 400ms ease-out;
+  transition: transform var(--speed-slow) ease-out;
 }
 
 .best .bar > span {

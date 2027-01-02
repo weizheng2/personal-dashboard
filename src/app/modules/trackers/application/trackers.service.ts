@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import {
+  amountOn,
   changeTracker,
-  entryAmount,
   isDueOn,
   isKeptOn,
   nextTone,
@@ -19,8 +19,6 @@ import { TodayService } from '@modules/today/application/today.service';
 
 export interface TrackerDraft extends Pick<Tracker, 'name' | 'target' | 'status'> {
   readonly timesPerWeek: number;
-  /** A new category has no id yet. */
-  readonly categories: readonly { readonly id?: string; readonly name: string }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -47,30 +45,23 @@ export class TrackersService {
     };
   }
 
+  /** Brings a paused habit back to Today. */
+  async resume(id: string): Promise<void> {
+    await this.changeOne(id, (tracker) => ({ ...tracker, status: 'active' }));
+  }
+
   async toggle(id: string, day: LocalDate): Promise<void> {
     await this.changeOne(id, (tracker) => toggleDay(tracker, day, this.today()));
   }
 
-  async setAmount(
-    id: string,
-    day: LocalDate,
-    categoryId: string | null,
-    amount: number | null,
-  ): Promise<void> {
-    await this.changeOne(id, (tracker) =>
-      setAmount(tracker, day, categoryId, amount, this.today()),
-    );
+  async setAmount(id: string, day: LocalDate, amount: number | null): Promise<void> {
+    await this.changeOne(id, (tracker) => setAmount(tracker, day, amount, this.today()));
   }
 
-  async addAmount(
-    id: string,
-    day: LocalDate,
-    categoryId: string | null,
-    amount: number,
-  ): Promise<void> {
+  async addAmount(id: string, day: LocalDate, amount: number): Promise<void> {
     await this.changeOne(id, (tracker) => {
-      const total = (entryAmount(tracker, day, categoryId) ?? 0) + amount;
-      return setAmount(tracker, day, categoryId, Math.max(0, total), this.today());
+      const total = (amountOn(tracker, day) ?? 0) + amount;
+      return setAmount(tracker, day, Math.max(0, total), this.today());
     });
   }
 
@@ -147,23 +138,6 @@ export class TrackersService {
   }
 }
 
-function fromDraft({
-  name,
-  target,
-  status,
-  timesPerWeek,
-  categories,
-}: TrackerDraft): TrackerDetails {
-  return {
-    name: name.trim(),
-    target,
-    status,
-    schedule: scheduleOf(timesPerWeek),
-    categories:
-      target.kind === 'check'
-        ? []
-        : categories
-            .filter((category) => category.name.trim())
-            .map((category) => ({ id: category.id ?? newId(), name: category.name.trim() })),
-  };
+function fromDraft({ name, target, status, timesPerWeek }: TrackerDraft): TrackerDetails {
+  return { name: name.trim(), target, status, schedule: scheduleOf(timesPerWeek) };
 }

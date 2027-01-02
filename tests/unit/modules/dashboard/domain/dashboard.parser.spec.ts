@@ -16,8 +16,7 @@ describe('parseDashboard', () => {
         aTracker({
           id: 'measured',
           target: { kind: 'atMost', amount: 2, unit: 'cups', steps: [0.5] },
-          categories: [{ id: 'home', name: 'Home' }],
-          entries: [{ date: localDate('2026-12-30'), categoryId: 'home', amount: 1.5 }],
+          entries: [{ date: localDate('2026-12-30'), amount: 1.5 }],
         }),
       ],
       goals: [aGoal({ whys: ['It is green', 'Green calms'] })],
@@ -61,10 +60,10 @@ describe('parseDashboard', () => {
     expect(upgraded).toEqual(aDashboard({ trackers: [b, a] }));
   });
 
-  it('should replace the lilac of version 14 and the widths by places', () => {
+  it('should replace the widths of version 14 by places', () => {
     const trackers = [{ ...aTracker(), place: undefined, columns: 5 }];
-    const old = { ...aDashboard(), accent: 'lilac', trackers, version: 14 };
-    expect(parseDashboard(old)).toEqual(aDashboard({ accent: 'aurora', trackers: [aTracker()] }));
+    const old = { ...aDashboard(), trackers, version: 14 };
+    expect(parseDashboard(old)).toEqual(aDashboard({ trackers: [aTracker()] }));
   });
 
   it('should keep the amounts that Today offered in version 15', () => {
@@ -113,6 +112,14 @@ describe('parseDashboard', () => {
     expect(() => upgraded(20, { order: 1, isWide: true })).toThrow('phonePlace.column');
   });
 
+  it('should know of no backup in version 20, and read the day of one after it', () => {
+    const old = { ...aDashboard(), version: 20, backedUpOn: undefined };
+    expect(parseDashboard(old)).toEqual(aDashboard());
+    const backedUp = aDashboard({ backedUpOn: localDate('2026-12-20') });
+    expect(parseDashboard(backedUp)).toEqual(backedUp);
+    expect(() => parseDashboard({ ...aDashboard(), backedUpOn: 'soon' })).toThrow('backedUpOn');
+  });
+
   it('should drop the events of version 11 and keep the rest', () => {
     const old = { ...aDashboard(), version: 11, events: [{ id: 'event-1', title: 'Swim' }] };
     expect(parseDashboard(old)).toEqual(aDashboard());
@@ -142,9 +149,7 @@ describe('parseDashboard', () => {
       'an impossible day',
       {
         ...aDashboard(),
-        trackers: [
-          { ...aTracker(), entries: [{ date: '2027-02-30', categoryId: null, amount: 1 }] },
-        ],
+        trackers: [{ ...aTracker(), entries: [{ date: '2027-02-30', amount: 1 }] }],
       },
     ],
     [
@@ -160,14 +165,6 @@ describe('parseDashboard', () => {
     [
       'the same entry twice',
       aDashboard({ trackers: [aTracker({ entries: ticks(days('2026-12-30', '2026-12-30')) })] }),
-    ],
-    [
-      'an unknown category',
-      aDashboard({
-        trackers: [
-          aTracker({ entries: [{ date: localDate('2026-12-30'), categoryId: 'x', amount: 1 }] }),
-        ],
-      }),
     ],
     [
       'a week that starts on a Tuesday',

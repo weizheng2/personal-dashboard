@@ -8,6 +8,8 @@ import {
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { InMemoryStorageService } from '@modules/dashboard/infrastructure/in-memory-storage.service';
+import { PERSISTENCE_SERVICE } from '@modules/settings/application/ports/persistence.service';
+import { FakePersistence } from './fake-persistence';
 import { FixedClock } from './fixed-clock';
 
 /** Real services on in-memory storage and a fixed clock, already loaded. */
@@ -22,6 +24,7 @@ export async function setupApplication(
     providers: [
       { provide: STORAGE_SERVICE, useValue: storage },
       { provide: CLOCK, useValue: clock },
+      { provide: PERSISTENCE_SERVICE, useClass: FakePersistence },
       ...providers,
     ],
   });

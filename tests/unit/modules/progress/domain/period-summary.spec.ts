@@ -39,7 +39,6 @@ describe('summarisePeriod', () => {
     ];
     const entries = amounts.map(([date, amount]) => ({
       date: localDate(date),
-      categoryId: null,
       amount,
     }));
     const [habit] = monthWith({ target, entries }).habits;
@@ -51,29 +50,6 @@ describe('summarisePeriod', () => {
     ]);
     // Only the four days of this month.
     expect(monthWith({ entries: all }).habits[0]?.streak.best).toBe(4);
-  });
-
-  it('should add up the categories of this month, the largest first', () => {
-    const [habit] = monthWith({
-      target: { kind: 'atLeast', amount: 10, unit: 'min', steps: [5] },
-      categories: [
-        { id: 'a', name: 'A' },
-        { id: 'b', name: 'B' },
-        { id: 'c', name: 'C' },
-      ],
-      entries: [
-        { date: localDate('2026-11-30'), categoryId: 'a', amount: 500 },
-        { date: localDate('2026-12-01'), categoryId: 'a', amount: 10 },
-        { date: localDate('2026-12-02'), categoryId: null, amount: 5 },
-        { date: localDate('2026-12-02'), categoryId: 'b', amount: 30 },
-      ],
-    }).habits;
-    expect(habit?.categories).toEqual([
-      { name: 'B', amount: 30 },
-      { name: 'A', amount: 10 },
-      { name: 'Other', amount: 5 },
-      { name: 'C', amount: 0 },
-    ]);
   });
 
   it('should leave out a paused tracker without entries this month', () => {

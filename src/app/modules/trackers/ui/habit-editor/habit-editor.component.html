@@ -1,5 +1,8 @@
 <app-tracker-form [tracker]="tracker()" (saved)="save($event)" (cancelled)="closed.emit()">
   @if (tracker(); as tracker) {
+    @if (tracker.status === 'paused') {
+      <button type="button" class="button" (click)="resume(tracker.id)">Resume habit</button>
+    }
     <app-confirm-button
       bin
       label="Delete habit"

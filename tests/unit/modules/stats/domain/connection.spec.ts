@@ -85,15 +85,11 @@ describe('trackerMetric', () => {
     expect(trackerMetric(tracker, dates).values).toEqual([null, 1, 0, 1]);
   });
 
-  it('should not know a daily amount that was not logged, and add up categories', () => {
+  it('should not know a daily amount that was not logged', () => {
     const date = localDate('2026-12-27');
     const tracker = aTracker({
       target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [1] },
-      categories: [{ id: 'nap', name: 'Nap' }],
-      entries: [
-        { date, categoryId: null, amount: 6 },
-        { date, categoryId: 'nap', amount: 1 },
-      ],
+      entries: [{ date, amount: 7 }],
     });
     expect(trackerMetric(tracker, dates).values).toEqual([null, 7, null, null]);
     const weekly = { ...tracker, schedule: { kind: 'weekly', timesPerWeek: 3 } as const };
