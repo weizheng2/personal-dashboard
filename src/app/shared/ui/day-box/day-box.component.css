@@ -22,7 +22,7 @@
 }
 
 :host(.today) {
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--today);
 }
 
 :host(.future) {

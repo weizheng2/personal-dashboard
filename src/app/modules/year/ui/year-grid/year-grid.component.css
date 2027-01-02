@@ -55,7 +55,7 @@
 
 /* Inside, so that it is as large as the others. */
 .today {
-  outline: 1.5px solid var(--ink);
+  outline: 1.5px solid var(--today);
   outline-offset: -1.5px;
 }
 

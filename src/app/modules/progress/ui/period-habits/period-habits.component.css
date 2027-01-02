@@ -160,7 +160,7 @@ app-tracker-log {
 }
 
 .day.today {
-  outline: 1.5px solid var(--ink);
+  outline: 1.5px solid var(--today);
 }
 
 .day.chosen {
@@ -227,7 +227,7 @@ dd {
 }
 
 .week .day.today::before {
-  outline: 1.5px solid var(--ink);
+  outline: 1.5px solid var(--today);
   outline-offset: -1.5px;
 }
 

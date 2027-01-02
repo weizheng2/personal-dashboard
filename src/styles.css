@@ -15,6 +15,8 @@
   --control: light-dark(#80858f, #7b7f89);
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --box-soft: color-mix(in srgb, var(--control) 12%, transparent);
+  /* Around the box of today. */
+  --today: color-mix(in srgb, var(--ink) 85%, transparent);
   --danger: light-dark(#b3261e, #ffb4ab);
 
   /* For what went up or down: the text, and what is behind it. They go with every colour family. */
