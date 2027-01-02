@@ -53,22 +53,8 @@ describe('StatsPage', () => {
     expect(page.textContent).toContain('Nothing to show yet');
   });
 
-  it('should compare the habits and change the time', async () => {
-    const { page, fixture } = await open('summary');
-    const cells = () =>
-      [...page.querySelectorAll('app-summary-tab tbody tr:first-child td')].map((cell) =>
-        cell.textContent.trim(),
-      );
-    expect(cells()[0]).toBe('60%');
-    expect(cells()[3]).toBe('7 h');
-    press(page, 'Month');
-    await fixture.whenStable();
-    expect(cells()[1]).not.toBe('–');
-    expect(page.querySelector('app-summary-tab .figure')?.textContent).toBe('62%');
-  });
-
   it('should name its dates and go back in time', async () => {
-    const { page, fixture } = await open('summary');
+    const { page, fixture } = await open('trends');
     const title = () => page.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim();
     const later = () => page.querySelector<HTMLButtonElement>('[aria-label="Next period"]');
     expect(title()).toBe('Oct to Dec 2026 to 29 Dec');

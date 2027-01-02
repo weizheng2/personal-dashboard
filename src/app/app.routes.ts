@@ -35,7 +35,7 @@ export const routes: Routes = [
         (m) => m.ProgressPage,
       ),
   },
-  { path: 'stats', pathMatch: 'full', redirectTo: 'stats/summary' },
+  { path: 'stats', pathMatch: 'full', redirectTo: 'stats/trends' },
   {
     path: 'stats/:tab',
     canMatch: [isStatsTab],

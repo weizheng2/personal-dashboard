@@ -8,7 +8,6 @@ import { GoalsTab } from '../goals-tab/goals-tab.component';
 import { LifeTab } from '../life-tab/life-tab.component';
 import { StatsTab } from '../stats-tabs';
 import { titleOf } from '../stats-text';
-import { SummaryTab } from '../summary-tab/summary-tab.component';
 import { TrendsTab } from '../trends-tab/trends-tab.component';
 import { WeekdaysTab } from '../weekdays-tab/weekdays-tab.component';
 
@@ -20,7 +19,6 @@ import { WeekdaysTab } from '../weekdays-tab/weekdays-tab.component';
     LifeTab,
     RouterLink,
     RouterLinkActive,
-    SummaryTab,
     TrendsTab,
     WeekdaysTab,
   ],
@@ -31,10 +29,9 @@ export class StatsPage {
   private readonly service = inject(StatsService);
 
   /** Comes from the address. */
-  readonly tab = input<StatsTab>('summary');
+  readonly tab = input<StatsTab>('trends');
 
   protected readonly tabs = [
-    { path: 'summary', label: 'Summary' },
     { path: 'trends', label: 'Trends' },
     { path: 'weekdays', label: 'Weekdays' },
     { path: 'connections', label: 'Connections' },

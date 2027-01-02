@@ -60,9 +60,6 @@
     </p>
   } @else {
     @switch (tab()) {
-      @case ('summary') {
-        <app-summary-tab [stats]="stats()" />
-      }
       @case ('trends') {
         <app-trends-tab [stats]="stats()" />
       }
