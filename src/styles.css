@@ -648,6 +648,17 @@ a:active {
   font-weight: 600;
 }
 
+/* A phone shows the columns that matter most, so that a table fits without scrolling. */
+@media (max-width: 39.99rem) {
+  .table .extra {
+    display: none;
+  }
+
+  .table :is(thead, tbody) th {
+    white-space: normal;
+  }
+}
+
 .muted {
   color: var(--muted);
 }

@@ -12,9 +12,9 @@
           <tr>
             <th scope="col">Goal</th>
             <th scope="col">Done</th>
-            <th scope="col">Left</th>
-            <th scope="col">Needed a week</th>
-            <th scope="col">Pace a week</th>
+            <th scope="col" class="extra">Left</th>
+            <th scope="col" class="extra">Needed a week</th>
+            <th scope="col" class="extra">Pace a week</th>
             <th scope="col">Done by</th>
             <th scope="col">Status</th>
           </tr>
@@ -27,9 +27,9 @@
                 <strong>{{ row.done }}</strong>
                 <span class="track"><span [style.--done.%]="row.percent"></span></span>
               </td>
-              <td>{{ row.left }}</td>
-              <td>{{ row.needed }}</td>
-              <td>{{ row.pace }}</td>
+              <td class="extra">{{ row.left }}</td>
+              <td class="extra">{{ row.needed }}</td>
+              <td class="extra">{{ row.pace }}</td>
               <td>{{ row.finish }}</td>
               <td>
                 <span class="tag">{{ row.status }}</span>

@@ -6,3 +6,10 @@ nav {
   color: inherit;
   font-weight: 500;
 }
+
+/* All five on one line on a phone. */
+@media (max-width: 30rem) {
+  nav a {
+    padding: 0 0.4375rem;
+  }
+}

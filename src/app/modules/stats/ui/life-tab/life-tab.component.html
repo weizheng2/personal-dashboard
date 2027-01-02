@@ -40,9 +40,9 @@
           <tr>
             <th scope="col">Part of life</th>
             <th scope="col">Average</th>
-            <th scope="col">Before</th>
+            <th scope="col" class="extra">Before</th>
             <th scope="col">Change</th>
-            <th scope="col">Lowest to highest</th>
+            <th scope="col" class="extra">Lowest to highest</th>
             <th scope="col">With happiness</th>
           </tr>
         </thead>
@@ -53,11 +53,11 @@
               <td>
                 <strong>{{ row.average }}</strong>
               </td>
-              <td class="muted">{{ row.previous }}</td>
+              <td class="extra muted">{{ row.previous }}</td>
               <td>
                 <span [class]="row.look">{{ row.change }}</span>
               </td>
-              <td>{{ row.range }}</td>
+              <td class="extra">{{ row.range }}</td>
               <td [class.muted]="!row.isClear">{{ row.happiness }}</td>
             </tr>
           }

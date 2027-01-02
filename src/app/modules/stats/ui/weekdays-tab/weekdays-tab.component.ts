@@ -64,7 +64,9 @@ export class WeekdaysTab {
         name,
         cells: values.map((value, index) => ({
           day: LONG_WEEKDAYS[index],
-          text: max === 1 ? formatPercent(value) : (value?.toFixed(1) ?? '–'),
+          text:
+            value === null ? '–' : max === 1 ? String(Math.round(value * 100)) : value.toFixed(1),
+          unit: value !== null && max === 1 ? '%' : '',
           strength: ((value ?? 0) / max) * 100,
           isBest: index === best,
         })),

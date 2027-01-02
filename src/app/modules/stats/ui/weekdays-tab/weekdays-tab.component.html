@@ -11,7 +11,7 @@
 <div class="parts">
   <section class="card">
     <h2>Every habit by weekday</h2>
-    <p class="muted small">How often it was done, with the best day in bold</p>
+    <p class="muted small">How often it was done in %, with the best day in bold</p>
     <div class="table" role="region" aria-label="Every habit by weekday" tabindex="0">
       <table>
         <thead>
@@ -28,9 +28,12 @@
               <th scope="row">{{ row.name }}</th>
               @for (cell of row.cells; track cell.day) {
                 <td>
-                  <span [class.best]="cell.isBest" [style.--strength.%]="cell.strength">{{
-                    cell.text
-                  }}</span>
+                  <span [class.best]="cell.isBest" [style.--strength.%]="cell.strength"
+                    >{{ cell.text }}
+                    @if (cell.unit) {
+                      <i class="unit">{{ cell.unit }}</i>
+                    }
+                  </span>
                 </td>
               }
             </tr>

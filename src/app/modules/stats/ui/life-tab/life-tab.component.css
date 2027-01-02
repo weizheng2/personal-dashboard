@@ -18,6 +18,10 @@ ul {
   margin-bottom: 0;
 }
 
+section .card-title {
+  flex-wrap: wrap;
+}
+
 .figure {
   font-size: 2.5rem;
   font-weight: 400;

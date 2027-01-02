@@ -9,6 +9,10 @@ ul {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
 }
 
+section .card-title {
+  flex-wrap: wrap;
+}
+
 td .track {
   min-width: 4rem;
   margin-top: var(--space-1);
