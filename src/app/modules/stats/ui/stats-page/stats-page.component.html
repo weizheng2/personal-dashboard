@@ -12,18 +12,18 @@
           <button
             type="button"
             [attr.aria-pressed]="item.kind === kind()"
-            (click)="choose(item.kind)"
+            (click)="show(item.kind, 0)"
           >
             {{ item.label }}
           </button>
         }
       </div>
-      <button type="button" class="button" (click)="back.set(0)">Latest</button>
+      <button type="button" class="button" (click)="show(kind(), 0)">Latest</button>
       <button
         type="button"
         class="button square"
         aria-label="Previous period"
-        (click)="back.set(back() + 1)"
+        (click)="show(kind(), back() + 1)"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
       </button>
@@ -32,7 +32,7 @@
         class="button square"
         aria-label="Next period"
         [disabled]="back() === 0"
-        (click)="back.set(back() - 1)"
+        (click)="show(kind(), back() - 1)"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
       </button>
@@ -42,6 +42,7 @@
     @for (item of tabs; track item.path) {
       <a
         [routerLink]="'/stats/' + item.path"
+        queryParamsHandling="preserve"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         >{{ item.label }}</a
@@ -70,10 +71,10 @@
         <app-connections-tab [stats]="stats()" />
       }
       @case ('life') {
-        <app-life-tab [period]="period()" />
+        <app-life-tab [period]="shown()" />
       }
       @case ('goals') {
-        <app-goals-tab [period]="period()" />
+        <app-goals-tab [period]="shown()" />
       }
     }
   }

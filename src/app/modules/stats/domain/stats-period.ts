@@ -3,8 +3,9 @@ import { shiftPeriod, startOf } from '@shared/domain/period';
 
 /** In months. */
 const LENGTHS = { month: 1, quarter: 3, year: 12 } as const;
+export const STATS_KINDS = ['month', 'quarter', 'year'] as const;
 /** Of the calendar, so a quarter starts in January, April, July or October. */
-export type StatsKind = keyof typeof LENGTHS;
+export type StatsKind = (typeof STATS_KINDS)[number];
 
 /** Both days are included. */
 export interface Span {
@@ -17,6 +18,13 @@ export interface StatsPeriod extends Span {
   /** The one before, and only as many days of it when this one isn't over. */
   readonly previous: Span;
   readonly isPartial: boolean;
+}
+
+/** How many periods before the latest one a day is in. */
+export function periodsBack(kind: StatsKind, day: LocalDate, today: LocalDate): number {
+  const indexOf = (date: LocalDate) =>
+    Math.floor((Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1) / LENGTHS[kind]);
+  return Math.max(0, indexOf(addDays(today, -1)) - indexOf(day));
 }
 
 /** The latest one holds yesterday, because today isn't over. `back` counts how many before it. */
