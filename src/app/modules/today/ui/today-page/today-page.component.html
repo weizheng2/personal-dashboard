@@ -1,54 +1,51 @@
 <div class="page">
-  <app-day-header>
-    @if (hasHabits()) {
-      @if (isEditing() && hasPlaces()) {
-        <button type="button" class="button" (click)="resetPlaces()">Reset layout</button>
-      }
-      <button
-        type="button"
-        class="button edit"
-        [attr.aria-pressed]="isEditing()"
-        (click)="isEditing.set(!isEditing())"
-      >
-        @if (isEditing()) {
-          Done
-        } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m4 20 1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500" />
-          </svg>
-          Habits layout
-        }
-      </button>
-    }
-  </app-day-header>
-  <app-goal-line />
+  <app-day-header />
 
   <div class="main">
+    <app-goal-line />
+
+    <div class="section-title">
+      <h2>Habits</h2>
+      @if (hasHabits()) {
+        <button
+          type="button"
+          class="button edit"
+          [class.square]="!isEditing()"
+          [attr.aria-label]="isEditing() ? null : 'Edit layout'"
+          [title]="isEditing() ? '' : 'Edit layout'"
+          (click)="isEditing.set(!isEditing())"
+        >
+          @if (isEditing()) {
+            Done
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m4 20 1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500" />
+            </svg>
+          }
+        </button>
+        @if (isEditing() && hasPlaces()) {
+          <button type="button" class="button" (click)="resetPlaces()">Reset layout</button>
+        }
+      }
+    </div>
     @if (hasHabits()) {
       <app-habit-board [isEditing]="isEditing()" />
     } @else {
       <p class="card">No habits to log. <a routerLink="/progress">Add your first habit</a></p>
     }
-
-    <div class="below">
-      <section class="card year" aria-labelledby="year-title">
-        <div class="card-title">
-          <h2 id="year-title">{{ yearTitle() }}</h2>
-          <a class="small" routerLink="/progress/year">Year</a>
-        </div>
-        <app-year-grid [year]="year()" [hasLegend]="false" />
-      </section>
-      <app-todo-list />
-    </div>
   </div>
 
-  <aside aria-label="The day">
-    <app-day-card
-      [day]="day()"
-      [closeLabel]="day() ? 'Back to today' : ''"
-      (closed)="choose(null)"
-    />
-
-    <app-last-days [chosen]="day()" (dayChosen)="choose($event)" />
+  <aside aria-labelledby="day-title">
+    <div class="section-title"><h2 id="day-title">Day</h2></div>
+    <app-todo-list />
+    <app-day-card />
   </aside>
+
+  <section class="card year" aria-labelledby="year-title">
+    <div class="card-title">
+      <h2 id="year-title">{{ yearTitle() }}</h2>
+      <a class="small" routerLink="/progress/year">Year</a>
+    </div>
+    <app-year-grid [year]="year()" [hasLegend]="false" />
+  </section>
 </div>

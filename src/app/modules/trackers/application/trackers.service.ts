@@ -33,7 +33,6 @@ export class TrackersService {
   readonly tones = computed(() => new Map(this.trackers().map(({ id, tone }) => [id, tone])));
   /** What Today asks for. */
   readonly current = computed(() => this.trackers().filter(({ status }) => status !== 'paused'));
-  readonly progress = computed(() => this.progressOn(this.today()));
 
   /** A past day only asks for what was already being logged. */
   progressOn(day: LocalDate): { done: number; total: number } {

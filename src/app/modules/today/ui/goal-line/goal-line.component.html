@@ -1,28 +1,49 @@
-<h2 class="visually-hidden">Goals</h2>
-<ul>
-  @for (goal of goals(); track goal.id) {
-    <li>
-      <a routerLink="/goals">
-        @if (goal.percent !== null) {
-          <span class="figure">{{ goal.percent }}%</span>
+@if (goal() || !hasGoals()) {
+  <div class="section-title"><h2>Goal</h2></div>
+}
+@if (goal(); as goal) {
+  <div class="card goal">
+    @if (goal.percent !== null) {
+      <span class="figure">{{ goal.percent }}%</span>
+    } @else {
+      <button
+        type="button"
+        class="button square tick"
+        title="Done"
+        [attr.aria-label]="'Done: ' + goal.title"
+        (click)="finish(goal.id)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12.500 4.500 4.500L19 7.500" />
+        </svg>
+      </button>
+    }
+    <div class="text">
+      <div class="top">
+        @if (choices().length > 1) {
+          <select
+            #choice
+            class="input name"
+            aria-label="Goal in focus"
+            [title]="goal.title"
+            (change)="service.putInFocus(choice.value)"
+          >
+            @for (option of choices(); track option.id) {
+              <option [value]="option.id" [selected]="option.id === goal.id">
+                {{ option.title }}
+              </option>
+            }
+          </select>
         } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 21V4h12l-3 4.500 3 4.500H6" />
-          </svg>
+          <p class="name" [title]="goal.title">{{ goal.title }}</p>
         }
-        <span class="text">
-          <span class="name" [title]="goal.title">{{ goal.title }}</span>
-          @if (goal.percent !== null) {
-            <span class="track"><span [style.--done.%]="goal.percent"></span></span>
-          }
-        </span>
-        <span class="line muted small">
-          <span class="why" [title]="goal.why">{{ goal.why }}</span>
-          <span [title]="goal.dueTitle">{{ goal.due }}</span>
-        </span>
-      </a>
-    </li>
-  } @empty {
-    <li class="none">No goals yet. <a class="first" routerLink="/goals">Add your first goal</a></li>
-  }
-</ul>
+        <p class="due muted small">{{ goal.due }}</p>
+      </div>
+      <span class="track"><span [style.--done.%]="goal.percent ?? 0"></span></span>
+      <p class="why muted small">{{ goal.why }}</p>
+    </div>
+  </div>
+} @else if (!hasGoals()) {
+  <p class="card">No goals yet. <a routerLink="/goals">Add your first goal</a></p>
+}
+<app-undo-step (closed)="focus('.name', '.tick')" />

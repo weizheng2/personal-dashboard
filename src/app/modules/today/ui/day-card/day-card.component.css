@@ -19,12 +19,12 @@ label {
 }
 
 .score input {
-  width: 3.75rem;
-  min-height: 2.25rem;
+  width: 3.375rem;
+  min-height: 2rem;
   padding: 0;
   appearance: textfield;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   text-align: center;
 }
 
@@ -75,10 +75,6 @@ svg {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.close {
-  min-height: 2.25rem;
 }
 
 @media (hover: hover) {

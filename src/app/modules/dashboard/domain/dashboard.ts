@@ -4,7 +4,7 @@ import { Todo } from '@modules/todos/domain/todo';
 import { Tracker } from '@modules/trackers/domain/tracker';
 import { WeekPlan } from '@modules/progress/domain/week-plan';
 
-export const DASHBOARD_VERSION = 17;
+export const DASHBOARD_VERSION = 18;
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -29,6 +29,8 @@ export interface Dashboard {
   readonly accent: Accent;
   readonly trackers: readonly Tracker[];
   readonly goals: readonly Goal[];
+  /** The id of the goal that Today shows. Without one, or when it is finished, that is the next. */
+  readonly goalInFocus: string | null;
   readonly todos: readonly Todo[];
   readonly days: readonly DayLog[];
   readonly weeks: readonly WeekPlan[];
@@ -40,6 +42,7 @@ export const EMPTY_DASHBOARD: Dashboard = {
   accent: 'ember',
   trackers: [],
   goals: [],
+  goalInFocus: null,
   todos: [],
   days: [],
   weeks: [],

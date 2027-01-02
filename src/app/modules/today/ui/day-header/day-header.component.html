@@ -12,17 +12,3 @@
     <figcaption class="small">{{ quote().source }}</figcaption>
   </figure>
 </div>
-<div class="strip">
-  @if (progress().total > 0) {
-    <dl>
-      <dt>Done today</dt>
-      <dd class="done-today">{{ progress().done }}/{{ progress().total }}</dd>
-      <dd class="beads" aria-hidden="true">
-        @for (bead of beads(); track $index) {
-          <span [class.done]="bead"></span>
-        }
-      </dd>
-    </dl>
-  }
-  <div class="tools"><ng-content /></div>
-</div>

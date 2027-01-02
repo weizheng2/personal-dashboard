@@ -40,7 +40,6 @@ describe('TodayPage', () => {
     whole?.click();
     await fixture.whenStable();
     expect(page.querySelector('app-tracker-log p')?.textContent).toContain('25 / 25 pages');
-    expect(page.querySelector('.done-today')?.textContent).toBe('1/1');
   });
 
   it('should log minutes of each category, in hours from one hour on', async () => {
@@ -95,7 +94,8 @@ describe('TodayPage', () => {
       await fixture.whenStable();
     };
     expect(page.querySelector('.mover, .edge')).toBeNull();
-    await click('Habits layout');
+    page.querySelector<HTMLButtonElement>('[aria-label="Edit layout"]')?.click();
+    await fixture.whenStable();
     await press('[data-habit=a] .mover', 'ArrowRight');
     expect(names()).toEqual(['Read', 'Study']);
     expect(document.activeElement).toBe(page.querySelector('[data-habit=a] .mover'));
@@ -166,58 +166,46 @@ describe('TodayPage', () => {
     expect(page.querySelector('.large .name')?.textContent).toBe('Study');
   });
 
-  it('should show the goals that are left with their last why', async () => {
+  it('should show one goal with its last why, and let you choose another that is left', async () => {
     const goals = [
       aGoal({ whys: ['They taste good', 'Cooking is time together'] }),
-      aGoal({ id: 'goal-2', measure: { kind: 'once', done: true } }),
+      aGoal({ id: 'goal-2', title: 'Swim', measure: { kind: 'once', done: true } }),
+      aGoal({ id: 'goal-3', title: 'Paint', whys: ['It is calm'] }),
     ];
-    const { page } = await open(aDashboard({ goals }));
+    const { page, fixture } = await open(aDashboard({ goals }));
     const line = page.querySelector('app-goal-line');
-    expect(line?.querySelectorAll('li')).toHaveLength(1);
     expect(line?.textContent).toContain('50%');
     expect(line?.textContent).toContain('Cooking is time together');
     expect(line?.textContent).not.toContain('They taste good');
+
+    const select = line?.querySelector('select');
+    if (!select) throw new Error('The goals are missing');
+    expect([...select.options].map(({ text }) => text)).toEqual(['Grow herbs', 'Paint']);
+    select.value = 'goal-3';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(line?.querySelector('.why')?.textContent).toBe('It is calm');
+    expect(select.value).toBe('goal-3');
   });
 
-  it('should show how the last days went, with the recap of each', async () => {
-    const { page } = await open(
-      aDashboard({
-        trackers: [aTracker({ entries: ticks(days('2026-12-27', '2026-12-29')) })],
-        days: [
-          { date: localDate('2026-12-27'), score: 6.5, recap: 'Rain' },
-          { date: localDate('2026-12-29'), score: null, recap: 'Sun' },
-        ],
-      }),
-    );
-    const chart = page.querySelector('app-last-days');
-    expect(chart?.querySelectorAll('button')).toHaveLength(14);
-    const day = chart?.querySelector('[data-day="2026-12-27"]');
-    expect(day?.querySelector<HTMLElement>('.dot.score')?.style.bottom).toBe('65%');
-    // One day with a score, then a gap: nothing to draw a line to.
-    expect(chart?.querySelector('path.score')?.getAttribute('d')).toBe('M10.5 35');
-    expect(day?.getAttribute('title')).toBe('27 Dec: score 6.5, 1 of 1 habits\nRain');
+  it('should finish a goal to do once, and undo it', async () => {
+    const goals = [aGoal({ title: 'Swim', measure: { kind: 'once', done: false } })];
+    const { page, fixture } = await open(aDashboard({ goals }));
+    const click = async (selector: string) => {
+      page.querySelector<HTMLButtonElement>(`app-goal-line ${selector}`)?.click();
+      await fixture.whenStable();
+    };
+    await click('.tick');
+    expect(page.querySelector('app-goal-line .goal')).toBeNull();
+    expect(page.querySelector('app-goal-line')?.textContent).toContain('Done: Swim');
+    await click('.undo');
+    expect(page.querySelector('app-goal-line .name')?.textContent).toBe('Swim');
   });
 
-  it('should change the score of yesterday and go back to today', async () => {
-    const { page, fixture } = await open(aDashboard());
-    document.body.append(page);
-    page.querySelector<HTMLButtonElement>('[data-day="2026-12-29"]')?.click();
-    await fixture.whenStable();
-    const title = () => page.querySelector('app-day-card h2')?.textContent;
-    const score = page.querySelector<HTMLInputElement>('.score input');
-    if (!score) throw new Error('The score is missing');
-    expect(title()).toBe('How was yesterday?');
-    expect(document.activeElement).toBe(score);
-    score.value = '6';
-    score.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    expect(page.querySelector('[data-day="2026-12-29"]')?.ariaLabel).toContain('score 6');
-
-    [...page.querySelectorAll<HTMLButtonElement>('app-day-card button')].at(-1)?.click();
-    await fixture.whenStable();
-    expect(title()).toBe('How was today?');
-    expect(score.value).toBe('');
-    page.remove();
+  it('should not offer a choice when one goal is left', async () => {
+    const { page } = await open(aDashboard());
+    expect(page.querySelector('app-goal-line .name')?.textContent).toBe('Grow herbs');
+    expect(page.querySelector('app-goal-line select')).toBeNull();
   });
 
   it('should invite you to start when there is nothing yet', async () => {

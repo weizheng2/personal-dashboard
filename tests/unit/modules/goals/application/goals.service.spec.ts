@@ -12,6 +12,19 @@ describe('GoalsService', () => {
     expect(service.progress().get('goal-1')?.ratio === 1).toBe(true);
   });
 
+  it('should keep the chosen goal in focus until it is finished', async () => {
+    const goals = [aGoal(), aGoal({ id: 'goal-2', measure: { kind: 'once', done: false } })];
+    await setupApplication(aDashboard({ goals }));
+    const service = TestBed.inject(GoalsService);
+    expect(service.inFocus()?.id).toBe('goal-1');
+    await service.putInFocus('goal-2');
+    expect(service.inFocus()?.id).toBe('goal-2');
+    await service.toggleStep('goal-2', 'goal-2');
+    expect(service.inFocus()?.id).toBe('goal-1');
+    await service.remove('goal-1');
+    expect(service.inFocus()).toBeNull();
+  });
+
   it('should keep existing steps, add new ones and drop blank ones when editing', async () => {
     await setupApplication(aDashboard());
     const service = TestBed.inject(GoalsService);

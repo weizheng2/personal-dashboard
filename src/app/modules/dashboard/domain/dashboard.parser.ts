@@ -38,6 +38,7 @@ export function parseDashboard(value: unknown): Dashboard {
     accent: oneOf(ACCENTS, source['accent'], 'accent'),
     trackers: withIds(source['trackers'], 'trackers', parseTracker),
     goals: withIds(source['goals'], 'goals', parseGoal),
+    goalInFocus: source['goalInFocus'] === null ? null : text(source['goalInFocus'], 'goalInFocus'),
     todos: withIds(source['todos'], 'todos', parseTodo),
     days: unique(each(source['days'], 'days', parseDayLog), (log) => log.date, 'days'),
     weeks: unique(each(source['weeks'], 'weeks', parseWeek), (week) => week.monday, 'weeks'),
@@ -96,6 +97,8 @@ function upgrade(source: Source): Source {
   }
   // Habits no longer have a why.
   if (source['version'] === 16) return upgrade({ ...source, version: 17 });
+  // Today shows one goal, which can be chosen.
+  if (source['version'] === 17) return upgrade({ ...source, version: 18, goalInFocus: null });
   if (source['version'] === DASHBOARD_VERSION) return source;
   throw new InvalidDashboardError(`Only versions 9 to ${DASHBOARD_VERSION} are supported.`);
 }

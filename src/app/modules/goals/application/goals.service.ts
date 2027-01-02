@@ -28,6 +28,20 @@ export class GoalsService {
     return new Map(goals.map((goal) => [goal.id, goalProgress(goal, trackers)]));
   });
 
+  readonly unfinished = computed(() =>
+    this.goals().filter(({ id }) => this.progress().get(id)?.ratio !== 1),
+  );
+  /** The chosen goal, or the first one that is left when that one is finished or deleted. */
+  readonly inFocus = computed(() => {
+    const chosen = this.store.dashboard().goalInFocus;
+    const unfinished = this.unfinished();
+    return unfinished.find(({ id }) => id === chosen) ?? unfinished[0] ?? null;
+  });
+
+  async putInFocus(id: string): Promise<void> {
+    await this.store.update((dashboard) => ({ ...dashboard, goalInFocus: id }));
+  }
+
   async toggleStep(goalId: string, stepId: string): Promise<void> {
     await this.change((goals) =>
       goals.map((goal) => (goal.id === goalId ? toggleStep(goal, stepId) : goal)),

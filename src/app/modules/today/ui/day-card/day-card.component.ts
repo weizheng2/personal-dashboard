@@ -1,4 +1,4 @@
-import { Component, computed, DOCUMENT, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, input, linkedSignal } from '@angular/core';
 import { DayLogService } from '../../application/day-log.service';
 import { MAX_RECAP, MAX_SCORE, MIN_SCORE, toScore } from '../../domain/day-log';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
@@ -25,9 +25,6 @@ export class DayCard {
 
   /** Today when it isn't given. */
   readonly day = input<LocalDate | null>(null);
-  /** The text of the button that leaves this day. Without it there is no button. */
-  readonly closeLabel = input('');
-  readonly closed = output();
 
   protected readonly maxRecap = MAX_RECAP;
   protected readonly minScore = MIN_SCORE;

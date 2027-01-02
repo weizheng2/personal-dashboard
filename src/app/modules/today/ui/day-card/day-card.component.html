@@ -3,11 +3,11 @@
   <span class="score">
     <input
       #score
-      class="input"
+      class="input dash"
       type="number"
       step="0.1"
       inputmode="decimal"
-      placeholder="–"
+      placeholder=" "
       [attr.aria-label]="'Score of ' + name() + ', from 1 to 10'"
       [min]="minScore"
       [max]="maxScore"
@@ -48,8 +48,3 @@
 <p class="muted small" role="status" [class.visually-hidden]="isCopied() || !message()">
   {{ message() }}
 </p>
-@if (closeLabel()) {
-  <div>
-    <button type="button" class="button close" (click)="closed.emit()">{{ closeLabel() }}</button>
-  </div>
-}

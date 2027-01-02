@@ -1,40 +1,46 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalsService } from '@modules/goals/application/goals.service';
+import { UndoStep } from '@modules/goals/ui/undo-step/undo-step.component';
 import { daysBetween } from '@shared/domain/local-date';
 import { countOf } from '@shared/ui/format';
+import { injectFocus } from '@shared/ui/inject-focus';
 import { TodayService } from '../../application/today.service';
 
-/** The goals that aren't finished, how far each is and what is behind it. */
+/** The one goal to focus on, how far it is and what is behind it. */
 @Component({
   selector: 'app-goal-line',
-  host: { class: 'card', '[hidden]': 'hasGoals() && goals().length === 0' },
-  imports: [RouterLink],
+  imports: [RouterLink, UndoStep],
   templateUrl: './goal-line.component.html',
   styleUrl: './goal-line.component.css',
 })
 export class GoalLine {
-  private readonly service = inject(GoalsService);
+  protected readonly service = inject(GoalsService);
   private readonly today = inject(TodayService).today;
+  protected readonly focus = injectFocus();
+  private readonly undoStep = viewChild.required(UndoStep);
 
   protected readonly hasGoals = computed(() => this.service.goals().length > 0);
-  protected readonly goals = computed(() =>
-    this.service.goals().flatMap((goal) => {
-      const ratio = this.service.progress().get(goal.id)?.ratio ?? 0;
-      if (ratio === 1) return [];
-      const isOnce = goal.measure.kind === 'once';
-      const left = goal.due ? daysBetween(this.today(), goal.due) : -1;
-      const due = left < 0 ? '' : left === 0 ? 'Due today' : countOf(left, 'day');
-      return [
-        {
-          id: goal.id,
-          title: goal.title,
-          why: goal.whys.at(-1) ?? 'No why yet',
-          percent: isOnce ? null : Math.floor(ratio * 100),
-          due,
-          dueTitle: left > 0 ? `${due} left` : due,
-        },
-      ];
-    }),
-  );
+  protected readonly choices = this.service.unfinished;
+  protected readonly goal = computed(() => {
+    const goal = this.service.inFocus();
+    if (!goal) return null;
+    const ratio = this.service.progress().get(goal.id)?.ratio ?? 0;
+    const left = goal.due ? daysBetween(this.today(), goal.due) : -1;
+    return {
+      id: goal.id,
+      title: goal.title,
+      why: goal.whys.at(-1) ?? 'No why yet',
+      /** `null` for a goal to do once. */
+      percent: goal.measure.kind === 'once' ? null : Math.floor(ratio * 100),
+      due: left < 0 ? '' : left === 0 ? 'Due today' : `${countOf(left, 'day')} left`,
+    };
+  });
+
+  /** Of a goal to do once. The next goal takes its place, so there is a way back. */
+  protected finish(id: string): void {
+    void this.service.toggleStep(id, id);
+    this.undoStep().offer(id, id);
+    this.focus('.undo');
+  }
 }

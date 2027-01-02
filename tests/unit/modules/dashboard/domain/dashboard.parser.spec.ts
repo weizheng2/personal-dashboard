@@ -18,6 +18,7 @@ describe('parseDashboard', () => {
         }),
       ],
       goals: [aGoal({ whys: ['It is green', 'Green calms'] })],
+      goalInFocus: 'goal-1',
       todos: [
         { id: 'a', text: 'Buy soil', doneOn: null },
         { id: 'b', text: 'Call home', doneOn: localDate('2026-12-30') },
@@ -84,6 +85,11 @@ describe('parseDashboard', () => {
     expect(parseDashboard({ ...aDashboard(), trackers, version: 16 })).toEqual(
       aDashboard({ trackers: [aTracker()] }),
     );
+  });
+
+  it('should have no goal in focus yet in version 17', () => {
+    const old = { ...aDashboard(), goalInFocus: undefined, version: 17 };
+    expect(parseDashboard(old)).toEqual(aDashboard());
   });
 
   it('should only accept places on the grid', () => {

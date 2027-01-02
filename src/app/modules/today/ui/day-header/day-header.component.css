@@ -35,78 +35,35 @@ img {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(14 15 18 / 0.64) 48rem, rgb(14 15 18 / 0) 72rem);
+  background: linear-gradient(90deg, rgb(14 15 18 / 0.72) 48rem, rgb(14 15 18 / 0) 72rem);
+}
+
+h1 {
+  font-size: calc(var(--text-display) * 0.95);
 }
 
 figure {
   max-width: 28rem;
   margin: 0;
+  color: #ebecf0;
 }
 
 blockquote {
   margin: 0;
   font-size: var(--text-large);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.4;
   text-wrap: balance;
 }
 
 figcaption {
+  color: #bcbec5;
   margin-top: var(--space-1);
 }
 
 .date {
   margin-top: var(--space-1);
   font-size: var(--text-large);
-}
-
-.strip {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4) 1.25rem;
-}
-
-.tools {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.tools:empty {
-  display: none;
-}
-
-dl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-dt {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-.done-today {
-  font-weight: 700;
-}
-
-.beads {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-left: var(--space-2);
-}
-
-.beads > span {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--box);
-}
-
-.beads > .done {
-  background: var(--accent);
 }
 
 @media (min-width: 60rem) {
@@ -120,23 +77,11 @@ dt {
   .scene::before {
     background:
       linear-gradient(90deg, rgb(14 15 18 / 0.64) 20rem, rgb(14 15 18 / 0) 40rem),
-      linear-gradient(270deg, rgb(14 15 18 / 0.64) 32rem, rgb(14 15 18 / 0) 52rem);
+      linear-gradient(270deg, rgb(14 15 18 / 0.72) 32rem, rgb(14 15 18 / 0) 52rem);
   }
 
   figure {
     justify-self: end;
     text-align: right;
-  }
-
-  .strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-    padding: var(--space-3) var(--space-5);
-  }
-
-  .tools {
-    flex: none;
   }
 }
