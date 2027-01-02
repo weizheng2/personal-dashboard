@@ -839,3 +839,11 @@ input[type='range'] {
     transition-duration: 0.01ms !important;
   }
 }
+/* A dash while it is empty. Drawn, because the one of a font isn't in the middle. */
+.input.dash:placeholder-shown {
+  background-image: linear-gradient(var(--muted), var(--muted));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.625rem 1.5px;
+}
+

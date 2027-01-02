@@ -37,16 +37,16 @@
       [attr.aria-label]="measure.less"
       (click)="service.addAmount(tracker().id, day(), category(), -measure.step)"
     >
-      −
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
     </button>
     <input
       #amountInput
-      class="input"
+      class="input dash"
       [type]="measure.isMinutes ? 'text' : 'number'"
       min="0"
       step="any"
       [inputMode]="measure.isMinutes ? 'numeric' : 'decimal'"
-      placeholder="–"
+      placeholder=" "
       [attr.aria-label]="measure.label"
       [value]="amount()"
       (change)="amountInput.value = set(amountInput.value)"
@@ -58,7 +58,11 @@
         [attr.aria-label]="add.label"
         (click)="service.addAmount(tracker().id, day(), category(), add.amount)"
       >
-        {{ add.text }}
+        @if (add.text) {
+          {{ add.text }}
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+        }
       </button>
     }
   </div>

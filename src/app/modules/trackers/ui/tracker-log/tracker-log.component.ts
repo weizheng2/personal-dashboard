@@ -45,7 +45,8 @@ export class TrackerLog {
       hasMany,
       adds: steps.map((add) => ({
         amount: add,
-        text: this.large() || hasMany ? `+${add}` : '+',
+        /** Empty for a plus sign. */
+        text: this.large() || hasMany ? `+${add}` : '',
         label: `${add} ${unit} more, ${name}`,
       })),
       label: `${name}, ${unit}`,
