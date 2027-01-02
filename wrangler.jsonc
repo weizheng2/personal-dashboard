@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Must match the name of the Worker in Cloudflare. It is part of the address.
+  "name": "personal-dashboard",
+  "compatibility_date": "2027-01-02",
+  "assets": {
+    "directory": "./dist/personal-dashboard/browser",
+    // Opening or reloading a page such as /stats loads the app instead of a 404.
+    "not_found_handling": "single-page-application"
+  }
+}

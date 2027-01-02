@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "my-dashboard": {
+    "personal-dashboard": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -55,10 +55,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "my-dashboard:build:production"
+              "buildTarget": "personal-dashboard:build:production"
             },
             "development": {
-              "buildTarget": "my-dashboard:build:development"
+              "buildTarget": "personal-dashboard:build:development"
             }
           },
           "defaultConfiguration": "development"
