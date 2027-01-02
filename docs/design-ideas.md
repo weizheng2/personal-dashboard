@@ -1,12 +1,6 @@
 # Design ideas to borrow
 
-Ideas from other design systems, sites and repositories. Nothing here is decided: it is a list to choose from.
-
-Every idea was checked against the code and the running app on 2027-01-02, at `c52fe0c`, and again at `83ba6f2` for what changed that day. What is done or no longer fits is under "Done or no longer fits", with the reason.
-
-## Mistakes to fix
-
-All the ones found in the running app were fixed on 2027-01-02: the scroll of a new page, a question before a half written form is lost, the periods of Progress and Stats in the address, small targets and the category on a phone, five hues that text was hard to read on, and choices that are turned off. None are open now.
+Ideas from other design systems, sites and repositories. Nothing here is decided: it is a list to choose from. What is done, fixed or left out is taken off; git still has it.
 
 ## To consider
 
@@ -33,19 +27,6 @@ All the ones found in the running app were fixed on 2027-01-02: the scroll of a 
 | Screen sizes           | 40, 48, 60 and 72rem, and 24 and 30rem for a few details. The sizes inside a habit card are a different thing and fine | Two or three main ones, such as 40 and 60rem                                                                                              | Hallmark                  |
 | Where it is written    | Rules in `CLAUDE.md` and values in `styles.css`                                                                        | A `DESIGN.md` with what each value is for, or a page for development only that shows every part. Only worth it if the look keeps changing | awesome-design-md, Primer |
 
-Measured on the screen on 2027-01-02, at 1280px wide. Only a rough comparison: Beaver is a small demo, Super Productivity was empty, and the last three are marketing pages.
-
-|                | This app, for each page | Beaver | Super Productivity | Habitify | everyday | Exist |
-| -------------- | ----------------------- | ------ | ------------------ | -------- | -------- | ----- |
-| Text sizes     | 5–8                     | 5      | 8                  | 8        | 9        | 13    |
-| Spacing values | 5–7                     | 3      | 10                 | 20       | 12       | 9     |
-| Font weights   | 3–4                     | 2      | 3                  | 5        | 5        | 5     |
-| Shadows        | 1                       | 1      | 1                  | 1        | 2        | 2     |
-
-Text sizes, corners and speeds have names since 2027-01-02, and `npm run lint` refuses the ones typed by hand.
-
-Good as it is: two fonts, four weights, hardly any shadows, one short list of spaces, one way to name hues for light and dark, every page has its own title, dragging also works with the keys, and less motion is respected.
-
 ## Habit apps: behaviour, psychology and data
 
 | Idea           | Why                                                                                                                                                     | What it could change here                                                                            | From                          |
@@ -55,14 +36,12 @@ Good as it is: two fonts, four weights, hardly any shadows, one short list of sp
 
 ### Data, for when it goes online
 
-| Part             | Now                                                                                                                                                                                                                                                   | What others do                                                                                        | What fits here                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Where it is kept | One JSON text in `localStorage`, written whole at each change                                                                                                                                                                                         | Super Productivity, Actual and Linear use IndexedDB                                                   | Fine for now; the storage port makes it easy to change                                                  |
-| Two devices      | Nothing is shared between them. Sending the whole text would let the last one to save replace everything                                                                                                                                              | Actual merges each field, and the latest change wins. Linear lets the server put the changes in order | One record for each habit and day, and the latest change wins. Nobody else edits it, so not a full CRDT |
-| Deleting         | The item is gone                                                                                                                                                                                                                                      | Actual keeps a mark that it was deleted, so another device doesn't bring it back                      | The same mark, once there is sync                                                                       |
-| Losing the data  | The app asks the browser to keep the data, and Settings shows the last backup and warns when the browser may delete the data. Each address keeps its own, so what was written on `localhost` has to be brought to the one on Cloudflare with a backup | Safari may remove the data of a site that isn't used for some time                                    | Perhaps a reminder when the last backup is long ago                                                     |
-
-Good as it is: no account and no network, works at once, zero and nothing logged are kept apart in the data, weekly habits count weeks, past days can be corrected, the score of a day is a feeling and not a count, and the whys stay beside the goal.
+| Part             | Now                                                                                                      | What others do                                                                                        | What fits here                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Where it is kept | One JSON text in `localStorage`, written whole at each change                                            | Super Productivity, Actual and Linear use IndexedDB                                                   | Fine for now; the storage port makes it easy to change                                                  |
+| Two devices      | Nothing is shared between them. Sending the whole text would let the last one to save replace everything | Actual merges each field, and the latest change wins. Linear lets the server put the changes in order | One record for each habit and day, and the latest change wins. Nobody else edits it, so not a full CRDT |
+| Deleting         | The item is gone                                                                                         | Actual keeps a mark that it was deleted, so another device doesn't bring it back                      | The same mark, once there is sync                                                                       |
+| Losing the data  | The app asks the browser to keep the data, and Settings shows the last backup                            | Safari may remove the data of a site that isn't used for some time                                    | Perhaps a reminder when the last backup is long ago                                                     |
 
 ## Suggested order
 
@@ -71,67 +50,19 @@ Claude's suggestion, not chosen yet.
 1. On the phone itself: the safe area, `theme-color` and quick taps on +5.
 2. Days off, for illness or a holiday.
 
-## Done or no longer fits
-
-| Idea                                                      | Why it is off the list                                                                                                                                                       | From                       |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| What you log comes first on a phone                       | Done: the tasks, then the habits, then the goal                                                                                                                              | Streaks, HabitKit, Things  |
-| Twice as much space above a heading as below it           | Done: 16px above and 8px below on Today                                                                                                                                      | Hallmark                   |
-| Small gaps join, big gaps separate                        | Done: 4–12px inside a group and 16–24px between them                                                                                                                         | Astryx                     |
-| What helps and what doesn't, as one sorted list           | Done: The strongest connections, which come first on a phone                                                                                                                 | Bearable, Gyroscope        |
-| Say what belongs in an empty part                         | Done for tasks, habits, goals and Stats, each with what to do next                                                                                                           | Hallmark                   |
-| Zero and not logged look different                        | Partly, on purpose: the boxes still show the difference, but in the graphs of Trends a day without an entry is at zero now (ADR-021). For a tick they are the same (ADR-014) | Taste Skill                |
-| One thing that stands out in a graph                      | Done: nearly every graph has one line                                                                                                                                        | Hallmark                   |
-| The finding above the graph                               | Mostly done: each graph has its figure and the change above it. Only one graph has two lines and a legend                                                                    | Taste Skill                |
-| Each page with awkward data                               | Tried on Today at the size of a phone: long names, twelve habits, nothing at all and 320px wide. Nothing overflowed. The other pages were only tried in part                 | Taste Skill, Vercel        |
-| A space that doesn't break between number and unit        | Didn't break at 320px or with a long unit                                                                                                                                    | Vercel                     |
-| The last few days in one table                            | Already there: Progress shows the week of every habit, and a day can be corrected by tapping it.                                                                             | Beaver Habits, everyday    |
-| Kind words after a miss                                   | Today says "Don't miss two days" on the day after a missed one                                                                                                               | Silverman and Barasch      |
-| A missed day doesn't wipe everything out                  | Done: a daily streak goes on after one missed day (ADR-022)                                                                                                                  | HabitKit                   |
-| Lists are rows, and cards are for things that stand alone | No longer fits: each habit is now a card with its own hue, place and size                                                                                                    | Astryx                     |
-| The week of its habits inside each goal                   | No longer fits: the habits were taken out of the goals to keep them calm                                                                                                     | Griply                     |
-| A finished habit looks finished                           | Done: a check beside its name, a quiet grey card, and a small animation when it happens                                                                                      | Streaks, HabitKit, Sunsama |
-| A small moment when everything is done                    | Each habit has its own small moment now                                                                                                                                      | Streaks                    |
-| A small minimum and a full target                         | Became "never miss two days" instead: one missed day is fine, and the next has a warning until the habit is done (ADR-022)                                                   | Duolingo                   |
-| The strength of a habit beside its streak                 | Not needed since a streak survives one missed day                                                                                                                            | Loop                       |
-| Undo for a deleted task                                   | Tried and taken out: a task is short, and deleting it should just delete it                                                                                                  | Vercel                     |
-| The day score as ten buttons                              | No longer fits: a score can be 7.5, and ten buttons would lose that                                                                                                          | Bearable, Exist            |
-| Add 20 and 32px to the spaces                             | Not needed: only the padding of a card is 20px, and only on a phone                                                                                                          | Primer, Atlassian          |
-
 ## Later steps
 
-Not about design, but worth keeping for when the app is about to go online.
+Not about design, but worth keeping.
 
-| Step                                                                                    | Why                                                                                                                                                                                                                          | When                                  |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| A few tests in a real browser with [Playwright Test](https://playwright.dev/docs/intro) | The tests now run in jsdom, which has no layout or scrolling, so they can't notice that a page doesn't open at the top. Enough to start: log a habit, add a goal, import a backup, and open each page at the size of a phone | Now that Cloudflare is being set up   |
-| [playwright-cli](https://github.com/microsoft/playwright-cli)                           | Lets a coding agent control a browser with short commands, and shows it live. Not needed while scripts with Chrome do the same                                                                                               | Only if those scripts become a burden |
-
-## Looked at and left out
-
-| Idea                                                  | Why not                                                                                                                                                | From                |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| Installing the components                             | They need React 19 and StyleX                                                                                                                          | Astryx              |
-| 14px text and controls 28–36px high                   | 16px and 44px are better for reading and tapping on a phone                                                                                            | Astryx              |
-| Installing the skill to restyle the app               | It is made for marketing pages, and its themes would replace the look of this app                                                                      | Hallmark            |
-| No soft light behind the cards, and hardly any accent | The paintings and hues are a choice here, not a default                                                                                                | Hallmark            |
-| Controls 32–40px high                                 | 44px is better for tapping                                                                                                                             | Hallmark            |
-| Pets, coins, levels and challenges                    | They reward opening the app more than the habit                                                                                                        | Finch, Productive   |
-| Points and punishments                                | In a study of 45 people using Habitica, all had some effect that worked against them, such as being punished on a productive day                       | Habitica            |
-| Money for a missed goal                               | Accountability by fear, and it needs a payment service                                                                                                 | Beeminder           |
-| A time for each thing in the day                      | This app is about the minimum of a day, not its hours                                                                                                  | Structured, Sunsama |
-| One score for the whole of life                       | It hides which part changed                                                                                                                            | Gyroscope, Oura     |
-| Installing Taste Skill                                | Made mostly for marketing sites: no capitals, no glow and no violet, which are choices here. It also adds a script that runs each time the agent stops | Taste Skill         |
-| Copying the design file of a brand                    | They describe the marketing site of each company, written by others, and this app has its own look                                                     | awesome-design-md   |
-| Title Case, and & for "and"                           | Vercel's own style; plain sentences read calmer                                                                                                        | Vercel              |
+| Step                                                                                    | Why                                                                                                                                                                                                                          | When                  |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| A few tests in a real browser with [Playwright Test](https://playwright.dev/docs/intro) | The tests now run in jsdom, which has no layout or scrolling, so they can't notice that a page doesn't open at the top. Enough to start: log a habit, add a goal, import a backup, and open each page at the size of a phone | Now that it is hosted |
 
 ## Sources
 
-- [Astryx](https://astryx.atmeta.com/), Meta's open source design system, in beta. Read on 2027-01-01: the main guides, not the pages of each component.
-- [Hallmark](https://github.com/nutlope/hallmark), a design skill for coding agents by Together AI, MIT. Read on 2027-01-01: the rules and the guides for app screens, phones, charts and small interactions. Its checker, run on a copy of `src/`, gave 376 findings, nearly all false alarms: 225 are the colours of the palettes, which it only accepts in `:root`, and 114 come from reading each style file on its own.
-- Apps with similar goals, looked at on 2027-01-01 through the pictures in the App Store and their own sites, without using them: Streaks, HabitKit, Habitify, Atoms, (Not Boring) Habits, Strides, Griply, Way of Life, Productive, Daylio, How We Feel, Finch, Bearable, stoic, Gyroscope, Oura, Things, Sunsama, Structured, everyday, Exist and Beeminder.
-- [What researchers say about streaks](https://www.nationalgeographic.com/health/article/streaks-motivation-habit-formation), National Geographic, and [a study of 859 streak designs](https://mobbin.com/blog/streaks-are-about-losing-a-study-of-859-streak-designs), Mobbin.
-- Design systems, read on 2027-01-01: [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale), [Primer](https://primer.style/foundations/primitives/size), [Carbon](https://carbondesignsystem.com/elements/motion/overview/) and [Atlassian](https://atlassian.design/foundations/color). Material 3 couldn't be read.
-- Read on 2027-01-02: [Vercel's Web Interface Guidelines](https://vercel.com/design/guidelines), all of them; [awesome-design-md](https://github.com/voltagent/awesome-design-md), its introduction, the file of Oura and the rules of Linear, out of more than 130; [Taste Skill](https://github.com/leonxlnx/taste-skill) 2.6, its main file and the guides for tools, charts, writing and its system. Nothing was installed or run.
-- Habit apps, on 2027-01-02. Tried without an account: the demo of [Beaver Habits](https://beaverhabits.com/demo), and the first screen of [Super Productivity](https://app.super-productivity.com). Only the public pages: everyday, Habitify, Exist, Habitica, Tweek and Beeminder. The demo of Actual didn't finish loading.
-- Research and data: [Loop's score](https://github.com/iSoron/uhabits/blob/dev/uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/Score.kt), [Duolingo's streak](https://blog.duolingo.com/improving-the-streak), [broken streaks](https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions), [when and where](https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions), [time to form a habit](https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/), [Habitica](https://games.jmir.org/2024/1/e43078/PDF), [Actual's sync](https://archive.jlongster.com/using-crdts-in-the-wild), [Linear's sync](https://github.com/wzhudev/reverse-linear-sync-engine), worked out by someone outside Linear, and [Safari's storage](https://webkit.org/blog/14403/updates-to-storage-policy/). The studies were read through summaries, not in full.
+Read between 2027-01-01 and 2027-01-02. The studies were read through summaries, not in full.
+
+- Design systems and guides: [Astryx](https://astryx.atmeta.com/), [Hallmark](https://github.com/nutlope/hallmark), [Vercel's Web Interface Guidelines](https://vercel.com/design/guidelines), [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale), [Primer](https://primer.style/foundations/primitives/size), [Atlassian](https://atlassian.design/foundations/color) and [awesome-design-md](https://github.com/voltagent/awesome-design-md).
+- Apps, through their own sites and pictures in the App Store: [HabitKit](https://apps.apple.com/us/app/id6443918070), [Streaks](https://apps.apple.com/us/app/id963034692), Strides, Oura, Sunsama, everyday and Exist.
+- Behaviour: [Loop's score](https://github.com/iSoron/uhabits/blob/dev/uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/Score.kt), [when and where](https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions) and [time to form a habit](https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/).
+- Data: [Actual's sync](https://archive.jlongster.com/using-crdts-in-the-wild), [Linear's sync](https://github.com/wzhudev/reverse-linear-sync-engine), worked out by someone outside Linear, and [Safari's storage](https://webkit.org/blog/14403/updates-to-storage-policy/).
