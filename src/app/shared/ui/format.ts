@@ -54,6 +54,14 @@ export function changeInPoints(share: number | null, last: number | null): Chang
   return { text: `${points > 0 ? '+' : '−'}${Math.abs(points)}%`, look: lookOf(points) };
 }
 
+/** The difference between two scores as they are shown, such as "−0.4". */
+export function changeInScore(score: number | null, last: number | null): Change | null {
+  if (score === null || last === null) return null;
+  const change = roundTo(roundTo(score, 1) - roundTo(last, 1), 1);
+  if (change === 0) return null;
+  return { text: `${change > 0 ? '+' : '−'}${Math.abs(change)}`, look: lookOf(change) };
+}
+
 /** "Today", "Friday" within the coming week, or "12 Jun". */
 export function formatNearDay(day: LocalDate, today: LocalDate): string {
   const distance = daysBetween(today, day);

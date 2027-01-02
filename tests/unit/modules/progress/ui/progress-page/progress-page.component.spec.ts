@@ -49,6 +49,24 @@ describe('ProgressPage', () => {
     expect(page.querySelector('[data-day="2026-11-05"] .score')?.textContent).toBe('7.5');
   });
 
+  it('should show what went up and down since the week before', async () => {
+    const { page } = await open(
+      aDashboard({
+        trackers: [aTracker({ entries: ticks(daysFrom('2026-12-21', '2026-12-28')) })],
+        days: [
+          { date: localDate('2026-12-22'), score: 6.1, recap: '' },
+          { date: localDate('2026-12-29'), score: 7.6, recap: '' },
+        ],
+      }),
+      'week',
+    );
+    const tags = [...page.querySelectorAll('.facts .tag')];
+    expect(tags.map((tag) => [tag.textContent, tag.classList.contains('good')])).toEqual([
+      ['+1.5', true],
+      ['−50%', false],
+    ]);
+  });
+
   it('should correct a tick on a past day, but not on a future one', async () => {
     const tracker = aTracker({ entries: ticks(days('2026-12-27', '2026-12-29')) });
     const { fixture, store, box } = await open(aDashboard({ trackers: [tracker] }));

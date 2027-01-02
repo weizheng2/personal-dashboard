@@ -6,7 +6,7 @@ import { toneAt } from '@modules/trackers/domain/tracker';
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { LocalDate } from '@shared/domain/local-date';
 import { PeriodKind, shiftPeriod, startOf } from '@shared/domain/period';
-import { formatPercent, roundTo } from '@shared/ui/format';
+import { changeInPoints, changeInScore, formatPercent, roundTo } from '@shared/ui/format';
 import { PeriodHeader } from '@shared/ui/period-header/period-header.component';
 import { PeriodHabits } from '../period-habits/period-habits.component';
 import { ScoreCalendar } from '../score-calendar/score-calendar.component';
@@ -41,19 +41,21 @@ export class ProgressPage {
   protected readonly facts = computed(() => {
     const [summary, previous] = [this.summary(), this.previous()];
     const score = (value: number | null) => (value === null ? '–' : String(roundTo(value, 1)));
-    const hadAny = previous.share !== null || previous.averageScore !== null;
+    const before = (value: string) => `${value} the ${this.kind()} before`;
     return [
       {
         label: 'Average score',
         value: score(summary.averageScore),
-        last: score(previous.averageScore),
+        change: changeInScore(summary.averageScore, previous.averageScore),
+        before: before(score(previous.averageScore)),
       },
       {
         label: 'Habits done',
         value: formatPercent(summary.share),
-        last: formatPercent(previous.share),
+        change: changeInPoints(summary.share, previous.share),
+        before: before(formatPercent(previous.share)),
       },
-    ].map((fact) => ({ ...fact, last: hadAny ? fact.last : 'Nothing logged' }));
+    ];
   });
 
   protected readonly splits = computed(() =>
