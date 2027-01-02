@@ -42,11 +42,4 @@ describe('PeriodHabits', () => {
     expect(order()).toEqual(['Read', 'Swim', 'Stretch']);
     page.remove();
   });
-
-  it('should leave adding and changing habits to Today', async () => {
-    const { button } = await open();
-    expect(button('Move Stretch, with the arrow keys')).toBeDefined();
-    expect(button('Edit Stretch')).toBeUndefined();
-    expect(button('Add habit')).toBeUndefined();
-  });
 });

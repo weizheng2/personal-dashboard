@@ -11,7 +11,7 @@
           [class.square]="!isEditing()"
           [attr.aria-label]="isEditing() ? null : 'Edit habits'"
           [title]="isEditing() ? '' : 'Edit habits'"
-          (click)="isEditing.set(!isEditing())"
+          (click)="toggleEditing()"
         >
           @if (isEditing()) {
             Done
@@ -63,7 +63,11 @@
     }
   </div>
 
-  <aside aria-labelledby="day-title">
+  <aside
+    aria-labelledby="day-title"
+    [class.held]="isChanging()"
+    [style.--day-height.px]="dayHeight()"
+  >
     <div class="section-title"><h2 id="day-title">Day</h2></div>
     <app-todo-list [class.wash]="isOneColumn()" />
     <app-day-card class="fills" />

@@ -1,15 +1,72 @@
 .row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   align-items: start;
   gap: var(--space-4);
 }
 
+.measure {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .amounts {
-  align-content: start;
+  grid-column: 1 / -1;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .amount {
   display: flex;
   gap: var(--space-2);
+}
+
+.amount .button {
+  flex: none;
+}
+
+@media (min-width: 30rem) {
+  .what {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .name {
+    grid-column: 1 / -1;
+  }
+
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .amount {
+    width: 8rem;
+  }
+}
+
+/* Low and wide, so that the habits stay in sight. */
+@media (min-width: 60rem) {
+  .form {
+    --control-height: 2.25rem;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    font-size: var(--text-small);
+  }
+
+  .what {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .name {
+    grid-column: auto;
+  }
+
+  .measure {
+    grid-template-columns: repeat(2, 7rem) minmax(0, 1fr);
+  }
+
+  .amounts {
+    grid-column: auto;
+  }
 }

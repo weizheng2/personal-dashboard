@@ -2,10 +2,13 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: end;
   gap: var(--space-1);
   font-size: var(--text-large);
   font-weight: 600;
   line-height: 1;
+  /* Also without a streak, so that the name keeps its lines when one starts. */
+  min-width: 2.25rem;
 }
 
 svg {

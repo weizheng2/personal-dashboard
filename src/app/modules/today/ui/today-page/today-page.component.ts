@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TrackersService } from '@modules/trackers/application/trackers.service';
 import { HabitEditor } from '@modules/trackers/ui/habit-editor/habit-editor.component';
@@ -23,6 +23,7 @@ import { HabitBoard } from '../habit-board/habit-board.component';
 export class TodayPage {
   private readonly trackers = inject(TrackersService);
   private readonly focus = injectFocus();
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly unsaved = inject(UnsavedChanges);
 
   private readonly isNarrow = injectMediaQuery(NARROW);
@@ -46,12 +47,29 @@ export class TodayPage {
     this.trackers.trackers().filter(({ status }) => status === 'paused'),
   );
 
+  protected readonly isChanging = computed(() => this.isEditing() || this.opened() !== null);
+  /** From before the habits were being changed: the day is as tall as they are, but not as the form. */
+  protected readonly dayHeight = signal(0);
+
   private readonly today = inject(TodayService).today;
   protected readonly year = inject(YearService).thisYear;
   protected readonly yearTitle = computed(() => `${this.today().slice(0, 4)} progress`);
 
   protected open(id: string): void {
-    this.unsaved.leaveFor(() => this.opened.set(id));
+    this.unsaved.leaveFor(() => {
+      this.holdDay();
+      this.opened.set(id);
+    });
+  }
+
+  protected toggleEditing(): void {
+    this.holdDay();
+    this.isEditing.update((isEditing) => !isEditing);
+  }
+
+  private holdDay(): void {
+    if (this.isChanging()) return;
+    this.dayHeight.set(this.element.querySelector<HTMLElement>('app-day-card')?.offsetHeight ?? 0);
   }
 
   /** Gives focus back to what opened the form, or to the button to add one after deleting. */

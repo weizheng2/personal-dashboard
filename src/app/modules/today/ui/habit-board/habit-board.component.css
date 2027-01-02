@@ -21,8 +21,8 @@ li {
   right: 0.625rem;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  min-height: 2.25rem;
+  width: 1.75rem;
+  min-height: 1.75rem;
   padding: 0;
   background: var(--card);
 }

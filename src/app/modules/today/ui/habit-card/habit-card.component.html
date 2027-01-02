@@ -1,21 +1,20 @@
 <div class="habit">
   <div class="top">
-    <div class="title">
-      <h2 class="name">{{ tracker().name }}</h2>
-      @if (isDone()) {
+    <h2 class="name">{{ tracker().name }}</h2>
+    <app-streak-mark [streak]="streak()" />
+  </div>
+  <div class="week">
+    @for (day of week(); track day.date) {
+      @if (day.isToday && isDone()) {
         <span class="check">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6.500 12.500 3.750 3.750L17.500 8.500" />
           </svg>
           <span class="visually-hidden">Done today</span>
         </span>
+      } @else {
+        <app-day-box [level]="day.level" [today]="day.isToday" [future]="day.isFuture" />
       }
-    </div>
-    <app-streak-mark [streak]="streak()" />
-  </div>
-  <div class="week">
-    @for (day of week(); track day.date) {
-      <app-day-box [level]="day.level" [today]="day.isToday" [future]="day.isFuture" />
     }
     @if (warning()) {
       <span class="tag bad" [class.visually-hidden]="!large()">{{ warning() }}</span>
