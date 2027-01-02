@@ -7,9 +7,13 @@
 <div class="actions period">
   <nav class="tabs" aria-label="Period">
     @for (tab of tabs(); track tab.link) {
-      <a [routerLink]="tab.link" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-        tab.label
-      }}</a>
+      <a
+        [routerLink]="tab.link"
+        queryParamsHandling="preserve"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ tab.label }}</a
+      >
     }
   </nav>
   <button type="button" class="button" (click)="day.set(today())">Today</button>

@@ -20,6 +20,7 @@ import {
   weeklyTarget,
 } from '../../domain/tracker';
 import { injectFocus } from '@shared/ui/inject-focus';
+import { Unsaved } from '@shared/ui/unsaved/unsaved.directive';
 import { describeTimes } from '../tracker-text';
 
 const KINDS: readonly { readonly value: TargetKind; readonly label: string }[] = [
@@ -30,6 +31,7 @@ const KINDS: readonly { readonly value: TargetKind; readonly label: string }[] =
 
 @Component({
   selector: 'app-tracker-form',
+  imports: [Unsaved],
   templateUrl: './tracker-form.component.html',
   styleUrl: './tracker-form.component.css',
 })

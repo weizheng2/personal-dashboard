@@ -24,11 +24,13 @@ import { TrackersService } from '@modules/trackers/application/trackers.service'
 import { MAX_AMOUNT } from '@modules/trackers/domain/tracker';
 import { describeTotal } from '@modules/trackers/ui/tracker-text';
 import { injectFocus } from '@shared/ui/inject-focus';
+import { Unsaved } from '@shared/ui/unsaved/unsaved.directive';
 
 type StepDraft = Omit<GoalStep, 'id'> & { readonly id?: string };
 
 @Component({
   selector: 'app-goal-form',
+  imports: [Unsaved],
   templateUrl: './goal-form.component.html',
   styleUrl: './goal-form.component.css',
 })

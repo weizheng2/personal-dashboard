@@ -1,4 +1,4 @@
-<form class="card form" (submit)="submit($event)">
+<form #form="appUnsaved" class="card form" appUnsaved (submit)="submit($event)">
   <label class="field">
     Goal
     <input
@@ -56,7 +56,7 @@
             type="button"
             class="button"
             [attr.aria-label]="'Remove step ' + (index + 1)"
-            (click)="removeStep(index)"
+            (click)="removeStep(index); form.mark()"
           >
             Remove
           </button>

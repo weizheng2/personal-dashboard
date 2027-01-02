@@ -41,8 +41,8 @@ li + li {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -53,10 +53,11 @@ li + li {
 /* The icon lines up with the edge of the card. */
 .add,
 .bin {
-  margin-right: -0.5rem;
+  margin-right: -0.625rem;
 }
 
 .add {
+  margin-block: -0.25rem;
   color: var(--ink);
 }
 
@@ -101,6 +102,10 @@ svg {
   .text,
   .icon {
     height: 1.75rem;
+  }
+
+  .add {
+    margin-block: 0;
   }
 
   .icon {

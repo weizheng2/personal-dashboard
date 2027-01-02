@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { localDate } from '@shared/domain/local-date';
 import { aDashboard, aTracker, days, daysFrom, ticks } from '@tests/support/builders';
@@ -47,6 +48,34 @@ describe('ProgressPage', () => {
     await fixture.whenStable();
     expect(store.dashboard().days).toEqual([{ date: '2026-11-05', score: 7.5, recap: '' }]);
     expect(page.querySelector('[data-day="2026-11-05"] .score')?.textContent).toBe('7.5');
+  });
+
+  it('should keep the period in the address, and ignore a day that makes no sense', async () => {
+    await setupApplication(aDashboard(), undefined, [
+      provideRouter(
+        [{ path: 'progress/:kind', component: ProgressPage }],
+        withComponentInputBinding(),
+      ),
+    ]);
+    const harness = await RouterTestingHarness.create('/progress/month?day=2026-11-05');
+    const page = harness.routeNativeElement;
+    const title = () => page?.querySelector('h1')?.textContent;
+    const press = async (label: string) => {
+      page?.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)?.click();
+      await harness.fixture.whenStable();
+    };
+    expect(title()).toContain('November');
+    await press('Previous month');
+    expect(TestBed.inject(Router).url).toBe('/progress/month?day=2026-10-01');
+    await press('Next month');
+    await press('Next month');
+    expect(title()).toContain('December');
+    expect(TestBed.inject(Router).url).toBe('/progress/month');
+
+    for (const day of ['2027-05-01', 'nonsense']) {
+      await harness.navigateByUrl(`/progress/month?day=${day}`);
+      expect(title()).toContain('December');
+    }
   });
 
   it('should show what went up and down since the week before', async () => {

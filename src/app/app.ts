@@ -4,12 +4,13 @@ import { AppearanceService } from '@modules/settings/application/appearance.serv
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { TodayService } from '@modules/today/application/today.service';
 import { AccentMenu } from '@modules/settings/ui/accent-menu/accent-menu.component';
+import { LeaveDialog } from '@shared/ui/leave-dialog/leave-dialog.component';
 
 const CLOCK_INTERVAL = 60_000;
 
 @Component({
   selector: 'app-root',
-  imports: [AccentMenu, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AccentMenu, LeaveDialog, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:visibilitychange)': 'refresh()', '[class.scrolled]': 'isScrolled()' },

@@ -7,7 +7,7 @@
       @if (hasHabits()) {
         <button
           type="button"
-          class="button edit"
+          class="button edit tap"
           [class.square]="!isEditing()"
           [attr.aria-label]="isEditing() ? null : 'Edit layout'"
           [title]="isEditing() ? '' : 'Edit layout'"
@@ -42,7 +42,7 @@
   <section class="card year" aria-labelledby="year-title">
     <div class="card-title">
       <h2 id="year-title">{{ yearTitle() }}</h2>
-      <a class="small" routerLink="/progress/year">Year</a>
+      <a class="small tap" routerLink="/progress/year">Year</a>
     </div>
     <app-year-grid [year]="year()" [hasLegend]="false" />
   </section>

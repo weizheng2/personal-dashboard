@@ -3,7 +3,7 @@
     <h2>Habits</h2>
     <button
       type="button"
-      class="button square add"
+      class="button square add tap"
       aria-label="Add habit"
       title="Add habit"
       (click)="editing.set('new')"
@@ -41,7 +41,7 @@
         <div class="text">
           <button
             type="button"
-            class="icon grip"
+            class="icon grip tap"
             [attr.aria-label]="'Move ' + habit.tracker.name + ', with the arrow keys'"
             title="Drag to move"
             (pointerdown)="startDrag($event, habit.tracker.id)"
@@ -57,7 +57,7 @@
           </div>
           <button
             type="button"
-            class="icon pencil"
+            class="icon pencil tap"
             [attr.aria-label]="'Edit ' + habit.tracker.name"
             title="Edit"
             (click)="editing.set(habit.tracker.id)"

@@ -133,6 +133,22 @@ select.input {
   background-position: right center;
 }
 
+/* Far enough from each other for a finger, and the title as tall as one. */
+@media (pointer: coarse) {
+  .numbers {
+    gap: var(--space-3);
+  }
+
+  .numbers span {
+    margin-right: 0;
+  }
+
+  select.input {
+    min-height: 2.75rem;
+    margin-block: -0.375rem;
+  }
+}
+
 /* Right after the habits, and not after the year. */
 @media (max-width: 71.99rem) {
   .section-title,

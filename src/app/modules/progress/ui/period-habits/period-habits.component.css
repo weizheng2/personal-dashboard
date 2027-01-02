@@ -222,6 +222,23 @@ dd {
   background: var(--fill);
 }
 
+/* Taller on a phone, and a finger can also hit the space around it. */
+@media (max-width: 59.99rem) {
+  .week .day {
+    position: relative;
+  }
+
+  .week .day::before {
+    height: 1.75rem;
+  }
+
+  .week .day::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -0.125rem;
+  }
+}
+
 .week .day.today:not(.chosen) {
   outline: none;
 }

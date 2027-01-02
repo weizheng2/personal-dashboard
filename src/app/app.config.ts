@@ -4,7 +4,12 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withRouterConfig,
+} from '@angular/router';
 import { DashboardStore } from '@modules/dashboard/application/dashboard.store';
 import { CLOCK } from '@shared/application/ports/clock';
 import { STORAGE_SERVICE } from '@modules/dashboard/application/ports/storage.service';
@@ -15,7 +20,13 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      // Staying on a page after going back keeps the history as it was.
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
+    ),
     { provide: STORAGE_SERVICE, useClass: LocalStorageService },
     { provide: CLOCK, useClass: SystemClock },
     provideAppInitializer(() => inject(DashboardStore).load()),
