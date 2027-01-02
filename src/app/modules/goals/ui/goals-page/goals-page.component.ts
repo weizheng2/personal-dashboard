@@ -16,6 +16,7 @@ import { daysBetween, LocalDate } from '@shared/domain/local-date';
 import { ConfirmButton } from '@shared/ui/confirm-button/confirm-button.component';
 import { countOf, formatNearDay } from '@shared/ui/format';
 import { injectFocus } from '@shared/ui/inject-focus';
+import { UnsavedChanges } from '@shared/ui/unsaved/unsaved-changes';
 import { UndoStep } from '../undo-step/undo-step.component';
 import { GoalForm } from '../goal-form/goal-form.component';
 
@@ -30,6 +31,7 @@ export class GoalsPage {
   private readonly today = inject(TodayService).today;
   private readonly trackers = inject(TrackersService).trackers;
   private readonly focus = injectFocus();
+  private readonly unsaved = inject(UnsavedChanges);
   private readonly undoStep = viewChild.required(UndoStep);
 
   /** The id of the goal being edited, or `new`. */
@@ -123,6 +125,10 @@ export class GoalsPage {
     void this.service.remove(id);
     this.editing.set(null);
     this.focus('.add');
+  }
+
+  protected open(id: string): void {
+    this.unsaved.leaveFor(() => this.editing.set(id));
   }
 
   /** Gives focus back to the button that opened the form. */

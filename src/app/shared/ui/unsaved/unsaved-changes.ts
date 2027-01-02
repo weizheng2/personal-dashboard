@@ -17,13 +17,20 @@ export class UnsavedChanges {
     this.forms.delete(form);
   }
 
-  /** Whether the page can be left, which needs an answer when something isn't saved. */
+  /** Whether the form can be left, which needs an answer when something isn't saved. */
   canLeave(): boolean | Promise<boolean> {
     if (this.forms.size === 0) return true;
     // Going back again while the question is open asks it anew.
     this.answer?.(false);
     this.question.set(true);
     return new Promise((resolve) => (this.answer = resolve));
+  }
+
+  /** Opens something else on the page in place of a form, once that is fine. */
+  leaveFor(open: () => void): void {
+    const answer = this.canLeave();
+    if (answer === true) open();
+    else void Promise.resolve(answer).then((isLeaving) => isLeaving && open());
   }
 
   reply(isLeaving: boolean): void {
