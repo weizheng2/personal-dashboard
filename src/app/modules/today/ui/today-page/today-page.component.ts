@@ -23,6 +23,8 @@ export class TodayPage {
   private readonly focus = injectFocus();
 
   private readonly isNarrow = injectMediaQuery(NARROW);
+  /** The tasks are right above the habits then, and look like them. The same width as in the styles. */
+  protected readonly isOneColumn = injectMediaQuery('(max-width: 71.99rem)');
   protected readonly hasHabits = computed(() => this.trackers.current().length > 0);
   protected readonly hasPlaces = computed(() =>
     this.trackers
