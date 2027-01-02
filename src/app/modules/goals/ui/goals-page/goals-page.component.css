@@ -172,14 +172,14 @@ app-confirm-button {
   }
 
   .edit {
-    min-height: 2.25rem;
+    min-height: var(--control-small);
     padding: 0 var(--space-3);
     font-size: var(--text-small);
   }
 
   .tick {
-    width: 2.25rem;
-    min-height: 2.25rem;
+    width: var(--control-small);
+    min-height: var(--control-small);
   }
 
   .steps {
@@ -190,14 +190,14 @@ app-confirm-button {
 
   label,
   .more {
-    min-height: 2.25rem;
+    min-height: var(--control-small);
   }
 }
 
 @media (max-width: 30rem) {
   .add {
     position: relative;
-    min-height: 2.25rem;
+    min-height: var(--control-small);
     padding: 0 var(--space-3);
     font-size: var(--text-small);
   }

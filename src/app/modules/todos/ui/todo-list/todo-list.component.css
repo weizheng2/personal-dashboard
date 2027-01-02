@@ -23,7 +23,7 @@ li + li {
 .text {
   flex: 1;
   min-width: 0;
-  height: 2.25rem;
+  height: var(--control-small);
   padding: 0;
   border: 0;
   border-radius: var(--radius-box);

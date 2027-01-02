@@ -13,6 +13,8 @@
   --muted: light-dark(#5b606a, #a3a6ae);
   --line: light-dark(#e3e4e8, #2a2c31);
   --control: light-dark(#80858f, #7b7f89);
+  /* Chosen from a list, where `--soft` is for what the mouse is on. */
+  --chosen: color-mix(in srgb, var(--ink) 14%, transparent);
   --box: color-mix(in srgb, var(--control) 24%, transparent);
   --box-soft: color-mix(in srgb, var(--control) 12%, transparent);
   /* A card that is done, and the controls in it. */
@@ -65,7 +67,10 @@
   --speed-fast: 150ms;
   --speed-slow: 400ms;
   --speed-cheer: 700ms;
+  /* The usual one, the one for a mouse or beside a title, and the one inside another control. */
   --control-height: 2.75rem;
+  --control-small: 2.25rem;
+  --control-tiny: 2rem;
   --bar-height: 4.25rem;
   --page-width: 105rem;
 
@@ -451,7 +456,7 @@ a:active {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
+  min-height: var(--control-small);
   margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-3));
 }
 
@@ -494,13 +499,13 @@ a:active {
 
 /* The controls beside a headline that names a time. */
 .period .button {
-  min-height: 2.25rem;
+  min-height: var(--control-small);
   padding: 0 var(--space-3);
   font-size: var(--text-small);
 }
 
 .period .button.square {
-  width: 2.25rem;
+  width: var(--control-small);
   padding: 0;
 }
 
@@ -524,7 +529,7 @@ a:active {
   display: grid;
   flex: none;
   place-items: center;
-  min-height: 2rem;
+  min-height: var(--control-tiny);
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-small);
@@ -566,7 +571,7 @@ a:active {
   }
 
   .period .button.square {
-    width: 2.25rem;
+    width: var(--control-small);
   }
 
   :root {
@@ -761,15 +766,15 @@ a:active {
   transition: background-color var(--speed-fast);
 }
 
-.tool.active,
-.tool[aria-expanded='true'] {
-  background: var(--soft);
-}
-
 @media (hover: hover) {
   .tool:hover {
     background: var(--soft);
   }
+}
+
+.tool.active,
+.tool[aria-expanded='true'] {
+  background: var(--chosen);
 }
 
 .tool svg {

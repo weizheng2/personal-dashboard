@@ -1,4 +1,4 @@
-// Part of `npm run lint`: every hue can be read on, and sizes, corners and speeds have a name.
+// Part of `npm run lint`: every hue can be read on, and sizes, corners, speeds and small controls have a name.
 import { globSync, readFileSync } from 'node:fs';
 
 const MIN_CONTRAST = 4.5;
@@ -24,6 +24,7 @@ if (count === 0) problems.push('No colour families found in src/styles.css');
 const TYPED = [
   [/^\s*font-size: [\d.]+(rem|px|em)/, 'a --text size'],
   [/^\s*border-radius: [\d.]+(rem|px)/, 'a --radius'],
+  [/^\s*((min-)?height|--control-height): (2|2\.25)rem;/, '--control-tiny or --control-small'],
   [/^\s*(transition|animation)[\w-]*: .*?\b[\d.]+m?s\b/, 'a --speed'],
 ];
 for (const file of globSync('src/**/*.css')) {

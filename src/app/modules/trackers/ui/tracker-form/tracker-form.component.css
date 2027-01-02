@@ -48,7 +48,7 @@
 /* Low and wide, so that the habits stay in sight. */
 @media (min-width: 60rem) {
   .form {
-    --control-height: 2.25rem;
+    --control-height: var(--control-small);
     gap: var(--space-3);
     padding: var(--space-4);
     font-size: var(--text-small);

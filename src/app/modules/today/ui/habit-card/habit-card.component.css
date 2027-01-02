@@ -220,7 +220,7 @@ h2 {
 /* Lower controls where there is a mouse, so that a card can be made low. */
 @media (min-width: 60rem) {
   :host {
-    --control-height: 2.25rem;
+    --control-height: var(--control-small);
   }
 
   :host(:not(.large)) {

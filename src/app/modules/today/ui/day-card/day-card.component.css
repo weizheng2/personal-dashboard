@@ -20,7 +20,7 @@ label {
 
 .score input {
   width: 3.375rem;
-  min-height: 2rem;
+  min-height: var(--control-tiny);
   padding: 0;
   appearance: textfield;
   font-family: var(--font-display);
@@ -63,8 +63,8 @@ textarea {
   bottom: 0.25rem;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--control-small);
+  height: var(--control-small);
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);

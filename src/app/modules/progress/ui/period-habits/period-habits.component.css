@@ -27,8 +27,8 @@ li + li:not(.axis + li) {
 .icon {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-tiny);
+  height: var(--control-tiny);
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);

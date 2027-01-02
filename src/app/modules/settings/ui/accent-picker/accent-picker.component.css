@@ -16,10 +16,6 @@ label {
   cursor: pointer;
 }
 
-label:has(:checked) {
-  background: var(--soft);
-}
-
 label:has(:focus-visible) {
   outline: 2px solid var(--ink);
 }
@@ -78,7 +74,7 @@ label:has(:disabled) {
   align-items: center;
   justify-items: stretch;
   width: auto;
-  min-height: 2.25rem;
+  min-height: var(--control-small);
   padding: 0 var(--space-3);
 }
 
@@ -101,4 +97,8 @@ label:has(:disabled) {
   label:hover {
     background: var(--soft);
   }
+}
+
+label:has(:checked) {
+  background: var(--chosen);
 }

@@ -28,13 +28,13 @@ app-habit-editor {
 
 .section-title .button,
 .paused .button {
-  min-height: 2.25rem;
+  min-height: var(--control-small);
   padding: 0 var(--space-3);
   font-size: var(--text-small);
 }
 
 .section-title .square {
-  width: 2.25rem;
+  width: var(--control-small);
   padding: 0;
   border-color: transparent;
 }
