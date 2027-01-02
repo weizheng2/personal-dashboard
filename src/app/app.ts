@@ -12,7 +12,7 @@ const CLOCK_INTERVAL = 60_000;
   imports: [AccentMenu, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
-  host: { '(document:visibilitychange)': 'refresh()' },
+  host: { '(document:visibilitychange)': 'refresh()', '[class.scrolled]': 'isScrolled()' },
 })
 export class App {
   private readonly store = inject(DashboardStore);
@@ -27,6 +27,9 @@ export class App {
     const theme = this.appearance.theme();
     return theme === 'system' ? this.deviceIsDark() : theme === 'dark';
   });
+
+  /** Whether the page isn't at the top, for the bars that stay there. */
+  protected readonly isScrolled = signal(false);
 
   protected readonly links = [
     {
@@ -50,9 +53,12 @@ export class App {
     const follow = () => this.deviceIsDark.set(device.matches);
     follow();
     device.addEventListener('change', follow);
+    const scroll = () => this.isScrolled.set(window.scrollY > 0);
+    window.addEventListener('scroll', scroll, { passive: true });
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
       device.removeEventListener('change', follow);
+      window.removeEventListener('scroll', scroll);
     });
   }
 

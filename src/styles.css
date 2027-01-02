@@ -47,7 +47,7 @@
   --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), transparent);
   --shadow-floating: 0 8px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
   --control-height: 2.75rem;
-  --bar-height: 4.5rem;
+  --bar-height: 4.25rem;
   --page-width: 105rem;
 
   font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
@@ -210,6 +210,9 @@
   --on-accent: var(--on-accent-base);
   --accent-end: var(--tone-4);
   --accent-soft: color-mix(in oklab, var(--accent-base) 30%, var(--card));
+  /* Some of the hue, to stand out from the ground as well as from the cards under it. */
+  --bar: color-mix(in oklab, var(--accent-base) 14%, var(--paper));
+  --bar-line: color-mix(in oklab, var(--accent-base) 22%, var(--paper));
 }
 
 /* One hue in four steps for how a day went. The last goes past the accent, to stand out from it. */
@@ -223,6 +226,12 @@
     color-mix(in oklab, var(--accent) 68%, black),
     color-mix(in oklab, var(--accent) 42%, white)
   );
+}
+
+/* Black and white tint more than a hue does. */
+[data-accent='ink'] {
+  --bar: color-mix(in oklab, var(--accent-base) 8%, var(--paper));
+  --bar-line: color-mix(in oklab, var(--accent-base) 14%, var(--paper));
 }
 
 /* Nothing is darker than black, so these end at the accent. */
@@ -378,7 +387,52 @@ a:active {
   align-items: end;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) 0 var(--space-2);
+  /* Starts right below the bar at the top, so that a locked one doesn't move first. */
+  margin-top: calc(-1 * var(--space-2));
+  padding: var(--space-2) 0;
+}
+
+.page-header h1 {
+  font-size: calc(var(--text-display) * 0.92);
+}
+
+/* Stays below the bar at the top while the page scrolls. */
+.page-header.locked {
+  position: sticky;
+  top: 3.75rem;
+  z-index: 2;
+}
+
+/* A bar over what scrolls under it, from side to side. At the top of the page there is none. */
+.veil::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  border-bottom: 1px solid var(--bar-line);
+  background: color-mix(in srgb, var(--bar) 90%, transparent);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 350ms ease-out;
+}
+
+.scrolled .veil::before {
+  opacity: 1;
+}
+
+/* Only one line: that of a locked header, and not that of the menu above it. */
+:root:has(.locked) .veil:not(.locked)::before {
+  border-color: transparent;
+}
+
+:root:has(.locked) {
+  scroll-padding-top: 12rem;
+}
+
+@media (min-width: 60rem) {
+  .page-header.locked {
+    top: var(--bar-height);
+  }
 }
 
 .card {
@@ -427,6 +481,24 @@ a:active {
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+/* Above the cards of a part of the page, with what goes for all of them beside it. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-3));
+}
+
+.section-title h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 /* A big number in the headline font. */
@@ -483,24 +555,6 @@ a:active {
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   background: var(--card);
-/* Above the cards of a part of the page, with what goes for all of them beside it. */
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.25rem;
-  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-3));
-}
-
-.section-title h2 {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-
 }
 
 .tabs > * {
@@ -532,6 +586,26 @@ a:active {
 .tabs > [aria-pressed='true'] {
   background: var(--soft);
   color: var(--ink);
+}
+
+/* All on one line on a phone, so that a locked header stays low. */
+@media (max-width: 30rem) {
+  .period {
+    gap: var(--space-1);
+  }
+
+  .period .button:not(.square),
+  .period .tabs > * {
+    padding: 0 var(--space-2);
+  }
+
+  .period .button.square {
+    width: 2rem;
+  }
+
+  .page-header h1 {
+    font-size: 2.1875rem;
+  }
 }
 
 /* Figures to compare. The name stays in view when the rest scrolls sideways. */
@@ -769,6 +843,14 @@ select.input,
     no-repeat right 0.75rem center / 1rem;
 }
 
+/* A dash while it is empty. Drawn, because the one of a font isn't in the middle. */
+.input.dash:placeholder-shown {
+  background-image: linear-gradient(var(--muted), var(--muted));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.625rem 1.5px;
+}
+
 ::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -857,11 +939,3 @@ input[type='range'] {
     transition-duration: 0.01ms !important;
   }
 }
-/* A dash while it is empty. Drawn, because the one of a font isn't in the middle. */
-.input.dash:placeholder-shown {
-  background-image: linear-gradient(var(--muted), var(--muted));
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 0.625rem 1.5px;
-}
-

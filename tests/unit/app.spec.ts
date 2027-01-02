@@ -67,6 +67,21 @@ describe('App', () => {
     expect(document.documentElement.dataset['theme']).toBe('light');
   });
 
+  it('should know whether the page is scrolled', async () => {
+    await setupApplication(aDashboard(), undefined, [provideRouter([])]);
+    const fixture = TestBed.createComponent(App);
+    const scrollTo = async (y: number) => {
+      vi.stubGlobal('scrollY', y);
+      window.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+    };
+    const { classList } = fixture.nativeElement as HTMLElement;
+    await scrollTo(40);
+    expect(classList.contains('scrolled')).toBe(true);
+    await scrollTo(0);
+    expect(classList.contains('scrolled')).toBe(false);
+  });
+
   it('should say when the stored data is unreadable', async () => {
     const storage = new InMemoryStorageService();
     vi.spyOn(storage, 'load').mockRejectedValue(new Error('unreadable'));

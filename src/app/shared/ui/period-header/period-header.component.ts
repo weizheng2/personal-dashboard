@@ -7,6 +7,8 @@ import { formatPeriod } from '../format';
 /** Names the week, month or year shown, and moves to another one. */
 @Component({
   selector: 'app-period-header',
+  // Here, because it can only stay in view inside its own parent.
+  host: { class: 'page-header locked veil' },
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './period-header.component.html',
 })
