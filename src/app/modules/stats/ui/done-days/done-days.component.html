@@ -1,0 +1,18 @@
+@for (day of weekdays; track day.name) {
+  <span class="weekday muted" [style.grid-row]="day.row">{{ day.name }}</span>
+}
+@for (day of days(); track day.date) {
+  @if (day.month) {
+    <span class="month muted" [class.minor]="day.isMinor" [style.grid-column-start]="day.column">{{
+      day.month
+    }}</span>
+  }
+  <span
+    class="day"
+    [attr.data-tone]="tone()"
+    [class.done]="day.isDone"
+    [title]="day.title"
+    [style.grid-column]="day.column"
+    [style.grid-row]="day.row"
+  ></span>
+}

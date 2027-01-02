@@ -12,15 +12,23 @@
           <span class="muted small">{{ chart.change }}</span>
         </p>
       </div>
-      <app-line-chart
-        class="small"
-        [label]="chart.name + ' over time'"
-        [dates]="stats().dates"
-        [lines]="chart.lines"
-        [texts]="chart.texts"
-        [max]="chart.max"
-        [target]="chart.target"
-      />
+      @if (chart.done; as done) {
+        <app-done-days
+          [label]="chart.doneLabel"
+          [dates]="stats().dates"
+          [done]="done"
+          [tone]="chart.tone"
+        />
+      } @else {
+        <app-line-chart
+          class="small"
+          [label]="chart.name + ' over time'"
+          [dates]="chart.dates"
+          [lines]="chart.lines"
+          [texts]="chart.texts"
+          [target]="chart.target"
+        />
+      }
     </li>
   }
 </ul>

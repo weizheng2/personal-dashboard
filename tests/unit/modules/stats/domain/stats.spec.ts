@@ -1,4 +1,4 @@
-import { statsOver } from '@modules/stats/domain/stats';
+import { pointsOf, statsOver } from '@modules/stats/domain/stats';
 import { areaTrends } from '@modules/stats/domain/area-trend';
 import { extremes, keptValues, weekdayMeans } from '@modules/stats/domain/weekday';
 import { UNRATED } from '@modules/progress/domain/week-plan';
@@ -38,9 +38,49 @@ describe('statsOver', () => {
       TODAY,
     );
     expect(trends.window).toBe(7);
-    expect(trends.habits[0]?.[0]).toBeCloseTo(6 / 7);
-    expect(trends.habits[0]?.[6]).toBe(0);
+    expect(trends.shares[0]).toBeCloseTo(6 / 7);
+    expect(trends.shares[6]).toBe(0);
     expect(trends.score).toHaveLength(28);
+  });
+
+  it('should draw each day as it was logged, and at zero when it was not', () => {
+    const dates = [
+      ...daysFrom('2026-12-04', '2026-12-08'),
+      ...daysFrom('2026-12-10', '2026-12-12'),
+    ];
+    const sleep = aTracker({
+      target: { kind: 'atLeast', amount: 7, unit: 'hours', steps: [1] },
+      entries: dates.map((date) => ({ date, categoryId: null, amount: 7 })),
+    });
+    const { dates: shown, amounts } = statsOver(
+      aDashboard({ trackers: [sleep] }),
+      FOUR_WEEKS,
+      TODAY,
+    );
+    const on = (date: string) => amounts[0]?.[shown.findIndex((day) => day === date)];
+    expect(on('2026-12-08')).toBe(7);
+    expect(on('2026-12-03')).toBeNull();
+    expect(on('2026-12-09')).toBe(0);
+    expect(on('2026-12-10')).toBe(7);
+    expect(on('2026-12-20')).toBe(0);
+  });
+
+  it('should have a point for each 7 days of a year, with the missed days as zero', () => {
+    const year: StatsPeriod = { ...FOUR_WEEKS, kind: 'year', last: localDate('2026-12-17') };
+    const entries = daysFrom('2026-12-04', '2026-12-09').map((date) => ({
+      date,
+      categoryId: null,
+      amount: 9,
+    }));
+    const reading = aTracker({
+      target: { kind: 'atLeast', amount: 7, unit: 'min', steps: [1] },
+      entries,
+    });
+    const stats = statsOver(aDashboard({ trackers: [reading] }), year, TODAY);
+    expect(pointsOf(stats, stats.amounts[0] ?? [])).toEqual([
+      { first: '2026-12-02', last: '2026-12-08', value: 9 },
+      { first: '2026-12-09', last: '2026-12-17', value: 1 },
+    ]);
   });
 
   it('should have nothing to say without data', () => {

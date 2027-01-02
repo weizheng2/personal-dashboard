@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Dashboard } from '@modules/dashboard/domain/dashboard';
 import { StatsPage } from '@modules/stats/ui/stats-page/stats-page.component';
 import { STATS_TABS, StatsTab } from '@modules/stats/ui/stats-tabs';
-import { aDashboard, aTracker, daysFrom } from '@tests/support/builders';
+import { aDashboard, aTracker, daysFrom, ticks } from '@tests/support/builders';
 import { setupApplication } from '@tests/support/setup-application';
 
 /** Sleep goes up and down, and the score follows it while coffee does the opposite. */
@@ -95,6 +95,16 @@ describe('StatsPage', () => {
     await fixture.whenStable();
     expect(page.querySelector('app-line-chart .shown')?.textContent).toContain('29 Dec');
     expect(page.querySelectorAll('app-trends-tab li')).toHaveLength(2);
+  });
+
+  it('should have a box for each day of a tick, and count those that were done', async () => {
+    const entries = ticks(daysFrom('2026-12-27', '2026-12-29'));
+    const { page } = await open('trends', aDashboard({ trackers: [aTracker({ entries })] }));
+    expect(page.querySelector('app-trends-tab li .figure')?.textContent).toBe('3 days');
+    const boxes = page.querySelector('app-done-days');
+    expect(boxes?.getAttribute('aria-label')).toContain('done on 3 of 90 days');
+    expect(boxes?.querySelectorAll('.day')).toHaveLength(90);
+    expect(boxes?.querySelectorAll('.done')).toHaveLength(3);
   });
 
   it('should have a row for each habit by weekday', async () => {
