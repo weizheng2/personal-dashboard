@@ -48,6 +48,15 @@ textarea {
   resize: none;
 }
 
+/* As tall as the card allows, and a long text scrolls. */
+@media (min-width: 72rem) {
+  :host(.fills) textarea {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+  }
+}
+
 .copy {
   position: absolute;
   right: 0.25rem;

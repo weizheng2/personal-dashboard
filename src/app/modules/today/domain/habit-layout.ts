@@ -26,12 +26,18 @@ export interface Edges {
   readonly bottom: number;
 }
 
-/** Where each habit is. One without a place gets the first one that is free. */
+/**
+ * Where each habit is. One without a place gets the first one that is free, and one or two that were
+ * never placed share the whole width.
+ */
 export function arrange(habits: readonly Habit[]): Place[] {
   const places = habits.map(({ place }) => place);
+  const isShared = habits.length < 3 && places.every((place) => place === null);
   habits.forEach(({ isLarge, place }, index) => {
     const taken = places.filter((other) => other !== null);
-    places[index] = place ? inside(place) : firstFree(USUAL[isLarge ? 'large' : 'small'], taken);
+    const usual = USUAL[isLarge ? 'large' : 'small'];
+    const size = isShared ? { ...usual, columns: COLUMNS / habits.length } : usual;
+    places[index] = place ? inside(place) : firstFree(size, taken);
   });
   return settle(places.filter((place) => place !== null));
 }

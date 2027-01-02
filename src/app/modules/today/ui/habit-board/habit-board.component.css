@@ -36,6 +36,12 @@ li {
   ul {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-rows: minmax(0.5rem, auto);
+    height: 100%;
+  }
+
+  /* Dragging counts in rows of their own height. */
+  .editing {
+    align-content: start;
   }
 
   li {

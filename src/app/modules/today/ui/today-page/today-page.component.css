@@ -40,6 +40,11 @@ a {
   text-underline-offset: 4px;
 }
 
+/* Before the goal, which comes first here and last on a wide screen. */
+app-day-header {
+  order: -2;
+}
+
 @media (min-width: 48rem) {
   aside {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
@@ -51,19 +56,28 @@ a {
 }
 
 @media (min-width: 72rem) {
+  /* The columns of three habits in a row, and one for the day. */
+  .page {
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 20rem;
+  }
+
+  /* A few habits grow to the height of the day, and not the year. */
+  .main {
+    grid-column: span 3;
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+
+  /* Down to the end of the year and the goal. */
   aside {
     grid-row: span 2;
-  }
-
-  /* As wide as two of the three habits in a row. */
-  .year {
-    width: calc((100% - 2 * var(--space-4)) * 2 / 3 + var(--space-4));
-  }
-
-  .page {
     grid-template-rows: auto auto 1fr;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    align-items: start;
+    align-content: stretch;
+  }
+
+  .year {
+    grid-column: span 2;
   }
 
   app-day-header {

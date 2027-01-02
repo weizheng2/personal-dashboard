@@ -22,6 +22,11 @@ describe('arrange', () => {
     ]);
   });
 
+  it('should share the whole width between one or two habits', () => {
+    expect(arrange([small])).toEqual([place(0, 0, 12, 4)]);
+    expect(arrange([large, small])).toEqual([place(0, 0, 6, 8), place(6, 0, 6, 4)]);
+  });
+
   it('should give a new habit the first free place', () => {
     const placed = { isLarge: true, place: place(0, 0, 8) };
     expect(arrange([small, placed, large])).toEqual([

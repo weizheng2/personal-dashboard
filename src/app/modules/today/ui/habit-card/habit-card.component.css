@@ -80,6 +80,23 @@ h2 {
   }
 }
 
+/* On a very wide one the streak stays with the name, and the controls get some of the room. */
+@container (min-width: 48rem) {
+  .top {
+    justify-content: start;
+    gap: var(--space-4);
+  }
+
+  .week .small {
+    margin-left: var(--space-3);
+  }
+
+  :host(:not(.large)) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    padding-inline: var(--space-4);
+  }
+}
+
 /* Lower controls where there is a mouse, so that a card can be made low. */
 @media (min-width: 60rem) {
   :host {
