@@ -1,4 +1,4 @@
-import { Component, computed, inject, viewChild } from '@angular/core';
+import { Component, computed, inject, linkedSignal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalsService } from '@modules/goals/application/goals.service';
 import { UndoStep } from '@modules/goals/ui/undo-step/undo-step.component';
@@ -30,11 +30,19 @@ export class GoalLine {
     return {
       id: goal.id,
       title: goal.title,
-      why: goal.whys.at(-1) ?? 'No why yet',
+      whys: goal.whys,
       /** `null` for a goal to do once. */
       percent: goal.measure.kind === 'once' ? null : Math.floor(ratio * 100),
       due: left < 0 ? '' : left === 0 ? 'Due today' : `${countOf(left, 'day')} left`,
     };
+  });
+
+  private readonly focusedId = computed(() => this.goal()?.id);
+  private readonly lastWhy = computed(() => (this.goal()?.whys.length ?? 0) - 1);
+  /** The last one, which goes deepest, until another is chosen. */
+  protected readonly shownWhy = linkedSignal<{ id?: string; last: number }, number>({
+    source: () => ({ id: this.focusedId(), last: this.lastWhy() }),
+    computation: ({ last }) => last,
   });
 
   /** Of a goal to do once. The next goal takes its place, so there is a way back. */

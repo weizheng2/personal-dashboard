@@ -40,7 +40,30 @@
         <p class="due muted small">{{ goal.due }}</p>
       </div>
       <span class="track"><span [style.--done.%]="goal.percent ?? 0"></span></span>
-      <p class="why muted small">{{ goal.why }}</p>
+      <div class="whys muted small">
+        @if (goal.whys.length > 1) {
+          <div class="numbers" role="group" aria-label="Whys">
+            <span aria-hidden="true">Why?</span>
+            @for (why of goal.whys; track $index) {
+              <button
+                type="button"
+                [attr.aria-label]="'Why ' + ($index + 1)"
+                [attr.aria-pressed]="$index === shownWhy()"
+                (click)="shownWhy.set($index)"
+              >
+                {{ $index + 1 }}
+              </button>
+            }
+          </div>
+        }
+        <div class="texts">
+          @for (why of goal.whys; track $index) {
+            <p class="why" [class.shown]="$index === shownWhy()">{{ why }}</p>
+          } @empty {
+            <p class="why shown">No why yet</p>
+          }
+        </div>
+      </div>
     </div>
   </div>
 } @else if (!hasGoals()) {

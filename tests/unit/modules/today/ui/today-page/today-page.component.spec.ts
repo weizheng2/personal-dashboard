@@ -175,8 +175,7 @@ describe('TodayPage', () => {
     const { page, fixture } = await open(aDashboard({ goals }));
     const line = page.querySelector('app-goal-line');
     expect(line?.textContent).toContain('50%');
-    expect(line?.textContent).toContain('Cooking is time together');
-    expect(line?.textContent).not.toContain('They taste good');
+    expect(line?.querySelector('.shown')?.textContent).toBe('Cooking is time together');
 
     const select = line?.querySelector('select');
     if (!select) throw new Error('The goals are missing');
@@ -186,6 +185,27 @@ describe('TodayPage', () => {
     await fixture.whenStable();
     expect(line?.querySelector('.why')?.textContent).toBe('It is calm');
     expect(select.value).toBe('goal-3');
+  });
+
+  it('should show the last why of the goal, and another when it is chosen', async () => {
+    const goals = [
+      aGoal({ id: 'goal-1', whys: ['It tastes better', 'It is fresh'] }),
+      aGoal({ id: 'goal-2', title: 'Paint', whys: ['It is calm'] }),
+    ];
+    const { page, fixture } = await open(aDashboard({ goals }));
+    const shown = () => page.querySelector('app-goal-line .shown')?.textContent;
+    expect(shown()).toBe('It is fresh');
+    page.querySelector<HTMLButtonElement>('[aria-label="Why 1"]')?.click();
+    await fixture.whenStable();
+    expect(shown()).toBe('It tastes better');
+
+    const select = page.querySelector<HTMLSelectElement>('app-goal-line select');
+    if (!select) throw new Error('The goals are missing');
+    select.value = 'goal-2';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(shown()).toBe('It is calm');
+    expect(page.querySelector('[aria-label="Why 1"]')).toBeNull();
   });
 
   it('should finish a goal to do once, and undo it', async () => {
