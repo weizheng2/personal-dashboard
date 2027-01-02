@@ -5,7 +5,7 @@ const MIN_CONTRAST = 4.5;
 const problems = [];
 
 const styles = readFileSync('src/styles.css', 'utf8');
-const families = styles.matchAll(/\[data-accent='(\w+)'\] \{([^}]*--tone-1[^}]*)\}/g);
+const families = styles.matchAll(/\[data-accent='(\w+)'\] \{([^}]*--tone-1:[^}]*)\}/g);
 let count = 0;
 for (const [, name, body] of families) {
   for (const tone of [1, 2, 3, 4]) {

@@ -1,18 +1,19 @@
 :host {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 6rem));
   gap: var(--space-2);
 }
 
 label {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: var(--space-2);
-  width: 5rem;
   padding: var(--space-3) 0 var(--space-2);
   border-radius: var(--radius-control);
   font-size: var(--text-small);
   font-weight: 500;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -34,7 +35,7 @@ label:has(:focus-visible) {
 }
 
 :host(.list) {
-  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
@@ -42,7 +43,6 @@ label:has(:focus-visible) {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: auto;
   min-height: 2.5rem;
   padding: 0 var(--space-3);
 }
@@ -65,7 +65,7 @@ label:has(:disabled) {
 
 /* The name and a line, in low rows. */
 :host(.lines) {
-  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
@@ -73,7 +73,7 @@ label:has(:disabled) {
   grid-template-columns: minmax(0, 1fr) 4.5rem;
   align-items: center;
   justify-items: stretch;
-  width: auto;
+  text-align: start;
   min-height: var(--control-small);
   padding: 0 var(--space-3);
 }

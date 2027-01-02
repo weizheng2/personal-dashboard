@@ -4,7 +4,7 @@ import { AppearanceService } from '../../application/appearance.service';
 
 const OPTIONS = ACCENTS.map((value) => ({
   value,
-  name: value === 'ink' ? 'No colour' : value.charAt(0).toUpperCase() + value.slice(1),
+  name: value === 'ink' ? 'Black & white' : value.charAt(0).toUpperCase() + value.slice(1),
 }));
 
 @Component({
